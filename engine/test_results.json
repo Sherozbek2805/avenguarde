@@ -1,8 +1,8 @@
 [
  {
-  "test": "variables 12, complete Earth cells 3,245,417",
+  "test": "variables 8 (B45: 4 terrain + 2 thermal + 2 composition), complete Earth cells 3,245,417",
   "passed": true,
-  "detail": "12, 3,245,417"
+  "detail": "8, 3,245,417"
  },
  {
   "test": "layer sizes: Moon 786,432 cells",
@@ -17,17 +17,17 @@
  {
   "test": "parent d_bar reproduced from the loaded files (1e-6)",
   "passed": true,
-  "detail": "3.724745 vs 3.724745"
+  "detail": "3.532552 vs 3.532552"
  },
  {
   "test": "ranking-set d_bar reproduced (1e-6)",
   "passed": true,
-  "detail": "2.968196 vs 2.968196"
+  "detail": "2.750147 vs 2.750147"
  },
  {
   "test": "d_bar of group terrain reproduced",
   "passed": true,
-  "detail": "2.203134"
+  "detail": "1.932323"
  },
  {
   "test": "d_bar of group thermal reproduced",
@@ -45,9 +45,9 @@
   "detail": ""
  },
  {
-  "test": "floored eigenvalues: parent 4, ranking set 4",
+  "test": "floored eigenvalues: parent 0, ranking set 0 (B45: no terrain axis reaches the floor)",
   "passed": true,
-  "detail": ""
+  "detail": "0, 0"
  },
  {
   "test": "within each group the whitened Earth cloud has eigenvalues <= 1",
@@ -67,12 +67,12 @@
  {
   "test": "[1b] lo and hi enter no distance: DI from raw values = DI from positions",
   "passed": true,
-  "detail": "max difference 1.1e-06"
+  "detail": "max difference 1.2e-06"
  },
  {
   "test": "[3] DI of three cells equals a plain loop over all target cells",
   "passed": true,
-  "detail": "max difference 6.8e-08"
+  "detail": "max difference 4.5e-07"
  },
  {
   "test": "[4] a one-cell Earth target scores 0 at that cell",
@@ -82,7 +82,7 @@
  {
   "test": "[4] a 15-cell target never scores 0",
   "passed": true,
-  "detail": "smallest DI on Earth 2.018; target's own spread 2.80"
+  "detail": "smallest DI on Earth 1.621; target's own spread 2.27"
  },
  {
   "test": "[5] shuffled and duplicated target cells change nothing",
@@ -110,12 +110,12 @@
   "detail": ""
  },
  {
-  "test": "[14] all_variables ranks 12, with a thermal map",
+  "test": "[14] all_variables ranks 8, with a thermal map",
   "passed": true,
   "detail": ""
  },
  {
-  "test": "[15] earth_reachable_only ranks terrain 8 + SiO2 + FeO",
+  "test": "[15] earth_reachable_only ranks terrain 4 + SiO2 + FeO",
   "passed": true,
   "detail": ""
  },
@@ -127,52 +127,22 @@
  {
   "test": "[17] the terrain distance is the same in both systems",
   "passed": true,
-  "detail": "max difference 3.8e-06"
+  "detail": "max difference 1.9e-06"
  },
  {
   "test": "[17] ... and so is di_terrain",
   "passed": false,
-  "detail": "NO: the two calibrations estimated terrain d_bar on different 5,000-cell subsamples: 2.2031 vs 2.1834 (+0.90%)"
+  "detail": "NO: the two calibrations estimated terrain d_bar on different 5,000-cell subsamples: 1.9323 vs 1.9196 (+0.66%)"
  },
  {
-  "test": "[19] every random patch has exactly N distinct cells",
+  "test": "the Moon's main run uses every variable",
   "passed": true,
   "detail": ""
  },
  {
-  "test": "[19] patches are compact blobs (largest radius, degrees of arc)",
-  "passed": true,
-  "detail": "0.54 deg; nominal radius 0.50 deg"
- },
- {
-  "test": "[20] same seed, identical null; different seed, different null",
+  "test": "the chance test is gone from the engine",
   "passed": true,
   "detail": ""
- },
- {
-  "test": "[21] patches come from BOTH hemispheres",
-  "passed": true,
-  "detail": "north share 0.54"
- },
- {
-  "test": "[21] ... inside the target's |latitude| band",
-  "passed": true,
-  "detail": "patch mean |lat| 84.74 to 88.72; band [84.76, 88.76]"
- },
- {
-  "test": "[22] p is never 0 and never above 1",
-  "passed": true,
-  "detail": "0.0083, 0.504, 1.000"
- },
- {
-  "test": "[23] di_observed on the Earth sample >= the minimum of the full map",
-  "passed": true,
-  "detail": "2.220 >= 2.018"
- },
- {
-  "test": "[25] each random patch's own spread is recorded",
-  "passed": true,
-  "detail": "median 2.47; Haworth 2.80"
  },
  {
   "test": "[26] the best cell has rank 0",
@@ -192,7 +162,7 @@
  {
   "test": "[30] every cell of the best 1% is in exactly one patch",
   "passed": true,
-  "detail": "4920 patches"
+  "detail": "4209 patches"
  },
  {
   "test": "[31] same map, same list",
@@ -202,7 +172,7 @@
  {
   "test": "[32] every 1% patch lies inside one 5% patch",
   "passed": true,
-  "detail": "13374 patches at 5%"
+  "detail": "11487 patches at 5%"
  },
  {
   "test": "[34] the first entry is the best cell on Earth",
@@ -220,7 +190,7 @@
   "detail": ""
  },
  {
-  "test": "[16] every variable has a row; unranked ones are counted nowhere",
+  "test": "[16] every ranking variable has a row (8 since B45); unranked ones are counted nowhere",
   "passed": true,
   "detail": ""
  },
@@ -232,6 +202,6 @@
  {
   "test": "[39] the printed lat/lon gives back the scored cell",
   "passed": true,
-  "detail": "-7.8957, 126.2988"
+  "detail": "-8.9515, 121.0254"
  }
 ]

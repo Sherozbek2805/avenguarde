@@ -273,18 +273,23 @@ def build_moon():
     H, W = tmax.shape
     lat = 90.0 - (np.arange(H) + 0.5) * (180.0 / H)
     lon = -180.0 + (np.arange(W) + 0.5) * (360.0 / W)
-    lev = (tmax + tmin) / 2.0
+    # B44 (15 Dec 2026): TRUE time-average over the 96 local-time bins,
+    # replacing the (max + min)/2 midpoint. build/diviner_tbol_mean.py.
+    lev = np.load(os.path.join(d, "diviner_tbol_mean_0p5deg.npy")).astype(float)
     extra = dict(
         source="Diviner GCP, LRO-L-DLRE-5-GCP-V1.0, DOI 10.17189/1520655",
         source_unit="K", local_time_bins_max=96,
         temp_level_definition=(
-            "(tbol_max + tbol_min)/2. This is a MIDPOINT, not a true "
-            "full-cycle time average: the GCP's local-time sampling is "
-            "uneven, and the lunar diurnal curve is strongly non-sinusoidal "
-            "(long cold night, sharp noon peak), so the midpoint sits ABOVE "
-            "the true time average. Stated rather than hidden; it is "
-            "monotonic in the true average, which is what a rank transform "
-            "needs."),
+            "TRUE time-average of tbol over the 96 local-time bins (0.25 h), "
+            "gaps filled by circular linear interpolation along local time "
+            "(build/diviner_tbol_mean.py, VARIABLES.md B44). Replaces the "
+            "(tbol_max + tbol_min)/2 midpoint, which sat about 24 K above the "
+            "true average (median). Checked against Williams et al. 2017: "
+            "equator +-5 deg 217.0 K (paper 215.5), poleward of 85 deg "
+            "106.7 K (paper 104). Earth (MODIS, mean of 4 overpasses) and "
+            "Mars (KRC, mean of 12 local times) carry averages of their "
+            "samples, so all three bodies now use the same construction."),
+        superseded_definition="(tbol_max + tbol_min)/2 midpoint; arrays kept in cube/_work/moon_temp_before_B44/",
         no_seasonal=("The Moon has no meaningful seasonal cycle (axial tilt "
                      "1.54 deg), so temp_range_seasonal is NOT built for the "
                      "Moon and must not enter the Earth-Moon dimension set."),

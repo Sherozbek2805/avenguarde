@@ -1,14 +1,13 @@
 {
  "$schema": "https://json-schema.org/draft/2020-12/schema",
  "$id": "https://example.invalid/nasa-analog/output_schema.json",
- "title": "Terrestrial analog finder - engine output, contract 2.4",
- "description": "One run of the engine for one target. FROZEN 10 Nov 2026 for the hackathon. EVERY field is required; where a value is unavailable the field is present with null, never omitted. Version 2.0 replaces 1.0: distances are reported PER GROUP before the combined index, each site names its worst group, variables carry signed percentile gaps and the spec's three-way verdict, presets replace free weights, and the null may come from a precomputed table. Method reference: analog_finder_method_spec_rev11.docx, sections 7 to 11 (rev9.docx steps 5-11 at the time of freezing). Version 2.2 (11 Nov 2026) removes the weight presets and the weight-check fields: sensitivity analysis is future work. Version 2.3 (11 Nov 2026): the score uses ALL target cells (k removed); variables out of Earth's range are reported and not ranked (run.ranking); a rank raster drives the top-percent slider. Version 2.4 (11 Nov 2026, night): the shared scale is MIN-MAX (positions, not percentiles; three fields renamed); the Atacama patch is the only control; sites are patches of the best share; each site carries a `use` block from the fixed use table.",
+ "title": "Terrestrial analog finder - engine output, contract 2.5",
+ "description": "One run of the engine for one target. Version 2.5 (29 Dec 2026): the per-target chance test (null_test) was removed to match the paper, and run.distance was renamed. FROZEN 10 Nov 2026 for the hackathon. EVERY field is required; where a value is unavailable the field is present with null, never omitted. Version 2.0 replaces 1.0: distances are reported PER GROUP before the combined index, each site names its worst group, variables carry signed percentile gaps and the spec's three-way verdict, presets replace free weights, and the null may come from a precomputed table. Method reference: analog_finder_method_spec_rev11.docx, sections 7 to 11 (rev9.docx steps 5-11 at the time of freezing). Version 2.2 (11 Nov 2026) removes the weight presets and the weight-check fields: sensitivity analysis is future work. Version 2.3 (11 Nov 2026): the score uses ALL target cells (k removed); variables out of Earth's range are reported and not ranked (run.ranking); a rank raster drives the top-percent slider. Version 2.4 (11 Nov 2026, night): the shared scale is MIN-MAX (positions, not percentiles; three fields renamed); the Atacama patch is the only control; sites are patches of the best share; each site carries a `use` block from the fixed use table.",
  "type": "object",
  "additionalProperties": false,
  "required": [
   "contract_version",
   "run",
-  "null_test",
   "sites",
   "rasters",
   "earths_limits",
@@ -18,7 +17,7 @@
  ],
  "properties": {
   "contract_version": {
-   "const": "2.4"
+   "const": "2.5"
   },
   "run": {
    "type": "object",
@@ -126,7 +125,7 @@
         "minimum": 0,
         "maximum": 90
        },
-       "description": "[min, max] of |latitude| over the target. The null is drawn from this band."
+       "description": "[min, max] of |latitude| over the target."
       }
      }
     },
@@ -221,8 +220,8 @@
      }
     },
     "distance": {
-     "const": "mahalanobis_whitened",
-     "description": "Plain distance between whitened vectors. Each group (terrain, thermal, composition) is whitened on its own with Earth's reference correlation (block-diagonal). No group weights: every group counts once."
+     "const": "euclidean_groupwise_whitened",
+     "description": "Euclidean distance between whitened vectors. Each group (terrain, thermal, composition) is whitened on its own with Earth's reference correlation, so the distance is a Mahalanobis distance inside a group only; correlations between groups stay. No group weights."
     },
     "scale": {
      "const": "minmax",
@@ -405,85 +404,71 @@
      "type": "integer",
      "minimum": 0,
      "description": "How many patches exist at site_top_share. sites[] lists at most 20 of them, best first."
-    }
-   }
-  },
-  "null_test": {
-   "type": "object",
-   "additionalProperties": false,
-   "required": [
-    "B",
-    "statistic",
-    "null_source",
-    "band_abs_lat",
-    "patch_cells",
-    "earth_sample_n",
-    "seed",
-    "di_observed",
-    "null_median",
-    "p",
-    "p_at_floor",
-    "positive_control"
-   ],
-   "properties": {
-    "B": {
-     "type": "integer",
-     "minimum": 1
     },
-    "statistic": {
-     "const": "minimum di_combined over the Earth sample"
-    },
-    "null_source": {
-     "type": "string",
-     "enum": [
-      "live",
-      "precomputed_table"
+    "earth_filters": {
+     "type": "object",
+     "description": "OPTIONAL (added 14 Dec 2026, B41). What the Earth-only filters mean, and the share of each state among the best-1% cells.",
+     "additionalProperties": false,
+     "required": [
+      "applied",
+      "unknown_rule",
+      "support_min",
+      "filters"
      ],
-     "description": "precomputed_table: the null distribution for this |latitude| band and patch size was computed in advance with the same statistic. Used for custom targets so the answer does not wait on 1,000 searches."
-    },
-    "band_abs_lat": {
-     "type": "array",
-     "minItems": 2,
-     "maxItems": 2,
-     "items": {
-      "type": "number"
-     },
-     "description": "The |latitude| band the random patches were drawn from, both hemispheres."
-    },
-    "patch_cells": {
-     "type": "integer",
-     "minimum": 1,
-     "description": "Cell count of each null patch. Equal to target.cells_distinct for a live null. For a table: the neighbouring tabulated size that gave the larger (more conservative) p; see docs/NULL_TABLE_DESIGN_2026-11-10.md."
-    },
-    "earth_sample_n": {
-     "type": "integer",
-     "minimum": 1
-    },
-    "seed": {
-     "type": "integer"
-    },
-    "di_observed": {
-     "type": "number",
-     "minimum": 0
-    },
-    "null_median": {
-     "type": "number",
-     "minimum": 0,
-     "description": "Median of the null statistic. Shown beside di_observed: a target above its null median is a WORSE Earth analog than random terrain at the same latitude."
-    },
-    "p": {
-     "type": "number",
-     "minimum": 0,
-     "maximum": 1,
-     "description": "(1 + count) / (1 + B), one-sided."
-    },
-    "p_at_floor": {
-     "type": "boolean",
-     "description": "True when p = 1/(B+1). Render 'p < 0.001' for B = 1000."
-    },
-    "positive_control": {
-     "$ref": "#/$defs/control",
-     "description": "The ONE control (B38): a 20-cell patch of the Atacama, treated as a target. It must come out significant. If it does not, the test has no power and p must not be read as evidence either way."
+     "properties": {
+      "applied": {
+       "type": "string"
+      },
+      "unknown_rule": {
+       "type": "string"
+      },
+      "support_min": {
+       "type": "number"
+      },
+      "filters": {
+       "type": "array",
+       "items": {
+        "type": "object",
+        "required": [
+         "name",
+         "layer",
+         "rule"
+        ],
+        "properties": {
+         "name": {
+          "enum": [
+           "permafrost",
+           "aridity",
+           "bare_ground",
+           "saline",
+           "uv"
+          ]
+         },
+         "layer": {
+          "type": "string"
+         },
+         "rule": {
+          "type": "object"
+         }
+        }
+       }
+      },
+      "best_share_cells": {
+       "type": "integer",
+       "minimum": 0
+      },
+      "best_share_states": {
+       "type": "object",
+       "additionalProperties": {
+        "type": "object",
+        "additionalProperties": {
+         "type": "number",
+         "minimum": 0,
+         "maximum": 1
+        }
+       }
+      }
+     }
     }
    }
   },
@@ -722,6 +707,9 @@
         "description": "The general sentence of the use table when succeeds is empty; null otherwise."
        }
       }
+     },
+     "earth_filters": {
+      "$ref": "#/$defs/earth_filters"
      }
     }
    }
@@ -1137,6 +1125,66 @@
     },
     "text": {
      "type": "string"
+    }
+   }
+  },
+  "filter_state": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "value",
+    "support",
+    "state"
+   ],
+   "properties": {
+    "value": {
+     "type": [
+      "number",
+      "null"
+     ]
+    },
+    "support": {
+     "type": [
+      "number",
+      "null"
+     ]
+    },
+    "state": {
+     "enum": [
+      "pass",
+      "fail",
+      "unknown"
+     ]
+    },
+    "evidence": {
+     "enum": [
+      null,
+      "salinity_map",
+      "glim_evaporite",
+      "both"
+     ]
+    }
+   }
+  },
+  "earth_filters": {
+   "type": "object",
+   "description": "OPTIONAL (added 14 Dec 2026, VARIABLES.md B41). Earth-only filters at this cell: pass / fail / unknown. A screen applied after ranking; never changes a DI, rank or order. Missing data is unknown, never fail; saline is positive-only.",
+   "additionalProperties": false,
+   "properties": {
+    "permafrost": {
+     "$ref": "#/$defs/filter_state"
+    },
+    "aridity": {
+     "$ref": "#/$defs/filter_state"
+    },
+    "bare_ground": {
+     "$ref": "#/$defs/filter_state"
+    },
+    "saline": {
+     "$ref": "#/$defs/filter_state"
+    },
+    "uv": {
+     "$ref": "#/$defs/filter_state"
     }
    }
   }

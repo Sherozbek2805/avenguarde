@@ -12,8 +12,9 @@ A small web API on top of the engine, for the website and the backend.
     POST /search                             start a search; returns a job id at once
     GET  /jobs/{job_id}                      queued | running | done | failed (+ run_id when done)
     GET  /point?run_id=..&lat=..&lon=..      any Earth cell against that run's target
+    GET  /runs/{run_id}/screen?aridity=pass  the run's sites under Earth-only filters (B41): ranks and order unchanged
 
-A search takes 40 s for a 15-cell region and several minutes for a few hundred cells, so /search
+A search takes from a few seconds (a small region) to about a minute (several hundred cells), so /search
 does not wait: poll /jobs/{id} every few seconds, then fetch /runs/{run_id}. One search runs at a time.
 
 Nothing here computes anything the engine does not: it only calls analog_engine.
@@ -37,16 +38,17 @@ from pydantic import BaseModel, Field
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import analog_engine as AE
-from run import control_for, slug
+import earth_filters as EF
+from run import run_id as preset_run_id
 
 RUNS = os.path.join(AE.ROOT, "runs")
-MAX_TARGET_CELLS = 1500          # a larger target would hold the one worker for more than a quarter of an hour
+MAX_TARGET_CELLS = 1500          # a larger target would hold the one worker for several minutes
 MAX_STATES = 4                   # finished runs kept in memory for /point (each is about 80 MB)
 RUN_ID = re.compile(r"^[a-z0-9_]{1,120}$")
 FILE_NAME = re.compile(r"^[A-Za-z0-9_.-]{1,80}\.(png|npy|json)$")
 
-app = FastAPI(title="Terrestrial Analog Finder", version="2.4",
-              description="Earth analogs of a place on the Moon or Mars. Output follows contract 2.4 (contract/output_schema.json).")
+app = FastAPI(title="Terrestrial Analog Finder", version="2.5",
+              description="Earth analogs of a place on the Moon or Mars. Output follows contract 2.5 (contract/output_schema.json).")
 app.add_middleware(CORSMiddleware, allow_origins=["*"], allow_methods=["GET", "POST"], allow_headers=["*"])
 
 _pairings, _states, _jobs = {}, OrderedDict(), {}
@@ -70,7 +72,7 @@ def run_dir(run_id):
 
 class Preset(BaseModel):
     name: str = Field(..., description="exactly as /presets lists it, e.g. Haworth")
-    construction: Optional[str] = Field(None, description="Mars only: all_dimensions or without_composition; default is the target's primary one")
+    construction: Optional[str] = Field(None, description="Mars only: all_dimensions (with composition, the main run) or without_composition; default is the main one")
 
 
 class Selection(BaseModel):
@@ -88,16 +90,17 @@ class SearchRequest(BaseModel):
 
 @app.get("/health")
 def health():
-    return dict(status="ok", contract_version="2.4", code_version=AE.code_version(), bodies_loaded=sorted(_pairings),
+    return dict(status="ok", contract_version="2.5", code_version=AE.code_version(), bodies_loaded=sorted(_pairings),
                 jobs={k: v["status"] for k, v in list(_jobs.items())[-10:]})
 
 
 @app.get("/presets")
 def presets(body: Literal["moon", "mars"]):
+    P = pairing(body)
     T = AE.jl(AE.CONTRACT, f"targets_{body}.json")["targets"]
     return [dict(name=t["name"], body=body, center_lat=t["center_lat"], center_lon=t["center_lon"], geometry=t["geometry"],
-                 cells=t["cells"], primary_construction=t["primary_construction"], second_construction=t.get("second_construction"),
-                 abs_lat_band=t["abs_lat_band"], source=t["geometry_source"]) for t in T]
+                 cells=t["cells"], main_construction=P.main_construction(t["name"]), constructions=P.constructions(t["name"]),
+                 source=t["geometry_source"]) for t in T]
 
 
 @app.get("/runs")
@@ -108,10 +111,9 @@ def runs():
             f = os.path.join(RUNS, d, "output.json")
             if RUN_ID.match(d) and os.path.exists(f):
                 doc = json.load(io.open(f, encoding="utf-8"))
-                r, nt = doc["run"], doc["null_test"]
+                r = doc["run"]
                 out.append(dict(run_id=d, body=r["target"]["body"], target=r["target"]["name"], method=r["target"]["selection"]["method"],
-                                system=r["ranking"]["system"], variables=r["dims_used"], cells=r["target"]["cells"], p=nt["p"],
-                                significant=bool(nt["p"] < AE.P_SIGNIFICANT), control_passed=nt["positive_control"]["passed"],
+                                system=r["ranking"]["system"], variables=r["dims_used"], cells=r["target"]["cells"], contract_version=doc.get("contract_version"),
                                 sites=len(doc["sites"]), run_utc=r["run_utc"]))
     return sorted(out, key=lambda q: q["run_utc"], reverse=True)
 
@@ -119,6 +121,25 @@ def runs():
 @app.get("/runs/{run_id}")
 def run_output(run_id: str):
     return json.load(io.open(os.path.join(AE.ROOT, run_dir(run_id), "output.json"), encoding="utf-8"))
+
+
+FilterReq = Optional[Literal["pass", "not_fail"]]
+
+
+@app.get("/runs/{run_id}/screen")
+def run_screen(run_id: str, permafrost: FilterReq = None, aridity: FilterReq = None,
+               bare_ground: FilterReq = None, saline: FilterReq = None, uv: FilterReq = None):
+    """The run's sites under the Earth-only filters chosen (VARIABLES.md B41). A screen AFTER ranking: it hides sites,
+    never re-ranks; every kept site keeps its rank number. 'pass' keeps pass only; 'not_fail' keeps pass and unknown
+    (missing data is unknown, never fail). Saline is positive-only, so saline=not_fail keeps everything."""
+    doc = run_output(run_id)
+    require = {k: v for k, v in dict(permafrost=permafrost, aridity=aridity, bare_ground=bare_ground, saline=saline, uv=uv).items() if v}
+    kept, dropped = EF.screen(doc["sites"], require)
+    with_f = lambda s: dict(s, earth_filters=s.get("earth_filters") or EF.at(int(s["healpix_pixel"])))
+    return dict(run_id=run_id, require=require, applied="after ranking; ranks and order unchanged",
+                filters=EF.definitions(), sites_total=len(doc["sites"]), sites_kept=len(kept),
+                kept=[with_f(s) for s in kept], dropped=[dict(rank=s["rank"], healpix_pixel=s["healpix_pixel"],
+                                                             earth_filters=with_f(s)["earth_filters"]) for s in dropped])
 
 
 @app.get("/runs/{run_id}/files/{name}")
@@ -139,13 +160,11 @@ def _search(job_id, req: SearchRequest):
             if req.preset:
                 if req.preset.name not in P.targets:
                     raise ValueError(f"no preset called {req.preset.name!r}; see /presets")
-                tgt = P.targets[req.preset.name]
-                cons = req.preset.construction or tgt["primary_construction"]
-                rk, parent = P.ranking(req.preset.name, cons, req.system)
-                run_id = f"{req.body}_{slug(req.preset.name)}" + ("" if cons == tgt["primary_construction"] else "_" + slug(cons)) + f"__{req.system}"
-                cset = rk["ranking_set"] if req.system == "all_variables" else P._preset_control_set(parent)
-                doc, det, state = P.run_preset(req.preset.name, req.system, construction=cons, out_dir=os.path.join("runs", run_id),
-                                               control=control_for(P, cset, parent))
+                cons = req.preset.construction or P.main_construction(req.preset.name)
+                if cons not in P.constructions(req.preset.name):
+                    raise ValueError(f"{req.preset.name} has no construction called {cons!r}")
+                run_id = preset_run_id(P, req.preset.name, cons, req.system)
+                doc, det, state = P.run_preset(req.preset.name, req.system, construction=cons, out_dir=os.path.join("runs", run_id))
             else:
                 sel = req.selection
                 n = P.select_pixels(sel.method, sel.params).size
@@ -154,20 +173,12 @@ def _search(job_id, req: SearchRequest):
                 if n > MAX_TARGET_CELLS:
                     raise ValueError(f"the shape holds {n} cells; the limit is {MAX_TARGET_CELLS}. Make it smaller.")
                 run_id = f"custom_{req.body}_{job_id[:8]}__{req.system}"
-                parent = "earth_moon" if req.body == "moon" else None
-                if parent is None:   # the same rule run_custom applies
-                    import numpy as np
-                    px = P.select_pixels(sel.method, sel.params)
-                    comp = np.isfinite(P.Bd[[P.names.index(d) for d in P.parents["earth_mars"]["dimensions"]]][:, px]).all(0)
-                    parent = "earth_mars" if comp.mean() >= 0.9 else "earth_mars_no_composition"
-                cset = parent if req.system == "all_variables" else P._preset_control_set(parent)
                 doc, det, state = P.run_custom(sel.method, sel.params, req.system, name=req.name or f"custom {sel.method}",
-                                               out_dir=os.path.join("runs", run_id), control=control_for(P, cset, parent))
+                                               out_dir=os.path.join("runs", run_id))
             _states[run_id] = (req.body, state)
             while len(_states) > MAX_STATES:
                 _states.popitem(last=False)
-        job.update(status="done", run_id=run_id, seconds=round(time.time() - job["started"], 1), p=doc["null_test"]["p"],
-                   control_passed=doc["null_test"]["positive_control"]["passed"], sites=len(doc["sites"]))
+        job.update(status="done", run_id=run_id, seconds=round(time.time() - job["started"], 1), sites=len(doc["sites"]))
     except Exception as e:                       # the message goes back to the caller; the server stays up
         job.update(status="failed", error=f"{type(e).__name__}: {e}", seconds=round(time.time() - job.get("started", time.time()), 1))
 

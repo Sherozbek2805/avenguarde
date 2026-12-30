@@ -41,7 +41,7 @@ def main():
     rs = P.rsets["sets"][RSID]
 
     print("=== LOAD TESTS (section 1)")
-    check("variables 12, complete Earth cells 3,245,417", len(par["dimensions"]) == 12 and P.n == 3245417, f"{len(par['dimensions'])}, {P.n:,}")
+    check("variables 8 (B45: 4 terrain + 2 thermal + 2 composition), complete Earth cells 3,245,417", len(par["dimensions"]) == 8 and P.n == 3245417, f"{len(par['dimensions'])}, {P.n:,}")
     check("layer sizes: Moon 786,432 cells", P.Bd.shape[1] == 786432)
     check("Moon cells complete in all 12 = 786,176", int(np.isfinite(P.Bd).all(0).sum()) == 786176, str(int(np.isfinite(P.Bd).all(0).sum())))
     c = P.cal("earth_moon")
@@ -61,8 +61,8 @@ def main():
     for v in c["groups"].values():
         W[v["a"]:v["b"], v["a"]:v["b"]] = 0.0
     check("whitening matrix is zero outside the group blocks", np.abs(W).max() == 0.0)
-    check("floored eigenvalues: parent 4, ranking set 4", c["floored"] == 4 and c2["floored"] == 4)
-    VE64 = np.empty((P.n, 12))
+    check("floored eigenvalues: parent 0, ranking set 0 (B45: no terrain axis reaches the floor)", c["floored"] == 0 and c2["floored"] == 0, f"{c['floored']}, {c2['floored']}")
+    VE64 = np.empty((P.n, len(c["dims"])))
     for i in range(0, P.n, 400000):
         VE64[i:i + 400000] = w64(P, c, P.E[c["rows"], i:i + 400000].T)
     worst = max(float(np.linalg.eigvalsh(np.cov(VE64[:, v["a"]:v["b"]], rowvar=False)).max()) for v in c["groups"].values())
@@ -117,9 +117,9 @@ def main():
     print("=== THE TWO RANKING SYSTEMS [13-17]")
     VT1, _ = P.body_vectors(c, tgt)
     maps1 = P.di_maps("earth_moon", VT1)
-    check("[14] all_variables ranks 12, with a thermal map", len(c["dims"]) == 12 and "thermal" in maps1)
+    check("[14] all_variables ranks 8, with a thermal map", len(c["dims"]) == 8 and "thermal" in maps1)
     r1, _ = P.ranking("Haworth", "all_dimensions", "all_variables"); r2, _ = P.ranking("Haworth", "all_dimensions", "earth_reachable_only")
-    check("[15] earth_reachable_only ranks terrain 8 + SiO2 + FeO", sorted(r2["ranked_variables"]) == sorted(c2["dims"]) and len(c2["dims"]) == 10)
+    check("[15] earth_reachable_only ranks terrain 4 + SiO2 + FeO", sorted(r2["ranked_variables"]) == sorted(c2["dims"]) and len(c2["dims"]) == 6)
     check("[16] out_of_range is the same list in both systems", r1["out_of_range"] == r2["out_of_range"], str([o["variable"] for o in r1["out_of_range"]]))
     ta, tb = c["groups"]["terrain"], c2["groups"]["terrain"]
     raw1 = maps1["terrain"] * ta["d_bar"]; raw2 = maps["terrain"] * tb["d_bar"]
@@ -128,26 +128,9 @@ def main():
     check("[17] ... and so is di_terrain", abs(ta["d_bar"] / tb["d_bar"] - 1) < 1e-6,
           f"NO: the two calibrations estimated terrain d_bar on different 5,000-cell subsamples: {ta['d_bar']:.4f} vs {tb['d_bar']:.4f} ({100*(ta['d_bar']/tb['d_bar']-1):+.2f}%)")
 
-    print("=== THE CHANCE TEST [19-25]")
-    band = P.targets["Haworth"]["abs_lat_band"]
-    n1 = P.null(RSID, "earth_moon", 15, band, P.sample, B=120, seed=5, keep_pixels=True)
-    n2 = P.null(RSID, "earth_moon", 15, band, P.sample, B=120, seed=5)
-    n3 = P.null(RSID, "earth_moon", 15, band, P.sample, B=120, seed=6)
-    check("[19] every random patch has exactly N distinct cells", all(len(set(q.tolist())) == 15 for q in n1["pixels"]))
-    G = P.geo()
-    U = G["U"]
-    rad = max(float(np.degrees(np.arccos(np.clip(U[q] @ U[q].mean(0) / np.linalg.norm(U[q].mean(0)), -1, 1))).max()) for q in n1["pixels"])
-    check("[19] patches are compact blobs (largest radius, degrees of arc)", rad < 3 * np.degrees(n1["patch_radius_km"] / AE.RADIUS_KM["moon"]),
-          f"{rad:.2f} deg; nominal radius {np.degrees(n1['patch_radius_km']/AE.RADIUS_KM['moon']):.2f} deg")
-    check("[20] same seed, identical null; different seed, different null", np.array_equal(n1["minima"], n2["minima"]) and not np.array_equal(n1["minima"], n3["minima"]))
-    share = float(np.mean(n1["hemispheres"] > 0))
-    check("[21] patches come from BOTH hemispheres", 0.25 < share < 0.75, f"north share {share:.2f}")
-    cl = np.array([G["abs_lat"][q].mean() for q in n1["pixels"]])
-    check("[21] ... inside the target's |latitude| band", cl.min() > band[0] - 1.0 and cl.max() < band[1] + 1.0, f"patch mean |lat| {cl.min():.2f} to {cl.max():.2f}; band {band}")
-    pv = [AE.Pairing.p_value(x, n1["minima"]) for x in (0.0, float(np.median(n1["minima"])), 1e9)]
-    check("[22] p is never 0 and never above 1", pv[0] > 0 and pv[2] <= 1.0, f"{pv[0]:.4f}, {pv[1]:.3f}, {pv[2]:.3f}")
-    check("[23] di_observed on the Earth sample >= the minimum of the full map", float(di[P.sample].min()) >= float(di.min()), f"{di[P.sample].min():.3f} >= {di.min():.3f}")
-    check("[25] each random patch's own spread is recorded", n1["spreads"].size == 120 and np.isfinite(n1["spreads"]).all(), f"median {np.median(n1['spreads']):.2f}; Haworth {AE.mean_pairwise(VT)/c2['d_bar']:.2f}")
+    print("=== THE MAIN RUN OF A PRESET (29 Dec 2026: as in the paper)")
+    check("the Moon's main run uses every variable", all(P.main_construction(t) == "all_dimensions" and P.constructions(t) == ["all_dimensions"] for t in P.targets))
+    check("the chance test is gone from the engine", not hasattr(P, "null") and not hasattr(P, "control") and not hasattr(AE, "B_NULL"))
 
     print("=== RANKS AND BANDS [26-29]")
     rank = AE.rank_of(di)
@@ -173,9 +156,9 @@ def main():
     t_pos = {x: float(np.nanmedian(P.Bd[P.names.index(x), tgt])) for x in order}
     beyond = {o["variable"] for o in r2["out_of_range"]}
     site = P.describe(pt[0]["best"], maps, order, t_pos, set(c2["dims"]), beyond, AE.mean_pairwise(VT), c2["d_bar"])
-    ok36 = all(abs(v["physical_gap"] - v["position_gap"] * (P.var[v["name"]]["hi"] - P.var[v["name"]]["lo"])) <= 6e-5 * (P.var[v["name"]]["hi"] - P.var[v["name"]]["lo"]) for v in site["variables"])
+    ok36 = all(abs(v["physical_gap"] - v["position_gap"] * (P.var[v["name"]]["hi"] - P.var[v["name"]]["lo"])) <= 6e-5 * (P.var[v["name"]]["hi"] - P.var[v["name"]]["lo"]) + 6e-5 for v in site["variables"])   # both numbers are rounded to 4 decimals: the second term is the rounding of physical_gap itself (it matters for the sky-view factor, whose range is 0.38)
     check("[36] physical gap = position gap x the range of the variable", ok36)
-    check("[16] every variable has a row; unranked ones are counted nowhere", len(site["variables"]) == 12 and not (beyond & set(site["agrees"] + site["partial"] + site["differs"] + site["best3"] + site["worst3"])))
+    check("[16] every ranking variable has a row (8 since B45); unranked ones are counted nowhere", len(site["variables"]) == len(order) == 8 and not (beyond & set(site["agrees"] + site["partial"] + site["differs"] + site["best3"] + site["worst3"])))
     keys = {q["key"] for k in ("succeeds", "fails", "beyond_earth") for q in site["use"][k]}
     check("[38] the use block: beyond-Earth rows are temperature and day-night", {q["key"] for q in site["use"]["beyond_earth"]} == {"temperature", "day_night"} and keys <= {q["key"] for q in P.use_table["rows"]})
     from astropy import units as u

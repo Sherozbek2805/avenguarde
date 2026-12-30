@@ -4831,3 +4831,469 @@ The server in use also has a fixed address (a Lightsail static IP,
   on five of the six Mars targets.
 - Not started: the pitch deck, the prompt files, and a list of ready-made
   known places.
+
+# §B41 — FOUR EARTH-ONLY FILTERS: PERMAFROST, ARIDITY, BARE GROUND, KNOWN SALINE GROUND. Sherozbek's decisions, 2026-12-13 and 14.
+
+**Context.** This is post-hackathon paper work. The variable catalogue
+(`Literature/reports/Analogue variable catalogue.md`) found no new variable
+fit to RANK, plus about 15 that fit as Earth-only FILTERs. Sherozbek chose
+four to build ("Yes, build them", 13 Dec; downloads on 14 Dec). On salinity
+he chose "positive-only" (14 Dec).
+
+**What a filter is.** A filter screens the Earth cells AFTER ranking. It
+never changes the order and never changes the validation lists, which were
+fixed before any result. Each layer is `role: filter`, `phase: F` and
+`matching_eligible: False`, so `cube_validate.pairings()` excludes it. A cell
+has three states: pass / fail / unknown. Missing data is **unknown, never
+fail**. A cell with support < 0.5 is unknown.
+
+**Build.** `build/filters_earth.py LAYER`. Every layer is on HEALPix Nside
+1024 nested, area-weighted, and has its own support, provenance and summary
+JSON. All checks were written before each build ran.
+
+| Layer (manifest key) | Source | Pass rule | Ref. pop.: pass / fail / unknown | Spot checks |
+|---|---|---|---|---|
+| `earth_filter_permafrost` | Obu et al. 2019 (NH, 1 km) + Obu et al. 2020 (Antarctica) | probability ≥ 0.5 | 10.3% / 41.1% / 48.6% | 4/4 (Yakutsk, Dry Valleys pass; Madrid fail; Manaus unknown) |
+| `earth_filter_aridity_index` | Zomer et al. Global-AI v3.1, annual | AI < 0.03 (hyper-arid, after UNEP, per the dataset Readme) | 7.6% / 92.3% / 0.1% | 4/4 (Yungay, Sahara pass; Manaus fail; Dry Valleys unknown) |
+| `earth_filter_bare_fraction` | Copernicus CGLS-LC100 2019, bare cover fraction | bare ≥ 50% | 15.2% / 84.4% / 0.4% | 4/4 (Yungay 71%, Sahara pass; Manaus fail; Dry Valleys unknown) |
+| `earth_filter_saline_fraction` | Ivushkin et al. 2019 (2016 map) OR GLiM evaporites (`ev`) | either source positive; **no fail state** | 8.1% / 0% / 91.9% | 4/4 (Uyuni, Salar de Atacama pass; Lake Eyre, Manaus unknown) |
+
+**Corrections made during the build.**
+- The permafrost spot "Sahara 23°N fail" was ill-chosen, because the map
+  starts at 25°N. It was replaced by Madrid (expected fail) before the
+  rebuild.
+- The aridity file has no nodata tag, and 0 means both sea and real
+  hyper-arid land. Treating 0 as nodata made Yungay unknown. The fix is to
+  use the dataset's own ET0 raster as the land mask (ET0 = 65535 is sea).
+  The threshold went from 0.05 to 0.03 to follow the dataset Readme.
+- Salinity, the reason for "positive-only". In the Ivushkin map code 0 means
+  non-saline, sea and unmapped all at once. Uyuni (99%), Lake Eyre (>99%) and
+  the Aral floor (99%) are code 0. A "not saline" result therefore cannot be
+  trusted, and the layer can only say "known saline or evaporite ground" or
+  "unknown". **Paper wording:** "known saline or evaporite ground", never
+  "saline vs non-saline". Qaidam, Lake Eyre and Danakil remain unknown.
+- Validator: `evidence_file` was added to `FILE_KEYS` in
+  `build/cube_validate.py`, so the saline evidence array is not an orphan.
+
+**Validation (14 Dec).** `python build/cube_validate.py` (full) PASS: 0 layer
+failures, 0 orphans, 0 encoding issues, 0 pairing mismatches. The matchable
+dimensions are unchanged (Earth–Moon 12, Earth–Mars 13), and the four B36
+ranking sets are still consistent.
+
+~~**Not done.** None of the filters is wired into the engine or the website
+yet.~~ *(Engine done 14 Dec, below. The website still does not show them.)*
+
+**Wired into the engine (14 Dec, Sherozbek: "Yes, add them").**
+- `engine/earth_filters.py` reads each layer and its pass rule from the
+  manifest. The only constant it holds is support ≥ 0.5, the same as the
+  builder.
+- Every site and every click answer gets `earth_filters`: value, support,
+  state. `run.earth_filters` gives the definitions and the share of each
+  state among the best-1% cells.
+- `screen(sites, {filter: "pass" | "not_fail"})` hides sites. It never
+  re-ranks, and each kept site keeps its rank number. The API route is
+  `GET /runs/{id}/screen`.
+- Contract: optional fields only, so the version stays 2.4 (the website
+  checks for exactly 2.4) and old run files still validate.
+- **Check:** Haworth was rerun in memory under both systems and compared
+  with `runs/moon_haworth__*/output.json`. Sites, ranks, pixels, DIs, the
+  null test and every run field were identical apart from the added filter
+  fields. The new and old outputs both validate. `engine/tests.py` gives
+  46/47, and the one failure ([17], calibration subsamples) fails the same
+  way without this change.
+- ~~The run files in `runs/` were not rewritten.~~ *(Later on 14 Dec,
+  for the website: `engine/annotate_filters.py` added
+  `sites[].earth_filters` to all 42 stored `runs/*/output.json`. It also
+  added `run.earth_filters` with definitions only, because the best-1%
+  shares need the rank arrays, which are not in this copy. The script
+  re-reads each file it writes and checks that nothing else changed.)*
+- **Website (14 Dec, Sherozbek chose "Show Earth filters").** The results
+  page has filter chips that hide places, and each kept place keeps its rank
+  number. The place page shows each filter's yes / no / no data. See
+  `website/README.md`.
+- Haworth, best 1% (`all_variables`): permafrost pass 28% / fail 39% /
+  unknown 33%; hyper-arid pass 18%; bare ground pass 75%; known saline 2.7%.
+
+# §B42 — THREE MORE EARTH FILTERS TRIED; ONE BUILT (UV). 2026-12-14.
+
+Asked by Sherozbek after literature entry 8 (Azua-Bustos et al. 2022): add air
+humidity, UV and soil chemistry, which make the Atacama Mars-like but which
+no ranking dimension measures. Each was checked at known places BEFORE use.
+
+| candidate | source (downloaded 14 Dec) | check | outcome |
+|---|---|---|---|
+| UV-B dose | glUV UVB1, Beckmann et al. 2014, 0.25°, J m⁻² day⁻¹, 17.5 MB; citation requested, no licence stated | high Andes highest (7,715), Dry Valleys low (1,462) | **BUILT** as `earth_filter_uvb_dose` |
+| air humidity | CHELSA V2.1 hurs mean 1981–2010, 30″, uint16 × 0.01 %, 344 MB, CC0 | Yungay 47 % (station value 28.8 %, Azua-Bustos 2022); María Elena South area 47 %; the whole 24° S transect inland of the coast 40–50 %; Sahara 35 % | **NOT BUILT.** It does not reproduce the measured Atacama dryness, the one place it was wanted for |
+| topsoil organic carbon | SoilGrids 2.0 soc 0–5 cm, 1 km aggregate, dg/kg, 225 MB, CC BY 4.0 | Yungay 21.6 g/kg (2.2 %, like a farm-field topsoil; the literature finds organics only in traces); Altiplano 37.8; Sahara 6.0; Lut 1.4; cities masked | **NOT BUILT.** A model extrapolation that fails at the reference desert |
+
+The two rejected files stay in `sources/` (chelsa_hurs, soilgrids_soc) for the record.
+
+## The UV filter
+
+- Rule fixed before the build: pass if value ≥ 5,700, the reference population's
+  90th percentile (5,700.3, measured by sampling). Result: 10.013 % of the
+  reference population passes. Yungay (5,667) sits just below.
+- The source is coarser than the pixel, so it is SAMPLED at pixel centres
+  (`sample_raster`, provenance COPIED, support 1), not binned. Neighbouring
+  pixels share a value.
+- Spot checks 4/4: Altiplano pass, Madrid fail, Manaus fail, Dry Valleys fail.
+- Not a dimension: Earth's ozone removes UV-C, which the Moon and Mars
+  receive in full; no Earth value approaches theirs. role filter,
+  matching_eligible false. cube_validate PASS; Earth–Moon 12, Earth–Mars 13
+  unchanged.
+- Wired: `engine/earth_filters.py` (FILTERS "uv"), `/runs/{id}/screen?uv=`,
+  both contract schemas (optional, still 2.4), 42 run files re-annotated,
+  website chip "Strong sunlight" and place-page tile. Haworth all_variables:
+  13 of 20 sites pass (mostly the high Andes).
+- engine/tests.py 46/47 (the pre-existing [17]).
+
+## Thermal inertia, asked again ("maybe there is a framework")
+
+Researched: `Literature/research_notes/Comparing unlike measurements/notes.md`.
+Answer: no. Earth ATI (K⁻¹) and Mars TES TI (tiu) are different quantities,
+not one quantity in two units, so no conversion or crosswalk exists (no object
+measured both ways). The only valid route is running the same energy-balance
+inversion on Earth (Koeppel et al. 2024 style), which works only on dry, bare,
+clear-sky ground, is a project of its own, and would add little: Earth ATI is
+already −0.96 with the diurnal range, which ranks. The B33 refusal stands.
+
+## B42 addendum: a "rocky ground" filter tried and REJECTED (14 Dec 2026)
+
+Asked by Sherozbek after literature entry 11 (Arvidson 2017, wheel damage on sharp rock).
+Research (`Literature/research_notes/Rock abundance datasets/notes.md`): no Earth map
+measures what Mars TES rock abundance measures, so rock abundance cannot rank. The planned
+FILTER used GLC_FCS30-2020 class 201 "consolidated bare areas" (Zenodo 4280923, CC BY 4.0,
+14 RAR parts, 20.9 GB).
+
+The user guide warns that the detailed classes "were applied only for certain regions".
+Measured on the first part (0-30 W, 56 tiles, 1-in-100 sample) before any build:
+- bare 200: 28.9 M samples; bare rock 201: 0.39 M (1.3 % of bare ground); loose bare 202: 0.05 M.
+- Western Sahara tiles: 201 is 0.0-1.2 % of bare ground, although the region has extensive rocky plateaus.
+- Iceland tiles: 201 = 0, although they include lava fields.
+- One tile (5-10 W, 35-40 N, Morocco) has a real share (about 15 %).
+
+**REJECTED.** Class 201 is used in patches, not globally. A missing 201 does not mean "no rock",
+so neither a filter nor a positive-only flag is defensible. The download was stopped after
+4 of 14 parts; the 2.5 GB of partial files were deleted the same day (Sherozbek). Nothing was
+built and nothing in the cube or engine changed.
+
+---
+
+# §B43 — SUNLIGHT, EARTH VISIBILITY AND ACCESS DATES ARE NOT RANKED. Sherozbek's decision, 2026-12-15.
+
+## (a) The question
+
+After literature entry 20 (George et al. 2026: NASA chose the nine Artemis III regions for
+terrain safety, sunlight, Earth visibility and access dates), Sherozbek asked whether those
+factors should be added as variables. Entry 21 (Mazarico et al. 2011, LOLA polar illumination)
+was read to settle it.
+
+## (b) The measurements (`paper/illumination_check.py`, `paper/results/illumination_check.json`)
+
+- Mazarico's 50 best-lit south-polar spots are lit 79–89 % of the time. 13 of them lie inside
+  three of our regions: Malapert Massif 6 (best 81.8 %), Nobile Rim 1 5 (best 86.0 %),
+  Mons Mouton Plateau 2 (82.2 %). de Gerlache Rim 2 has 5 within 4.7–6.5 km.
+- Earth, flat horizon (Sun centre above −0.833°): **50.6–52.4 % of the year at every latitude**
+  from 0° to 90°. Terrain only lowers it.
+
+## (c) The decision
+
+| Factor | Role | Reason |
+|---|---|---|
+| Sunlight (% of time lit, longest darkness) | **SHOW, Moon side only** | About 30 points above Earth's maximum (out of range, like the temperature variables); almost constant on Earth, so it cannot separate Earth places; on the Moon it duplicates TPI, SVF and temperature (Part F already excluded illumination for its correlation with sky view). |
+| Low sun angle | **A "when to go" note for Earth sites** | The part that carries over to Earth is a Sun near the horizon (long shadows, glare). On Earth that is a high-latitude season around polar summer, not a property of a place. |
+| Earth visibility | **OUT as a variable**; may be shown as a fact about each Moon region | It has no meaning for an Earth place. |
+| Access dates | **OUT** | A spacecraft-orbit constraint, not a property of the ground. |
+
+## (d) What changes now
+
+Nothing in the cube, the engine or the website. The SHOW panel (source: LOLA illumination and
+Earth-visibility maps, NASA Planetary Data System) and the Earth season note are future work,
+not built.
+
+---
+
+# §B44 — THE MOON'S TEMPERATURE LEVEL IS NOW A TRUE TIME-AVERAGE. Sherozbek's go-ahead, 2026-12-15.
+
+## (a) Why
+
+Re-reading the build scripts (not `grids/manifest.json`, which is outdated and wrongly says Earth uses WorldClim air temperature) showed what each body really carries:
+
+| Body | Source | Samples per day | temp_level before B44 |
+|---|---|---|---|
+| Earth | MODIS MOD11C3 + MYD11C3 surface temperature, 2025 | 4 | average of the 4 |
+| Mars | KRC surface model (B28), 12 Ls × 12 local times | 12 | true daily average |
+| Moon | Diviner GCP surface temperature | 96 | **midpoint (max + min)/2** |
+
+All three are surface temperature. The one construction break was the Moon's midpoint. Literature entry 22 (Williams et al. 2017) had measured its size: about 25 K too warm.
+
+## (b) What was done
+
+`build/diviner_tbol_mean.py` reads the 96 local-time bins of the Diviner GCP per 0.5° cell, fills missing bins by linear interpolation along local time on a circle (longest gap: median 4 bins = 1 h, maximum 12 bins = 3 h), and averages the 96 values. `build/phase3_thermal.py` (`build_moon`) now reads that array for `moon_temp_level`. `moon_temp_range_diurnal` is unchanged (checked: identical arrays).
+
+| Check | Williams et al. 2017 | True average (new) | Mean of available bins | Midpoint (old) |
+|---|---|---|---|---|
+| Equator ±5°, area-weighted | 215.5 K | **217.0 K** | 215.3 K | 243.2 K |
+| Poleward of 85° | 104 K | **106.7 K** | 106.7 K | 129.5 K |
+
+Midpoint minus true average: median **24.3 K** over the Moon. The nine Artemis III regions (mean over each region's pixels) move from 131–172 K to **113–153 K** (Haworth 132.5 → 112.9, Malapert 172.4 → 153.4, Nobile Rim 2 149.3 → 120.8).
+
+*Correction, 16 Dec 2026:* the first version of this paragraph quoted region **medians** (127–181 → 112–166 K). In regions of 5–15 pixels the median can sit 10 K from the mean (Malapert 165.5 vs 153.4 K). Means are quoted from now on; they agree with the 0.5° Diviner cells inside the same pixels within 1 K (Malapert 153.4 vs 153.3, Haworth 112.9 vs 111.9), so the HEALPix binning is correct.
+
+## (c) What is kept and what follows
+
+- Old arrays and the old manifest: `cube/_work/moon_temp_before_B44/`.
+- New Diviner arrays: `cube/diviner/diviner_tbol_mean_0p5deg.npy`, `_mean_raw_`, `_maxgap_`, summary in `diviner_tbol_mean_summary.json`.
+- Earth's 4 samples per day stay; their under-sampling of the daily swing is a stated limitation.
+
+## (d) Rerun, 15 Dec 2026
+
+Rerun in order: `phase4b_minmax_scale`, `b38_minmax_description`, `phase4c_di`, `ranking_sets`, `phase4d_targets`, `engine/run_all.py moon`, `engine/compare_systems.py moon`, `cube_validate` (PASS). Everything before the rerun is in `cube/_work/before_B44/`.
+
+- Mars arrays and all Mars whitening matrices: byte-identical. Earth–Moon whitening matrix: identical; only the Moon centre file changed; d_bar and the DI threshold differ in the 9th decimal.
+- The rebuild of the two Moon layers dropped five manifest keys added by a later step (`provenance_file`, `provenance_encoding`, `provenance_encoding_name`, `support_warning`, `diurnal_definition_shared`). They were copied back from the backup manifest; the source grid is unchanged, so they still hold.
+- Results: `paper/results/SUMMARY.md` §10. all_variables keeps 94–97% of Earth's best 1%; earth_reachable_only is identical; no target becomes significant; best sites unchanged.
+
+---
+
+# §B45 — TERRAIN CUT TO NON-REDUNDANT VARIABLES (VIF ≤ 5). Sherozbek's decision, 2026-12-17.
+
+## (a) The decision and why
+
+Sherozbek: "Cut terrain, rerun" (17 Dec). The eight terrain variables are strongly
+correlated (slope × roughness_10.5km r = 0.99; VIF up to 256; `paper/results/collinearity_check.json`).
+Whitening already counts shared information once, but he prefers a smaller model with no
+redundant variable. **This is a change made after results were seen** and is disclosed as such.
+The 13-variable model is kept as the comparison.
+
+## (b) The rule, written BEFORE it was computed
+
+1. Family: **terrain only**. Thermal (2–3 variables) and composition (2) are unchanged.
+2. Data: Earth's reference population (all 3,245,417 cells), the min-max positions of
+   `cube/phase4/minmax_earth.npy` (a linear map, so VIFs equal those of the raw values).
+3. Statistic: the variance inflation factor of each terrain variable against the other
+   terrain variables still in the set, VIF_j = 1 / (1 − R²_j) (Dormann et al. 2013).
+4. Procedure: remove the variable with the highest VIF; recompute; repeat until every
+   remaining VIF is ≤ 5 (Dormann et al. 2013 name 5–10 as the usual thresholds; the stricter
+   one is used).
+5. Earth only, because Earth is the population ranked. Terrain correlations differ little
+   between the bodies (median difference 0.07–0.11, §5 of SUMMARY).
+6. The same terrain set is used in all three pairings (Earth–Moon, Earth–Mars, Earth–Mars
+   without composition).
+7. Dropped variables stay in the cube and in each site's description (SHOW); they leave
+   only the distance.
+
+**Disclosure.** The 14 Dec merge test (`paper/merge_variants.py`, SUMMARY §7) already used a
+hand-picked three-variable terrain set (slope, roughness_42km, tpi_7km, all VIF ≤ 5). The
+rule above is applied mechanically and may or may not give the same set.
+
+## (c) Result of the rule (`paper/terrain_vif_cut.py` → `paper/results/terrain_vif_cut.json`)
+
+Removed in order (VIF at removal): roughness_10.5km (256.7), roughness_5.25km (87.4),
+roughness_21km (35.8), slope (10.0). Kept, with final VIFs: **roughness_42km 3.73,
+tpi_21km 3.55, tpi_7km 3.59, svf_30km 3.75**. The Earth–Moon and Earth–Mars Earth arrays give
+the identical set (they are linear maps of the same values).
+
+Slope leaves the distance although it was the first terrain variable chosen (B5). The rule
+says why: once roughness_42km and svf_30km are in, slope is 90% predictable from them (VIF 10).
+It stays in each site's description.
+
+New dimension counts: Earth–Moon 8 (4 terrain + 2 thermal + 2 composition), Earth–Mars 9,
+Earth–Mars without composition 7.
+
+(d) Rerun, 18 Dec 2026. Whitening, ranking sets, targets and all 42 runs redone; cube_validate PASS.
+The first Moon batch wrongly reused its old outputs (the run cache checks only the engine's git
+version, and only build/ had changed); those 18 outputs were moved to cube/_work/B45_stale_moon_runs/
+and the Moon batch was run again. Results: paper/results/SUMMARY.md §13. Main system barely changes
+(Moon Spearman median 0.998; Mars: every old listed site still in the new best 0.4%). Validation:
+Mars p 0.003 (Holm 0.006); Moon full model p 0.18 (unchanged); Moon terrain-only p 0.025, borderline
+after Holm over three tests (0.050). §7–§9 of SUMMARY are not rerun and stay as 13-variable results.
+
+(e) Correction, 18 Dec 2026. Points (b)7 and (c) said the dropped variables stay in each site's
+description. They do not: the engine builds the description from the ranking set, so since B45
+the site descriptions list only the 8 (Moon) or 9/7 (Mars) ranked variables. The dropped
+variables are still in the cube. Whether to add them back as shown-only rows is an open question
+for the user (an engine change; rankings would not change, but all 42 runs would be redone).
+Decision, 18 Dec 2026 (Sherozbek): No. The site descriptions stay as they are (ranking variables
+only); the dropped terrain variables are not added back.
+
+
+# §B46 — ENGINE AND WEBSITE BROUGHT IN LINE WITH THE PAPER. Sherozbek's decision, 2026-12-29.
+
+Request: "We should change the backend such that it matches what paper does. Also, its frontend is
+very detailed. We need to implement minimalist style." Four choices were put to him; his answers:
+dark but stripped look; two pages; a short written method in place of the animated explainer; the
+per-target chance test removed everywhere.
+
+(a) The chance test is gone from the engine. `Pairing.null`, `Pairing.control`, `p_value`, the fixed
+100,000-cell Earth sample and the constants B_NULL, SEED, P_SIGNIFICANT were deleted from
+engine/analog_engine.py; a run no longer writes `null_test` or null_draws.npz. Reason: the paper does
+not report a per-target chance test (it tests the engine on known analogue places), and the stored
+runs had used only 20 draws, so the "better than chance?" line on the website meant nothing.
+contract/control_fixtures.json and build/phase5_null.py are left as they are, unused by the engine.
+
+(b) The main run of a Mars target uses composition (9 variables), as in the paper, whenever at least
+one cell of the target has it (`Pairing.main_construction`). The files contract/targets_mars.json and
+contract/targets_ranking.json still call "without_composition" the primary construction; the engine,
+engine/run.py, run_all.py and api.py no longer read that field. The scripts in paper/ still do, and
+were NOT changed. Folder names: the main run has no suffix; the run without composition is
+`runs/mars_<zone>_without_composition__<system>`. The 12 old folders `runs/mars_*_all_dimensions__*`
+held the same 9-variable results (every array and site list equal to the new main folders, checked)
+and were deleted on 29 Dec 2026 at Sherozbek's word. The paper scripts that chose the Mars main run
+by the words "all_dimensions" in the folder name now skip `_without_composition` instead:
+fig_best_sites, fig_heatmaps, results_extract, results_section32_extras, results_tables,
+fill_rule_compare, polar_rerun_compare, stress_mars_composition (rerun: same numbers).
+
+(c) Output contract 2.5: `null_test` removed; `run.distance` renamed from "mahalanobis_whitened" to
+"euclidean_groupwise_whitened" (same number; the old name was wrong, see the paper's Section 2.6).
+
+(d) All 42 preset runs redone on 29 Dec 2026 with (a)-(c). No DI, rank or site changed for the Moon;
+for Mars the main result is now the 9-variable run that was the second view before.
+
+(e) Website: two pages. index.html = choose a target, the Earth map with the best 1% and best 5% in
+two flat colours, the list of places, one place in detail. method.html = the method and the paper's
+main numbers in short text. The old four pages, the globe and the animated explainer were deleted on
+29 Dec 2026 at Sherozbek's word; they are still in the git history (commit 2bdb726 and before). The public server still runs the old engine and the old site until the
+team pushes and deploys.
+
+---
+
+## §B47 — ALL PROPOSED MARS EXPLORATION ZONES SEARCHED; DISCUSSION REGROUPED (29 Dec 2026)
+
+**(a) All zones.** Sherozbek asked why only six of the workshop's zones were analysed. `paper/mars_all_zones.py` searches Earth for every
+"EZ 2015" row of `sources/mars_site_candidates_v1.csv` (43 zones with a stated centre; the workshop is quoted with 47 proposals), each as a
+100 km circle, with the search of `paper/target_sample.py` (GPU, through the heat guard; about 10 s for all). Output:
+`paper/results/mars_all_zones.json` and `cube/_work/mars_all_zones/standing.npz`. The six example zones reproduce the engine's stored runs
+(same best cell; DI within 0.01). Result: best cell in the Central Andes for 43 of 43 (the same cell, 18.13 S 69.21 W, for 32); the two
+plateaus hold 94.6-99.9 % of the best 1 %; DI of the best cell 2.80-6.79 (median 4.52); r with the mean map of the six 0.888-0.997.
+Coordinates: 6 zones read twice in the abstracts, 37 once; a second read of all abstracts was started the same evening.
+Map: `paper/figures/fig_mars_all_zones.py` -> `paper/figures/3.1_search_results/mars_all_zones.png`.
+
+**(b) Manuscript.** `paper/draft/build_manuscript_docx.py`: new sub-section "All proposed Exploration Zones of Mars" in 2.7 and at the end
+of 3.1 (paragraph, map, table of 43 rows); Table 1 column "Window size" -> "Area measured" (temperature and composition are values of one
+grid cell, so they have no window); Discussion regrouped by topic at Sherozbek's word (finding, then reason, then literature inside one
+sub-section; no "Main findings / Explanation / Comparison" sections and no question headings): 4.1 Location of the least different ground,
+4.2 Maps of different targets and of the two worlds, 4.3 Distance between the best ground and the targets, 4.4 Known analogue places in
+the ranking, 4.5-4.8 as before (renumbered). No result number was changed. The builder now saves to `Manuscript_final_new.docx` when Word
+has `Manuscript_final.docx` open. The script before this change is kept at `cube/_work/pdf_final/build_manuscript_docx.before_30dec.py`.
+
+---
+
+## §B48 — MARS EVALUATION AND SENSITIVITY ANALYSIS REDONE WITH ALL 43 ZONES AS TARGETS (30 Dec 2026)
+
+Sherozbek's word (29 Dec): "Do for 43". The six zones stay as the examples shown in detail (Sections 3.1 and 3.3). The Martian targets of the
+evaluation (3.2) and of the sensitivity analysis (3.4) are now all 43 proposed Exploration Zones with a stated center. The Moon is unchanged.
+
+**(a) Targets.** `paper/all_zones.py`: the engine's disc rule (centre of the cell within 100 km, Mars radius 3396.2 km); it reproduces the cells
+of the six presets exactly (asserted). `paper/mars_all_zones.py` was run again with this rule (before it used the sampler's circle, R = 3389.5 km):
+the six zones now agree with the stored engine runs (same best cell, DI within 0.001). Rank maps of all zones:
+`cube/_work/mars_all_zones/standing32.npy`. Coordinates: all 43 centers were read a second time from the workshop abstracts and all agree
+(`sources/mars_ez_2015/coordinate_check_2026-12-30.md`). The workshop pages give no total; counted from the program, 45 talks proposed a site and
+two of them two zones each = 47. The 4 not in our list give no center in the text (Cohen SW Meridiani, Montaño Gale, Plaut Deuteronilus,
+Gupta Hypanis). Caveat: Huygens crater's entry is the centre of the 470 km crater; its two landing sites (figure only) are ~90 and ~120 km away.
+
+**(b) Evaluation.** `paper/validation_mars_all_zones.py` (same test as validation_main.py; `body_run(..., RP_given=...)` takes the rank maps;
+check mode with the six zones reproduces the stored result: mean 30.83, every place score identical) -> `paper/results/validation_main_mars_all_zones.json`.
+Mean score of the 32 merged places 31.82 (six zones: 30.83); p latitude-matched 0.0030 (five seeds 0.0028-0.0034; six zones: 0.0011);
+Holm 0.0060; bootstrap 22.6-41.6; leave-one-out 29.7-32.8; 23 of 32 better than 50; recovery counts unchanged (0, 3, 5, 11, 17, 23, 29).
+The largest change of one place: Kilimanjaro 28.0 -> 42.2. `paper/section32_all_zones.py` -> `paper/results/section32_all_zones.json`
+(small-sample test: 37 % of groups of seven pass, 36 % have p >= 0.18, 90 % of groups of 24 pass; random lists at the same latitudes score 44.2;
+correlations with the place table; filters on the best 1 % / 5 % of any zone). Its check mode reproduces the six-zone numbers of the paper.
+
+**(c) Sensitivity.** `ANALOG_TARGETS=all_zones python paper/multiverse.py mars --single` -> `paper/results/multiverse_mars_all_zones.jsonl`
+and `_meta.json` (33 single-change tests, GPU, hottest 58 C). The six-zone files `multiverse_mars.*` and `validation_main_mars9.json` are kept.
+`paper/figures/fig_sensitivity.py` reads the all-zones files for Mars when they exist. The picture did not change: temperature, scaling,
+whitening and the ice sheets move the maps; composition, the polar grid, the climate model and equal weights do not.
+
+**(d) Manuscript.** New `paper/draft/eval_numbers.py` (every Mars evaluation number read from disk); `build_results_docx.py`,
+`build_sensitivity_docx.py` and `build_manuscript_docx.py` now take the Mars numbers of 3.2, 3.4, the Abstract, 4.3-4.5 and the Conclusion
+from the result files. Figures redrawn: `3.2_evaluation/validation_strip.png`, `recovery_curve.png` (`paper/figures/fig_evaluation.py`),
+`3.4_sensitivity/single_change.png`, `eigenvalue_floor.png`. Builder before this change: `cube/_work/pdf_final/build_manuscript_docx.before_43zones.py`.
+
+## §B49 — ALL 47 PROPOSED MARS ZONES ARE THE MARTIAN TARGETS OF THE WHOLE PAPER (30 Dec 2026)
+
+Sherozbek's words (30 Dec): "I want them for main example, not as sensitivity" and "If they're 43, add that 4 zones, too". So the six zones are
+no longer the worked example. Every Mars number of Sections 3.1–3.4, the Abstract, the Discussion and the Conclusion is now for all 47 zones.
+
+**(a) Why six at the start.** `build/targets_mars_csv.py` fixed the rule before any result existed: A. the four 2015 zones where a rover has
+driven (Jezero, Gale, Meridiani, Gusev); B. one zone in each of the two mid-latitude ice provinces (Erebus Montes; Deuteronilus Mensae).
+
+**(b) The four added zones.** Their abstracts give no coordinates in the text, only a map. I measured the centre on each map (about ±10 km):
+SW Meridiani Planum (Cohen, 1030) 2.87°S 354.40°E; Gale crater, north-west floor (Montaño, 1040) 4.70°S 137.15°E; Deuteronilus Mensae, massif
+with ice apron (Plaut, 1044) 41.0°N 22.1°E; Hypanis delta, Xanthe Terra (Gupta, 1051) 11.8°N 314.4°E. File:
+`sources/mars_ez_2015/figure_centres_v1.csv` (`verified = "figure"`). `paper/all_zones.py zones()` returns 43 + 4 = 47; in the tables they are marked †.
+
+**(c) Search.** `paper/mars_all_zones.py` (fast GPU path, `paper/target_sample.py Sampler.search`, same rank definition as the engine) ->
+`paper/results/mars_all_zones.json`, rank maps `cube/_work/mars_all_zones/standing32.npy`. Check against nine real engine runs (the six presets,
+Gale (Yun), Mawrth Vallis, Kasei Valles): same DI to four decimals, same number of patches, all 20 sites identical. GPU hottest 53 °C.
+`paper/section31_all_zones.py` -> `paper/results/section31_all_zones.json` (every Mars number of 3.1 and 3.3) and the 47-zone mean, spread and
+best-1 %-count maps in `cube/_work/results_*_mars*.npy`; its `check` mode reproduces the stored six-zone numbers (189 comparisons, 0 differences).
+Main numbers: best cell in the Central Andes for 47 of 47 (six different cells; 35 zones share 18.13°S 69.21°W; 8 more within 26–32 km; 4 are
+246–426 km further south); DI of the best cell 2.80–6.79 (median 4.54; smallest Copernicus crater, largest Kasei Valles; r = 0.83 with the
+day-night swing of the zone); the two plateaus hold 94.5–99.9 % of the best 1 % (median 99.7); mean map: Tibet 69.4 %, Central Andes 30.4 %,
+Antarctica 0.2 %; second site on the western Tibetan Plateau for 42 of 47; two Mars zones r 0.96 (lowest 0.76), best-1 % overlap 0.85 (0.40);
+Lunar–Mars r 0.57; best 1 % of every zone 16,912 cells (686,000 km²). Earth's reach: all 47 zones 7–39 K colder than Earth's coldest ranked
+ground and with a swing 14–72 K greater; seasonal swing beyond Earth for 9 zones (32–49° latitude); iron beyond Earth for the 3 Meridiani zones.
+Own composition in 2–99 % of a zone's cells (median 79 %, below half for 16 zones).
+
+**(d) Fill rule.** `paper/fill_rule_all_zones.py` -> `paper/results/fill_rule_all_zones.json`: all cells with the fill rule against only the
+cells with their own composition: r at least 0.996 (median 0.9999), same best cell for 45 of 47 (not for Noctis Landing and Hale crater).
+
+**(e) Random circles.** The Mars sample was run again with the same seed so that "agreement with the targets" is measured against the 47-zone
+mean map (`ANALOG_REF_MAP` default): same 2,700 circles, same best cells and shares; median r 0.96 (was 0.95 against the six-zone map; the two
+mean maps correlate 0.998). Old sample: `cube/_work/target_sample/mars_ref6`.
+
+**(f) Sensitivity.** `ANALOG_TARGETS=all_zones python paper/multiverse.py mars --single` for 47 zones -> `multiverse_mars_all_zones.jsonl`
+(33 tests; GPU hottest 60 °C). Same picture as before: without thermal group r 0.16, without the day-night swing r 0.24, without the temperature level r 0.48, percentile r 0.71,
+median/IQR r 0.64, no whitening r 0.57, with ice sheets r 0.72; without composition r 0.990 (same best cell for 41 of 47); Mars Climate Database
+r 0.9995; equal group weights r 0.990.
+
+**(g) Figures redrawn.** `3.1_search_results/mars_all_zones.png` (map of the 47 numbered zones, now the targets figure), `heatmap_mars_mean.png`,
+`heatmap_mars_all_targets.png`, `heatmaps_single/heatmap_mars_NN_*.png`, `regions/regions_mars.png`, `regions/worst_*.png`, `best_sites/best_sites.png`
+(one best cell, 21.78°S 67.98°W, has no satellite picture on disk: no download was made without asking), `3.3_inputs/distributions.png` and
+`coverage_reference_land_and_mars_composition.png` (new small script `paper/figures/fig_inputs_zones.py`), `3.4_sensitivity/*.png`.
+
+**(h) Builders.** `paper/draft/eval_numbers.py` now also gives `S31` and `ZR` (the zones west to east with their number and label).
+`build_results_docx.py`: Mars columns and tables of 3.1 and 3.3 read from disk (the main table of the 47 targets, six rows of best cells, the
+47-row table of zone medians with the share of own composition). `build_manuscript_docx.py`: 2.1 says how the 47 were obtained; the sub-section
+"All proposed Exploration Zones of Mars" is gone (it is the main result now); the user's own sentences were changed only through the corrections
+list, each with a footnote. `DRAFT_BUILD=1` makes a test build into `cube/_work/pdf_final/draft_build.docx`. Backups of the builders before this
+change: `cube/_work/pdf_final/*.before_47main.py`. Kept result files: `paper/results/_six_zones/`, `paper/results/_43_zones/`.
+The old six-zone scripts (`results_extract.py`, `results_tables.py`, `figures/fig_results.py`, `results_section32_extras.py`) must not be
+rerun: they would describe six zones. The website and the engine presets still offer six Martian zones.
+
+**(i) Evaluation with 47 zones (paper/results/validation_main_mars_all_zones.json).** Mean score of the 32 merged Mars places 31.78
+(bootstrap 22.5–41.6); p against land at the same latitudes 0.0028 (five seeds 0.0025–0.0031; Holm 0.0055); p against random land 0.00010;
+leave-one-out 29.66–32.77; 23 of 32 places below 50; random lists at the same latitudes score 44.32; groups of seven pass in 37%.
+
+**(j) Figures redrawn on 30 Dec after the user's review (regions and target maps).**
+- Best sites: the missing Sentinel-2 picture (21.78°S, 67.98°W, panel d) was downloaded after the user's yes; all eight panels have a picture.
+- `paper/figures/fig_regions.py` was rewritten. The panels of the best ground are now chosen per world. Measured coverage of the best 5%:
+  Moon 96.9% (same ten panels as before), Mars 94.0% (was 79.3% with the Moon's panels; new panels: Mexican Plateau, northern Andes,
+  Ethiopian Highlands and East Africa, Arctic; dropped for Mars: Mongolia, southern Siberia, Iran, Hawaii). It also writes
+  `regions/lowest_{moon,mars}.png` (lowest 1% and 5% in two flat colours, eight panels, the same for both worlds: Amazon, Congo, Sumatra-Borneo,
+  New Guinea, India and mainland SE Asia, eastern China, Caspian-Mesopotamia-Persian Gulf, eastern North America). They replace the three
+  gradient maps `worst_*.png` in the manuscript (those showed 89% of the Moon's and 63% of Mars's lowest 1%; the new panels show 95.6% and 87.0%).
+  Numbers for the text are in `paper/results/regional_figures.json`.
+- KNOWN FLAW FOUND (not fixed, needs a full rerun): the reference land holds lake surface. 1,877 ranked cells lie on the middle and south
+  Caspian Sea (day-night swing below 3 K); 1,874 of them are in the lowest 1% for Mars (5.8% of it) and 351 for the Moon. Lake Ontario and
+  Lake Winnipeg are ranked too. In the table of the lowest 1% by region, 842 of the 1,389 Mars cells of the row "Iran and Afghanistan" are this
+  water. The best ground and the evaluation are not touched. The manuscript says it in one sentence and in the caption.
+- `paper/figures/fig_targets_detail.py` (new): `3.3_inputs/targets_moon_overview.png` (polar cap 82–90°S with the nine regions and a globe
+  that marks the cap), `targets_moon_regions.png` (nine close-ups with borders), `targets_mars_zones_1..4.png` (47 close-ups of 300 km,
+  border = 100 km great circle). The world map `mars_all_zones.png` is kept. The old `targets_moon.png` and `fig2_targets.py` are no longer used.
+- Manuscript: 29 figures, 70 pages. Backups of the builders before this change: `cube/_work/pdf_final/*.before_figs30.py`.
+- Later the same day (user's review of the new target maps): the globe of the Moon sits in a framed box at the top right; the Lunar regions are
+  drawn as a border line only (no orange fill, no dashed neighbours); the Mars close-ups have NO circles and are 200 km wide (the square
+  around the 100 km circle, so the picture itself is the zone). Reason given to the user: a zone is not a crater but the circle of 100 km around
+  the proposed landing site, and several proposals lie almost on each other (Gale x3, Meridiani x3, Gusev/Apollinaris x3).
+
+### B50 — Final manuscript changes and the public package (30 Dec 2026)
+
+**Manuscript (user's requests of 30 Dec).** (a) Every picture has a thin black border line (0.5 pt, `frame()` in `paper/draft/build_manuscript_docx.py`). (b) New section "Use of AI" with one sentence, in the user's own scope: Claude was used mostly for finding literature, writing, data cleaning and processing, and coding. (c) The sentence about the website is deleted; the user said the website is no longer available. (d) Author line: "Sherozbek Uktamov" and the e-mail the user typed in their own Word file; no school. (e) The user's own edits from their Word copy of 30 Dec (`Manuscript_final (Восстановлен).docx`) were carried into the builder: nine text blocks, two tables, and two notes asking for academic wording in the Discussion (the sentences about the Apollo trainers are deleted). One edit was not taken literally: "fewer different places than similar ones" reverses the meaning, so the Abstract says "the least different places rather than similar ones" (footnote to the user). (f) Availability now names GitHub and Zenodo; the DOI is the variable `ZENODO_DOI` in the builder, empty until the upload. Build: 469 paragraphs, 40 tables, 29 figures, 73 of 73 references cited, no correction left unapplied; PDF 69 pages.
+
+**Public package.** `python build/make_release.py --zip` copies the public subset of the project into `release/terrestrial-analogue-search-1.0/` (same folder layout, nothing in the project is moved or deleted) and writes four zip archives with SHA-256 sums: code (code, targets, known-place catalogue, result files), cube (`cube/healpix`, `cube/phase4`), maps (rank maps of the 56 targets, mean maps, one random-circle sample per world), figures. About 5.2 GB unpacked. Left out: raw downloads (public, about 40 GB), manuscript drafts and builders, logs, backups, this file, the hackathon tools (specification builders, website explainer and export), and the workshop abstracts (copyright of their authors). README and CITATION.cff of the package are kept in `release_docs/`.
+
+**Tests from inside the package folder.** `engine/run.py moon "Slater Plain"`: the rank map equals the stored one in all 3,245,417 ranked cells (largest difference 0.0). `engine/run.py mars "Jezero crater"`: DI of the best cell 4.676 (all variables) and 0.814 (reachable only). `paper/section31_all_zones.py`: the JSON written equals the paper's file. `paper/figures/fig_regions.py` and `fig_heatmaps.py` run and give the stored coverage numbers.
+
+**Not done, the user's steps:** the upload to Zenodo (account, licence on the record, DOI), and the commit and push to GitHub.

@@ -153,8 +153,7 @@ def run_body(body, sites_all, rng):
         tgt = P.targets[t]
         parent = P.ranking(t, tgt["primary_construction"], "all_variables")[1]
         prow = [P.names.index(d) for d in P.parents[parent]["dimensions"]]
-        pix = np.asarray(tgt["healpix_pixels"], dtype=np.int64)
-        pix = pix[np.isfinite(P.Bd[prow][:, pix]).all(0)]
+        pix = P.usable_pixels(parent, tgt["healpix_pixels"])   # 26 Dec: composition fill rule, as in the engine
         V = variants(P, parent)
         vnames = vnames or list(V)
         top_full = None

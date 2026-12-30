@@ -60,7 +60,7 @@ def main():
     code2, big = call("POST", "/search", dict(body="moon", system="all_variables", selection=dict(method="circle", params=dict(lat=0, lon=0, radius_km=400))))
     code3, bad = call("POST", "/search", dict(body="moon", system="all_variables", preset=dict(name="Shackleton")))
     done = wait(j["job_id"])
-    check("the job finishes", done["status"] == "done", f"{done.get('seconds')} s, run_id {done.get('run_id')}, p = {done.get('p')}, {done.get('sites')} sites")
+    check("the job finishes", done["status"] == "done", f"{done.get('seconds')} s, run_id {done.get('run_id')}, {done.get('sites')} sites")
     jb = wait(big["job_id"])
     check("a shape that is too large fails with a clear message, and the server stays up", jb["status"] == "failed", jb.get("error", "")[:80])
     jx = wait(bad["job_id"])
@@ -74,7 +74,7 @@ def main():
             ok = False
             print(str(ex)[:300])
         check("GET /runs/{run_id} returns a contract-valid output", code == 200 and ok,
-              f"{doc['run']['target']['cells']} cells, {doc['run']['dims_used']} variables, control passed {doc['null_test']['positive_control']['passed']}")
+              f"{doc['run']['target']['cells']} cells, {doc['run']['dims_used']} variables, contract {doc['contract_version']}")
         f = doc["rasters"][-1]["views"]["global"].split("/")[-1]
         with urllib.request.urlopen(f"{B}/runs/{done['run_id']}/files/{f}", timeout=60) as r:
             check("the run's rank image is served", r.status == 200 and r.headers.get("content-type") == "image/png", f"{f}, {len(r.read()):,} bytes")

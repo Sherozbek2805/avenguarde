@@ -9,8 +9,9 @@ import sys
 import time
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import numpy as np
+
 import analog_engine as AE
-from run import control_for
 
 RES = []
 
@@ -28,26 +29,26 @@ def main():
     P = AE.Pairing("mars")
     cases = [("circle in Valles Marineris, 30 km", "circle", dict(lat=-13.9, lon=-59.2, radius_km=30.0)),
              ("rectangle north-west of Jezero, 1 x 1 degree", "rectangle", dict(lat_min=18.5, lat_max=19.5, lon_min=75.0, lon_max=76.0))]
+    main = {t: P.main_construction(t) for t in P.targets}
+    check("the main run of all six Mars zones uses composition (9 variables), as in the paper", all(v == "all_dimensions" for v in main.values()) and len(P.parents["earth_mars"]["dimensions"]) == 9, str(sorted(set(main.values()))))
+    check("each zone also has the run without composition", all(P.constructions(t) == ["all_dimensions", "without_composition"] for t in P.targets))
+    jz = np.asarray(P.targets["Jezero crater"]["healpix_pixels"]); c9 = P.cal("earth_mars")
+    VT, used = P.body_vectors(c9, P.usable_pixels("earth_mars", jz))
+    check("Jezero's main run uses all its cells; a cell without composition gets the zone's own median", used == jz.size, f"{used} of {jz.size} cells")
     state = None
     for label, method, params in cases:
         n = P.select_pixels(method, params).size
         for system in ("all_variables", "earth_reachable_only"):
             t1 = time.perf_counter()
             try:
-                # the same choice run_custom makes, to fetch the cached control of that variable set
-                import numpy as np
-                px = P.select_pixels(method, params)
-                comp = np.isfinite(P.Bd[[P.names.index(d) for d in P.parents["earth_mars"]["dimensions"]]][:, px]).all(0)
-                parent = "earth_mars" if comp.mean() >= 0.9 else "earth_mars_no_composition"
-                cset = parent if system == "all_variables" else P._preset_control_set(parent)
-                doc, det, st = P.run_custom(method, params, system, name=label, control=control_for(P, cset, parent),
+                doc, det, st = P.run_custom(method, params, system, name=label,
                                             out_dir=os.path.join("runs", "_tests", f"mars_{method}__{system}"))
                 jsonschema.Draft202012Validator(out_schema, format_checker=jsonschema.FormatChecker()).validate(doc)
-                run, nt = doc["run"], doc["null_test"]
+                run = doc["run"]
                 s1 = doc["sites"][0]
                 check(f"Mars {method}, {system}", True,
                       f"{n} cells selected, {run['target']['cells']} used ({det['construction']}), {run['dims_used']} variables, set {run['ranking']['ranking_set']}; "
-                      f"beyond Earth {[o['variable'] for o in run['ranking']['out_of_range']]}; p = {nt['p']:.3f}; control {'passed' if nt['positive_control']['passed'] else 'FAILED'}; "
+                      f"beyond Earth {[o['variable'] for o in run['ranking']['out_of_range']]}; "
                       f"best site {s1['lat']}, {s1['lon']}; modelled rows {sum(1 for v in run['variables'] if v['modelled'])}; {time.perf_counter() - t1:.0f} s")
                 state = st
             except Exception as e:

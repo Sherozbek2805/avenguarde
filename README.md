@@ -1,193 +1,105 @@
-# Terrestrial Analog Finder
+# Where Earth is least different from the Moon and Mars: code and data
 
-NASA Space Apps Challenge 2026. Where on Earth is most like a place on the Moon or Mars?
+Code and data of the paper
 
-Give the tool a region on the Moon or Mars. It scores every piece of Earth's ice-free land against it, ranks the result, checks the best match against chance, and says where the match holds, where it breaks, and what no place on Earth can offer.
+> Sherozbek Uktamov (2026). *Where Earth is least different from the Moon and Mars: a global, quantitative search for terrestrial analogues.*
 
-Team AvenGuarde, Tashkent. **Live website: https://avenguarde.eengineer.net**
+The study ranks all ice-free land of Earth (3.2 million cells of about 7 km) by its difference from a place on the Moon or Mars.
+The difference is a dissimilarity index built from terrain, surface temperature and rock composition.
+The targets of the paper are nine candidate landing regions near the south pole of the Moon, all 47 Exploration Zones proposed for Mars in 2015,
+and 2,700 random circles on each world.
 
-**State on 15 November 2026:** the data cube, the calibration and the specifications were prepared before the hackathon weekend. The engine (score, check against chance, sites, description), the web API and all results were made on 14 November and are in `engine/` and `runs/`. The website was built on 14 and 15 November and is in `website/`.
+## The four archives
 
-## The result in short
+Unpack all four into the same folder. They share one folder layout, and the code expects it.
 
-- **15 NASA targets, 42 result sets.** Nine Artemis III candidate regions at the lunar south pole and six Mars Exploration Zones, each under two ranking systems. The Mars zones are also run with and without rock composition.
-- **Where Earth comes closest:** the Altiplano and Atacama, the Tibetan Plateau and the summit of Mauna Loa. High, cold, dry, bare ground.
-- **Closest is not close.** None of the 15 NASA targets passes the check against chance. The main reason is temperature: the Artemis regions are about 50 to 105 K colder than the coldest ice-free ground on Earth.
-- **A plausibility check.** The engine is never given a list of analog sites. This is how much of five well-known analog regions falls inside Earth's best 1% (by chance: 1%):
-
-| region | Moon, 9 targets | Mars, 6 targets |
+| Archive | Size unpacked | What it holds |
 |---|---|---|
-| Atacama and Altiplano | 64% | 52% |
-| Qaidam basin | 69% | 15% |
-| Hawaii, Big Island (Mauna Loa) | 25% | 0% |
-| Antarctic Dry Valleys | 2% | 14% |
-| Iceland | 0% | 0% |
+| `...-code.zip` | 38 MB | The code, the targets, the list of known analogue places, and the result files behind every table of the paper |
+| `...-cube.zip` | 3.5 GB | The gridded variables of Earth, the Moon and Mars, and their scaled and whitened form |
+| `...-maps.zip` | 1.6 GB | The rank map of Earth for each of the 56 targets, the mean maps, and one sample of 2,700 random circles per world |
+| `...-figures.zip` | 98 MB | The figures of the paper |
 
-  Medians over the main-system runs; the regions are rough boxes (`build/known_regions.py`, `runs/known_regions.json`). It is a check, not a validation: temperature carries much of the score.
+`FILES.json` lists every file of every archive. `SHA256SUMS.txt` on the record page gives the checksum of each archive.
 
-Every result file is in `runs/`. The full method and the result tables are in `docs/analog_finder_method_spec_rev11.docx`.
+The GitHub repository (https://github.com/Sherozbek2805/avenguarde) holds the code, the result files, the figures and the cube.
+It does not hold the rank maps, which are too large for GitHub, and four cube files over 100 MB
+(`cube/phase4/minmax_earth_moon.npy`, `minmax_earth_mars.npy`, `minmax_mars.npy`, `percentiles.npy`).
+Take these from the Zenodo archives, or write the four cube files again with `python build/phase4a_percentile.py`
+and `python build/phase4b_minmax_scale.py`.
 
-## Start here
+## What you can do with them
 
-| if you are | read |
-|---|---|
-| anyone | the animated explainer: `docs/Analog_Finder_Explained.html` (open in a browser) |
-| a judge | `docs/analog_finder_method_spec_rev11.docx` (10 pages), then `runs/README.md` |
-| looking at the website | https://avenguarde.eengineer.net, or `website/README.md` to run it on your computer |
-| building on the output | `contract/README.md`, then a real result such as `runs/moon_haworth__all_variables/output.json` |
-| checking a decision | `VARIABLES.md`, the decision log. Sections B33 to B39 hold the method as it stands; B40 is the website and its server |
-| looking for a source | `SOURCES.md` |
-| asking how AI was used | `AI_USE.md` |
+**1. Read the results.** The numbers of the paper are in `paper/results/*.json`. The rank maps are NumPy files on the HEALPix grid of Earth
+(nside 1024, NESTED order). A rank is the share of ranked cells that are less different than this cell: 0 is the least different cell.
 
-## The method in ten lines
+- Moon: `runs/moon_<region>__all_variables/rank_combined_nside1024.npy`, one file per region, a value for every cell of the grid (NaN = not ranked).
+- Mars: `cube/_work/mars_all_zones/standing32.npy`, 47 rows (the zones, in the order of `names` in `standing.npz`) by 3,245,417 ranked cells, in percent.
+  The grid cell of each column is in `standing.npz` under `epix`. `paper/mars_runs.py` reads both files for you.
 
-1. **Grid.** Earth, the Moon and Mars on equal-area cells (HEALPix), about 6 to 7 km across on all three.
-2. **Variables.** Terrain (slope, roughness at four scales, landform position at two scales, open sky), temperature (level, day–night swing, seasonal swing on Mars), rock (silica, iron oxide). 12 for Earth–Moon, 13 for Earth–Mars.
-3. **One scale.** Each variable is put on one min-max scale shared by Earth and the target world.
-4. **Whitening.** Double counting is removed inside each group of variables, using Earth's own pattern.
-5. **Target.** Nine Artemis III regions and six NASA Exploration Zones on Mars are built in; a user can draw their own.
-6. **Score.** An Earth cell's score is its mean distance to every cell of the target. Cells are then ranked: the best 1%, the best 5%.
-7. **Check against chance.** 1,000 random patches of the same size and latitude (a Monte Carlo test); one control (a patch of the Atacama).
-8. **Sites.** Cells of the best 1% that touch each other are one place.
-9. **Describe.** Every variable, its gap in real units, and three lists per site: succeeds, fails, beyond Earth.
-10. **Output.** One JSON file and a few maps per run (`contract/`).
+**2. Make the tables and figures again from the stored maps** (code + maps + cube, a normal laptop, minutes):
 
-Two ranking systems are always run. **The main result is `all_variables`** (the team's decision, 14 November 2026, after both had been run on all fifteen targets). `earth_reachable_only` leaves out the variables Earth cannot reach and is the second view.
-
-## Data
-
-All input data is public. Each derived layer names its source in `cube/cube_manifest.json` and `SOURCES.md`.
-
-| world | dataset | used for |
-|---|---|---|
-| Moon | LRO LOLA global elevation model, `LOLA_Global_LDEM_118m_Mar2014` (118 m) | terrain |
-| Moon | LRO Diviner global cumulative products, `LRO-L-DLRE-5-GCP-V1.0` | temperature |
-| Moon | Lunar Prospector GRS element abundances, 2° (Prettyman et al. 2006) | silica, iron oxide |
-| Mars | MOLA – HRSC blended elevation model, 200 m (MGS MOLA with ESA Mars Express HRSC; USGS Astrogeology) | terrain |
-| Mars | MGS TES thermal inertia (Putzig & Mellon 2007) and albedo; dust climatology (Montabone et al. 2015); KRC model (Kieffer 2013) | temperature, **modelled** |
-| Mars | MGS TES mineral maps (Bandfield 2002) | silica, iron oxide |
-| Earth | ETOPO 2022, 15 arc-second (NOAA NCEI) | terrain |
-| Earth | MODIS land surface temperature, MOD11C3 and MYD11C3 (Terra, Aqua) | temperature |
-| Earth | GLiM rock map (Hartmann & Moosdorf 2012), SCAR GeoMAP (Cox et al. 2023), checked against Gard et al. 2019 | silica, iron oxide |
-| Earth | Köppen–Geiger climate classes (Beck et al. 2023); USGS terrestrial analog sites catalogue (doi:10.5066/P9J72921) | describing sites; never ranked |
-| Earth | WorldClim 2.1 (land mask); MODIS MCD43A3 albedo (a stored layer that does not rank) | supporting layers |
-| targets | NASA Artemis III candidate regions (28 October 2024), polygons as published by LROC QuickMap; NASA Exploration Zone workshop, 2015 | the fifteen targets |
-
-`SOURCES.md` ends with the same list with product names and references.
-
-## Run the engine
-
-Python 3.11 or later.
-
-```bash
+```
 pip install -r requirements.txt
-python build/phase4b_minmax_scale.py          # once: rebuilds three calibration files (30 s)
-python engine/tests.py                        # the specification's tests
-python engine/run.py moon Haworth             # one target, both ranking systems, maps and JSON
-python engine/run_all.py moon                 # all nine Artemis regions
+python paper/section31_all_zones.py          # tables of Section 3.1 for the 47 zones
+python paper/figures/fig_regions.py          # regional maps of the best and the least similar ground
+python paper/figures/fig_heatmaps.py         # world maps of the rank
 ```
 
-From Python:
+**3. Search Earth for a target yourself** (code + cube, a normal laptop):
 
-```python
-import sys; sys.path.insert(0, "engine")
-from analog_engine import Pairing
-
-P = Pairing("moon")                                               # load once
-doc, detail, state = P.run_preset("Haworth", system="all_variables", out_dir="runs/haworth")
-doc, detail, state = P.run_custom("circle", dict(lat=-43.3, lon=-11.4, radius_km=43),
-                                  system="earth_reachable_only", name="Tycho", out_dir="runs/tycho")
-click = P.point(state, lat=-24.05, lon=-69.92)                    # any Earth cell against that target
+```
+python engine/run.py moon "Slater Plain"
+python engine/run.py mars "Jezero crater"
 ```
 
-`doc` follows `contract/output_schema.json`; `click` follows `contract/point_schema.json`.
+Each run writes `runs/<world>_<target>__<system>/` with the rank map and `output.json`. The engine also takes a target that you draw yourself
+(`contract/README.md`).
 
-`python engine/tests.py` reports 46 of 47 checks passed. The one that does not, test [17], is known: one group distance is estimated on two different random subsamples and differs by 0.9% (`VARIABLES.md` B39a). `engine/tests_custom.py` passes 14 of 14 and `engine/tests_mars_custom.py` 5 of 5.
+The searches for the 47 zones, the random circles and the sensitivity tests use a faster path on a graphics card
+(`paper/mars_all_zones.py`, `paper/target_sample.py`, `paper/multiverse.py`). They need an NVIDIA card and the package `cupy`.
+The fast path gives the same ranks as the engine; this was checked on nine engine runs.
 
-A drawn area on the Moon takes about 40 seconds at 25 km radius, 2 minutes at 50 km and 10 minutes at 100 km. On Mars a zone of 680 cells takes about 10 minutes.
+**4. Build the grid again from the raw data.** The scripts are in `build/` (`phase1_dems.py` to `phase4d_targets.py`, in this order).
+The raw data are public but large (about 40 GB) and are not in these archives. Section 2.3 of the paper and `SOURCES.md` say where each one comes from.
 
-## The web API
+## Which script is behind which part of the paper
 
-For the website and the backend. It only calls the engine above.
+| Part of the paper | Scripts | Result files |
+|---|---|---|
+| Targets (2.1) | `paper/all_zones.py`, `build/targets.py`; tables in `sources/` and `contract/targets_*.json` | `paper/results/mars_all_zones.json` |
+| Grid and variables (2.3–2.6) | `build/phase1_dems.py` … `build/phase4d_targets.py`, `build/composition_*.py`, `build/phase3f_mars_temperature.py`, `build/filters_earth.py`, `build/reference_mask.py` | `cube/*.json`, `cube/healpix/`, `cube/phase4/` |
+| Search (2.7) | `engine/analog_engine.py`, `engine/run_all.py` (Moon), `paper/mars_all_zones.py` (47 zones), `paper/target_sample.py` (random circles) | `runs/`, `cube/_work/` |
+| Search results (3.1) | `paper/section31_all_zones.py`, `paper/results_section31_extras.py`, `paper/results_tables.py` | `section31_all_zones.json`, `section31_extras.json`, `best_worst_tables.json`, `regional_figures.json` |
+| Evaluation (3.2) | `paper/validation_main.py`, `paper/validation_mars_all_zones.py`, `paper/section32_all_zones.py` | `validation_main.json`, `validation_main_mars_all_zones.json`, `section32_all_zones.json` |
+| Inputs (3.3) | `paper/results_inputs.py`, `paper/target_values.py`, `paper/fill_rule_all_zones.py`, `paper/polar_rerun_compare.py` | `inputs_extract.json`, `target_values.json`, `fill_rule_all_zones.json` |
+| Sensitivity (3.4) | `paper/multiverse.py --single`, `paper/stress_tests.py` | `multiverse_moon.jsonl`, `multiverse_mars_all_zones.jsonl` and their `_meta.json` |
+| Figures | `paper/figures/*.py` | `paper/figures/` |
 
-```bash
-python -m uvicorn api:app --app-dir engine --host 127.0.0.1 --port 8000
-```
+The other scripts in `paper/` are earlier checks that were made during the work and are not reported in the paper. They are kept so that nothing is hidden.
 
-Then open `http://127.0.0.1:8000/docs`: every endpoint is listed there with a "Try it out" button.
+## Requirements
 
-| call | what it does |
-|---|---|
-| `GET /presets?body=moon` | the preset targets: name, centre, shape, number of cells |
-| `GET /runs` | finished runs on disk, newest first |
-| `GET /runs/{run_id}` | one run: the contract's output JSON |
-| `GET /runs/{run_id}/files/{name}` | a map of that run, for example `rank_combined_global.png` |
-| `POST /search` | start a search; answers at once with a `job_id` |
-| `GET /jobs/{job_id}` | `queued`, `running`, `done` (with `run_id`) or `failed` (with the reason) |
-| `GET /point?run_id=..&lat=..&lon=..` | any Earth cell against that run's target (the click payload) |
+Python 3.11 or later and the packages in `requirements.txt` (NumPy, SciPy, Astropy, astropy-healpix, Matplotlib, Pillow, jsonschema).
+Only some scripts need more: `cupy` for the graphics-card scripts named above, and `rasterio` for the scripts that read the raw elevation files.
 
-A search body is one of:
+## Things to know
 
-```json
-{"body": "moon", "system": "all_variables", "preset": {"name": "Haworth"}}
-{"body": "moon", "system": "earth_reachable_only", "name": "my crater",
- "selection": {"method": "circle", "params": {"lat": 9.6, "lon": -20.1, "radius_km": 14}}}
-```
+- **The grid.** HEALPix, NESTED order. Earth has nside 1024, Mars 512 and the Moon 256, so a cell is 6 to 7 km wide on each world.
+- **A Mars zone** is every cell whose center is within 100 km (great circle, radius 3396.2 km) of the center of the zone.
+  Four of the 47 centers are not written in the text of the proposals and were measured on their maps (`sources/mars_ez_2015/`).
+- **Lakes.** The ranked land of Earth still holds some lake surface (a part of the Caspian Sea, Lake Ontario, Lake Winnipeg).
+  These cells rank among the least similar ground. They do not affect the best ground or the evaluation.
+- **Figures of the targets** are drawn from the raw elevation files (LOLA and MOLA), which are not in the archives.
+- The satellite pictures in `paper/figures/3.1_search_results/best_sites/` are Sentinel-2 cloudless 2016 by EOX IT Services GmbH
+  (contains modified Copernicus Sentinel data 2016), CC BY 4.0.
 
-`/search` does not wait. Poll `/jobs/{job_id}` every few seconds, then fetch `/runs/{run_id}`. One search runs at a time; a shape of more than 1,500 cells is refused. `python engine/test_api.py` exercises all of it against a running server.
+## Licence and sources
 
-## What is in this repository
+The code is under the MIT licence (`LICENSE`). The data and figures made in this study are under CC BY 4.0.
+The gridded variables are derived from public data of NASA, the USGS and other providers, which are listed with their references in Section 2.3
+of the paper and in `SOURCES.md`. Please cite the original data as well when you use a layer.
 
-| path | what |
-|---|---|
-| `engine/` | the search engine, the web API and their tests |
-| `website/` | the website: plain HTML, CSS and JavaScript that reads `runs/`, `contract/` and `export/site_assets/` |
-| `runs/` | the results: one folder per target and ranking system, with `output.json` and the maps |
-| `build/` | the scripts that built the cube and the calibration. One script per step; run them one at a time |
-| `cube/healpix/` | the cube: 131 layers, one `.npy` file each (12 × Nside² values; Nside 1024 Earth, 256 Moon, 512 Mars) |
-| `cube/cube_manifest.json` | every layer: units, source, gates, provenance |
-| `cube/phase4/` | the calibration: reference population, whitening matrices, typical distances |
-| `contract/` | the output contract (version 2.4), shape examples, preset targets, the use table |
-| `docs/` | the method specification, the test specification, figures, the explainer, the pitch |
-| `export/site_assets/` | map tiles of the layers and the catalogues, for the website |
-| `sources/` | only the small tables this project wrote (targets, lookups, the analog-site catalogue) |
+## How to cite
 
-## What is NOT here, and how to get it
-
-- **Three calibration files over GitHub's 100 MB limit.** Rebuild them in about 30 seconds:
-
-  ```bash
-  python build/phase4b_minmax_scale.py
-  ```
-
-  It writes `cube/phase4/minmax_earth_moon.npy`, `minmax_earth_mars.npy` and `minmax_mars.npy` from the layers in `cube/healpix/`.
-- **The full-resolution result maps** (`*_nside1024.npy`, 48 MB each) that `output.json` names under `rasters[].file`. The PNG maps of every run are here. Recreate the rest with `python engine/run_all.py moon` or `mars`.
-- **The raw downloads** (about 30 GB) and the full-resolution elevation grids (30 GB). `SOURCES.md` lists where each came from. They are needed only to rebuild a layer, not to run the engine.
-- `cube/phase4/percentiles.npy`, a diagnostic the engine must not read.
-
-## Check your copy
-
-```bash
-python build/cube_validate.py
-```
-
-It must print `PASS`. On a clone it also lists five warnings, "not in this copy", for the working-resolution elevation grids under `cube/dem/`: they are not in the repository and the engine does not need them.
-
-The scripts find the project folder from their own location. To point them elsewhere, set `ANALOG_ROOT`. A clone is about 1.5 GB, most of it the cube. `cube/cube_manifest.json` keeps each layer's original local path (`source_absolute`) as a record; it is not used.
-
-## Honest limits
-
-- No place on Earth copies lunar or martian gravity, air pressure, radiation or day length. Every site is a partial analog.
-- None of the 15 NASA targets passes the check against chance. The closest ground on Earth is still far from the lunar pole and from Mars, mainly in temperature. Two test areas drawn by hand on the Moon, at Tycho crater and near Copernicus, did pass under `all_variables` (p = 0.001). They have not been examined (`VARIABLES.md` B39g, B40c).
-- Mars temperatures are modelled, not measured. Earth's rock chemistry is a lookup by rock class.
-- One cell is 6 to 7 km across. Nothing here describes boulders or soil.
-- The three `contract/example_*.json` files show the SHAPE of the output and carry placeholder scores. Real results are the `output.json` files in `runs/`.
-- A few steps of the animated explainer use invented numbers to show an idea. Each says so on screen.
-
-## Use of AI
-
-An AI assistant, Claude (Anthropic), was used for the code, the documents, the website and the slides, under the team's direction. Every method decision was made by the team and is dated in `VARIABLES.md`. Three decorative pictures on the website (the opening picture and two globe pictures) were made with Google Flow, an AI tool, and are marked as such. Every map, chart and number comes from the public datasets through this code, and no data is AI-generated. The full statement is `AI_USE.md`.
-
-## Licence
-
-MIT (see `LICENSE`). The source datasets keep their own licences; see `SOURCES.md`.
+Please cite the paper and this record. `CITATION.cff` holds the details.

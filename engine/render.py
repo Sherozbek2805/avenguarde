@@ -1,5 +1,5 @@
 """
-Maps of one run: the full-sphere arrays and three views of each (TEST_SPEC, contract 2.4).
+Maps of one run: the full-sphere arrays and three views of each (TEST_SPEC, contract 2.5).
 
     di_combined, di_<group>   coloured pictures (viridis reversed: bright = alike)
     rank_combined             DATA, not a picture: 8-bit grey v, rank = (v / 255) squared,

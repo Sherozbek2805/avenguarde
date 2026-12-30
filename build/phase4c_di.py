@@ -77,8 +77,12 @@ LAMBDA_FLOOR = 0.10          # the B8 threshold, reused as the floor
 N_DBAR = 5000                # subsample for d_bar
 N_CAL = 200000               # subsample for threshold calibration
 
-TERRAIN = ["slope", "roughness_5.25km", "roughness_10.5km", "roughness_21km",
-           "roughness_42km", "tpi_21km", "tpi_7km", "svf_30km"]
+# B45 (17 Dec 2026): terrain cut to the variables with VIF <= 5 on Earth's reference population
+# (rule written first; paper/terrain_vif_cut.py). Removed: roughness_10.5km, roughness_5.25km,
+# roughness_21km, slope. They stay in the cube; site descriptions list ranking variables only.
+TERRAIN_B44 = ["slope", "roughness_5.25km", "roughness_10.5km", "roughness_21km",
+               "roughness_42km", "tpi_21km", "tpi_7km", "svf_30km"]
+TERRAIN = ["roughness_42km", "tpi_21km", "tpi_7km", "svf_30km"]
 # B33 / B38: one shared scale per pairing (now min-max). Each set names the body it shares the scale with. Thermal
 # inertia is not here: its two layers are different quantities.
 # The ORDER of groups in a set is the order of its dimensions on disk.

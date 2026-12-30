@@ -46,7 +46,7 @@ import cubelib as C
 HP = os.path.join(C.ROOT, "cube", "healpix")
 EXPECTED_PAIRS = {"earth_moon": 12, "earth_mars": 13}  # B33, 11 Nov 2026: thermal inertia cannot be pooled (different units) and no longer ranks. Was 14:  # B28 Mars thermal modelled (+3); B29 Earth apparent TI pairs with Mars TES TI (+1)  # 10 / 6 until 9 Nov 2026; +tpi_7km (B26); +svf_30km both, +SiO2 +FeO Mars (B27); becomes 10 -> 11 when earth_thermal_inertia exists
 FILE_KEYS = ("file", "support_file", "provenance_file", "sigma_file",
-             "legend_file")
+             "legend_file", "evidence_file")  # evidence_file: saline filter, 14 Dec 2026
 
 
 def absp(rel):
@@ -195,7 +195,7 @@ def check_layer(key, e, quick):
     else:
         r["checks"]["provenance"] = "n/a"
 
-    for k in ("sigma_file", "legend_file"):
+    for k in ("sigma_file", "legend_file", "evidence_file"):
         if e.get(k) and not os.path.exists(absp(e[k])):
             r["fail"].append(f"{k} missing: {e[k]}")
     return r

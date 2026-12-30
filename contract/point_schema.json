@@ -31,7 +31,7 @@
  ],
  "properties": {
   "contract_version": {
-   "const": "2.4"
+   "const": "2.5"
   },
   "target_name": {
    "type": "string"
@@ -391,6 +391,9 @@
      "description": "The general sentence of the use table when succeeds is empty; null otherwise."
     }
    }
+  },
+  "earth_filters": {
+   "$ref": "#/$defs/earth_filters"
   }
  },
  "$defs": {
@@ -427,6 +430,66 @@
     },
     "text": {
      "type": "string"
+    }
+   }
+  },
+  "filter_state": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "value",
+    "support",
+    "state"
+   ],
+   "properties": {
+    "value": {
+     "type": [
+      "number",
+      "null"
+     ]
+    },
+    "support": {
+     "type": [
+      "number",
+      "null"
+     ]
+    },
+    "state": {
+     "enum": [
+      "pass",
+      "fail",
+      "unknown"
+     ]
+    },
+    "evidence": {
+     "enum": [
+      null,
+      "salinity_map",
+      "glim_evaporite",
+      "both"
+     ]
+    }
+   }
+  },
+  "earth_filters": {
+   "type": "object",
+   "description": "OPTIONAL (added 14 Dec 2026, VARIABLES.md B41). Earth-only filters at this cell: pass / fail / unknown. A screen applied after ranking; never changes a DI, rank or order. Missing data is unknown, never fail; saline is positive-only.",
+   "additionalProperties": false,
+   "properties": {
+    "permafrost": {
+     "$ref": "#/$defs/filter_state"
+    },
+    "aridity": {
+     "$ref": "#/$defs/filter_state"
+    },
+    "bare_ground": {
+     "$ref": "#/$defs/filter_state"
+    },
+    "saline": {
+     "$ref": "#/$defs/filter_state"
+    },
+    "uv": {
+     "$ref": "#/$defs/filter_state"
     }
    }
   }

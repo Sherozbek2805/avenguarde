@@ -1,5 +1,16 @@
 # Output contract 2.4 — for the website developer
 
+## Version 2.5 (29 December 2026): to match the paper
+
+`output_schema.json` and `point_schema.json` are now **2.5**. Two things changed, and nothing else:
+
+- **`null_test` is gone.** The engine no longer runs the per-target chance test or its Atacama control. The paper does not use them; it tests the engine on known analogue places instead (`paper/validation_*.py`).
+- **`run.distance` is `"euclidean_groupwise_whitened"`** (it was `"mahalanobis_whitened"`). The number is the same. The old name was wrong: the distance is a Mahalanobis distance inside a group only.
+
+Also new in the engine, with no change to the file format: the main run of a Mars target uses composition (9 variables) whenever at least one of its cells has it. Its folder has no suffix (`runs/mars_jezero_crater__all_variables`); the run without composition is `runs/mars_jezero_crater_without_composition__all_variables`.
+
+The rest of this page describes 2.4. Every sentence about the chance test, `p`, `null_test` or the control is history. `example_output.json`, `example_output_null.json` and `make_examples.py` are still 2.4 files and no longer validate.
+
 Frozen 10 November 2026. Changed four times on 11 November as the method was decided; **2.4 is the version to build against.** This page describes 2.4 only. The history is in `../VARIABLES.md` (B33 to B39).
 
 | file | what it is |
@@ -19,6 +30,15 @@ Frozen 10 November 2026. Changed four times on 11 November as the method was dec
 **The three `example_*.json` files show the SHAPE of the output. They are not results.** They were written before the engine existed. Every physical value, position, Köppen class, rock class, coordinate and catalogue distance in them is read from the cube. Every `di_*`, `p`, rank, patch size and control is a placeholder. `code_version` is `"EXAMPLE-NOT-A-RESULT"`. Never quote a distance from an example file.
 
 **Real results are in `../runs/`** (since 14 November 2026): one `output.json` per target and ranking system, in exactly this format, for example `../runs/moon_haworth__all_variables/output.json`. Build the website against those. Keep `example_output.json` only to test the "significant" case, which no real target reaches.
+
+## Added 14 December 2026, still 2.4 — optional Earth-only filters (`../VARIABLES.md` B41)
+
+Nothing existing changed, and `contract_version` stays `"2.4"`. Older run files without these fields are still valid.
+
+- **`sites[].earth_filters`** and **`earth_filters` in the click payload** (both optional): `permafrost`, `aridity`, `bare_ground` and `saline`. Each has `value`, `support` and `state` (`pass` / `fail` / `unknown`); `saline` also has `evidence`.
+- **`run.earth_filters`** (optional): what each filter means and its rule (read from the cube manifest), plus the share of pass / fail / unknown among the best-1% cells.
+- **A screen, not a ranking.** Filters never change a DI, a rank, a patch or the order. Missing data is `unknown`, never `fail`. `saline` is positive-only: it says "known saline or evaporite ground" or `unknown`, and never `fail`.
+- **API:** `GET /runs/{run_id}/screen?aridity=pass&permafrost=not_fail` returns the sites kept and dropped, each with its original rank number. It works on old run files too, because states are read from each site's `healpix_pixel`.
 
 ## What changed in 2.4 — read this if you built against 2.3
 

@@ -12,7 +12,6 @@ import numpy as np
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import analog_engine as AE
-from run import control_for
 
 RES = []
 
@@ -64,22 +63,22 @@ def main():
     for system in ("earth_reachable_only", "all_variables"):
         t1 = time.perf_counter()
         ranked, out = P.out_of_range(P.parents["earth_moon"]["dimensions"], P.select_pixels("circle", tycho))
-        cset = "earth_moon" if system == "all_variables" else P._preset_control_set("earth_moon")
-        doc, det, st = P.run_custom("circle", tycho, system, name="Tycho crater (custom circle)", control=control_for(P, cset, "earth_moon"),
+        doc, det, st = P.run_custom("circle", tycho, system, name="Tycho crater (custom circle)",
                                     out_dir=os.path.join("runs", "_tests", "tycho__" + system))
         V(out_schema, doc)
         state[system] = st
-        run, nt = doc["run"], doc["null_test"]
+        run = doc["run"]
+        check(f"the output is contract 2.5 with no chance test ({system})", doc["contract_version"] == "2.5" and "null_test" not in doc and run["distance"] == "euclidean_groupwise_whitened")
         check(f"custom circle runs and validates ({system})", True,
               f"{run['target']['cells']} cells, {run['dims_used']} variables, set {run['ranking']['ranking_set']}, "
-              f"Earth's limits {[o['variable'] for o in run['ranking']['out_of_range']]}, p = {nt['p']:.3f}, "
+              f"Earth's limits {[o['variable'] for o in run['ranking']['out_of_range']]}, "
               f"best site {doc['sites'][0]['lat']}, {doc['sites'][0]['lon']}; {time.perf_counter() - t1:.0f} s")
     one = P.select_pixels("circle", tycho)[:1]
     doc1, _, _ = P.run_custom("pixel_list", dict(nside=256, pixels=one.tolist()), "all_variables", name="one cell",
-                              control=control_for(P, "earth_moon", "earth_moon"), out_dir=os.path.join("runs", "_tests", "one_cell"))
+                              out_dir=os.path.join("runs", "_tests", "one_cell"))
     V(out_schema, doc1)
     check("[10] a one-cell target runs end to end", doc1["run"]["d_bar_target"] is None and doc1["run"]["target"]["spread"] == 0.0,
-          f"p = {doc1['null_test']['p']:.3f}, {len(doc1['sites'])} sites")
+          f"{len(doc1['sites'])} sites")
     try:
         P.run_custom("circle", dict(lat=0, lon=0, radius_km=0.5), "all_variables")
         check("a shape too small to hold a cell centre is refused with a clear message", False)
