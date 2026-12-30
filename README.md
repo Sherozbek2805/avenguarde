@@ -11,7 +11,7 @@ and 2,700 random circles on each world.
 
 ## The four archives
 
-The archives are on Zenodo: https://doi.org/10.5281/zenodo.25790231
+The archives are on Zenodo: https://doi.org/10.5281/zenodo.25790230
 
 Unpack all four into the same folder. They share one folder layout, and the code expects it.
 
@@ -106,4 +106,4 @@ of the paper and in `SOURCES.md`. Please cite the original data as well when you
 
 Please cite the paper and this record. `CITATION.cff` holds the details.
 
-> Uktamov, S. (2026). *Where Earth is least different from the Moon and Mars: code and data* (version 1.0) [Data set]. Zenodo. https://doi.org/10.5281/zenodo.25790231
+> Uktamov, S. (2026). *Where Earth is least different from the Moon and Mars: code and data* [Data set]. Zenodo. https://doi.org/10.5281/zenodo.25790230
