@@ -1,0 +1,5340 @@
+{
+ "contract_version": "2.5",
+ "run": {
+  "code_version": "2bdb726+engine-uncommitted",
+  "run_utc": "2026-12-28T23:22:29Z",
+  "target": {
+   "body": "mars",
+   "name": "Meridiani Planum, Endeavour",
+   "selection": {
+    "method": "named_feature",
+    "params": {
+     "catalogue": "targets_mars",
+     "feature_id": "Meridiani Planum, Endeavour",
+     "construction": "without_composition"
+    }
+   },
+   "cells": 681,
+   "cells_distinct": 681,
+   "spread": 0.603,
+   "abs_lat_range": [
+    1.49,
+    4.86
+   ]
+  },
+  "variables": [
+   {
+    "name": "roughness_42km",
+    "group": "terrain",
+    "units": "m",
+    "modelled": false,
+    "weak": false,
+    "ranked": true
+   },
+   {
+    "name": "tpi_21km",
+    "group": "terrain",
+    "units": "m",
+    "modelled": false,
+    "weak": false,
+    "ranked": true
+   },
+   {
+    "name": "tpi_7km",
+    "group": "terrain",
+    "units": "m",
+    "modelled": false,
+    "weak": false,
+    "ranked": true
+   },
+   {
+    "name": "svf_30km",
+    "group": "terrain",
+    "units": "dimensionless, 0..1",
+    "modelled": false,
+    "weak": false,
+    "ranked": true
+   },
+   {
+    "name": "temp_level",
+    "group": "thermal",
+    "units": "K",
+    "modelled": true,
+    "weak": false,
+    "ranked": false
+   },
+   {
+    "name": "temp_range_diurnal",
+    "group": "thermal",
+    "units": "K",
+    "modelled": true,
+    "weak": false,
+    "ranked": false
+   },
+   {
+    "name": "temp_range_seasonal",
+    "group": "thermal",
+    "units": "K",
+    "modelled": true,
+    "weak": false,
+    "ranked": true
+   }
+  ],
+  "groups": {
+   "terrain": {
+    "n_variables": 4
+   },
+   "thermal": {
+    "n_variables": 1
+   },
+   "composition": {
+    "n_variables": 0
+   }
+  },
+  "grid": {
+   "scheme": "healpix_nested",
+   "nside_target": 512,
+   "nside_earth": 1024
+  },
+  "target_cells_used": "all",
+  "ranking": {
+   "system": "earth_reachable_only",
+   "rule": "A variable is left out of the ranking, and reported as one of Earth's limits, when the median of the target's cells lies outside the whole range of Earth's reference population in physical units.",
+   "ranking_set": "earth_mars_no_composition__minus__temp_level__temp_range_diurnal",
+   "ranked_variables": [
+    "roughness_42km",
+    "tpi_21km",
+    "tpi_7km",
+    "svf_30km",
+    "temp_range_seasonal"
+   ],
+   "out_of_range": [
+    {
+     "variable": "temp_level",
+     "units": "K",
+     "target_median": 222.599,
+     "earth_min": 232.141,
+     "earth_max": 314.276,
+     "side": "below Earth's range",
+     "gap": 9.542,
+     "share_of_target_cells_outside": 1.0
+    },
+    {
+     "variable": "temp_range_diurnal",
+     "units": "K",
+     "target_median": 100.306,
+     "earth_min": 0.622,
+     "earth_max": 43.997,
+     "side": "above Earth's range",
+     "gap": 56.31,
+     "share_of_target_cells_outside": 1.0
+    }
+   ]
+  },
+  "rank_bands": [
+   0.01,
+   0.05
+  ],
+  "distance": "euclidean_groupwise_whitened",
+  "scale": "minmax",
+  "eigen_floor": 0.1,
+  "floored_directions": 0,
+  "d_bar_earth": 2.4949,
+  "d_bar_target": 1.5044,
+  "dims_used": 5,
+  "verdict_thresholds": {
+   "agrees_below": 0.1,
+   "differs_above": 0.25
+  },
+  "site_rule": "patches_of_top_share",
+  "site_top_share": 0.01,
+  "patches_total": 3971,
+  "earth_filters": {
+   "applied": "after ranking; never changes a DI, a rank, a patch or the order of the sites",
+   "unknown_rule": "missing data is unknown, never fail; saline is positive-only (pass or unknown)",
+   "support_min": 0.5,
+   "filters": [
+    {
+     "name": "permafrost",
+     "layer": "earth_filter_permafrost",
+     "rule": {
+      "pass_if": "value >= 0.5",
+      "meaning": "discontinuous or continuous permafrost zone (Obu et al. zonation: continuous >= 0.9, discontinuous 0.5-0.9, sporadic 0.1-0.5, isolated < 0.1)",
+      "default_threshold_note": "0.5 is this build's default; the user may choose 0.1 (any sporadic permafrost) or 0.9",
+      "unknown_if": "value is NaN or support < 0.5",
+      "three_states": "pass / fail / unknown; unknown is never treated as fail"
+     },
+     "units": "permafrost probability, 0-1 (mean of the 1 km PERPROB)",
+     "positive_only": false,
+     "coverage": "Northern Hemisphere north of ~25 N plus Antarctic ice-free ground. The Andes, other southern mountains and the tropics are NOT covered: unknown there, never fail.",
+     "sources": [
+      "Obu, J. et al. (2019). Northern Hemisphere permafrost map based on TTOP modelling for 2000-2016 at 1 km2 scale. Earth-Science Reviews 193, 299-316. Data: doi:10.1594/PANGAEA.888600",
+      "Obu, J. et al. (2020). Pan-Antarctic map of near-surface permafrost temperatures at 1 km2 scale. The Cryosphere 14, 497-519. Data: doi:10.1594/PANGAEA.902576 (title to verify)"
+     ]
+    },
+    {
+     "name": "aridity",
+     "layer": "earth_filter_aridity_index",
+     "rule": {
+      "pass_if": "value < 0.03",
+      "meaning": "hyper-arid, by the dataset's own Readme (v3.1, Table 2, after UNEP 1997): hyper-arid < 0.03, arid 0.03-0.2, semi-arid 0.2-0.5, dry sub-humid 0.5-0.65, humid > 0.65",
+      "default_threshold_note": "0.03 = hyper-arid; 0.2 includes arid",
+      "unknown_if": "value is NaN or support < 0.5",
+      "three_states": "pass / fail / unknown; unknown is never treated as fail"
+     },
+     "units": "aridity index P/PET, dimensionless (mean of 30 arc-second AI)",
+     "positive_only": false,
+     "coverage": "90 N to 60 S. Antarctica has no value: unknown, never fail.",
+     "sources": [
+      "Zomer, R. J., Xu, J. & Trabucco, A. (2022). Version 3 of the Global Aridity Index and Potential Evapotranspiration Database. Scientific Data 9, 409. Data v3.1 (2025): doi:10.6084/m9.figshare.7504448"
+     ]
+    },
+    {
+     "name": "bare_ground",
+     "layer": "earth_filter_bare_fraction",
+     "rule": {
+      "pass_if": "value >= 50",
+      "meaning": "mostly bare ground",
+      "default_threshold_note": "50 % is this build's default",
+      "unknown_if": "value is NaN or support < 0.5",
+      "three_states": "pass / fail / unknown; unknown is never treated as fail"
+     },
+     "units": "bare / sparse-vegetation cover, percent of the pixel (mean of 100 m cover fraction)",
+     "positive_only": false,
+     "coverage": "80 N to 60 S. Antarctica has no value: unknown, never fail.",
+     "sources": [
+      "Buchhorn, M. et al. (2020). Copernicus Global Land Service: Land Cover 100m: collection 3: epoch 2019: Globe (V3.0.1). Zenodo, doi:10.5281/zenodo.3939050"
+     ]
+    },
+    {
+     "name": "saline",
+     "layer": "earth_filter_saline_fraction",
+     "rule": {
+      "pass_if": "value >= 0.5",
+      "or_pass_if": "GLiM level-1 class of the pixel is 'ev' (evaporites), from earth_lithology_l1",
+      "meaning": "KNOWN saline or evaporite ground. POSITIVE-ONLY: the state is pass or unknown, NEVER fail, because both sources miss well-known salt flats (Lake Eyre, Aral floor, Qaidam and Danakil salt plains).",
+      "class_bounds_note": "the ECe bounds of codes 1-4 are not stated in the file or the ISRIC record; codes >= 1 are taken as salt-affected because their area matches the paper's total (unverified against the paper's table)",
+      "default_threshold_note": "0.5 is this build's default; user decision 14 Dec 2026: positive-only",
+      "unknown_if": "no positive evidence",
+      "three_states": "POSITIVE-ONLY: pass / unknown, never fail"
+     },
+     "units": "share of the pixel's 250 m cells in a salt-affected class (codes 1-4 of Ivushkin 2016), 0-1",
+     "positive_only": true,
+     "coverage": "positive evidence only. 'unknown' covers both 'not saline' and 'not mapped': the source cannot tell them apart.",
+     "sources": [
+      "Ivushkin, K. et al. (2019). Global mapping of soil salinity change. Remote Sensing of Environment 231, 111260. Data: ISRIC, year 2016"
+     ]
+    },
+    {
+     "name": "uv",
+     "layer": "earth_filter_uvb_dose",
+     "rule": {
+      "pass_if": "value >= 5700",
+      "meaning": "strong sunlight: the top 10 % of Earth's land (90th percentile of the reference population, 5,700.3, measured 14 Dec 2026 before the build)",
+      "default_threshold_note": "5700 = top 10 % of land; Yungay (5,667) sits just below it",
+      "unknown_if": "value is NaN or support < 0.5",
+      "three_states": "pass / fail / unknown; unknown is never treated as fail"
+     },
+     "units": "annual mean erythemal UV-B daily dose, J m-2 day-1 (glUV UVB1, 2004-2013)",
+     "positive_only": false,
+     "coverage": "global including the oceans and Antarctica; 0.25 deg source, so neighbouring pixels share a value. Earth's ozone removes UV-C, which the Moon and Mars receive: no Earth value approaches theirs.",
+     "sources": [
+      "Beckmann, M. et al. (2014). glUV: a global UV-B radiation dataset for macroecological studies. Methods in Ecology and Evolution 5, 372-383. doi:10.1111/2041-210X.12168"
+     ]
+    }
+   ],
+   "best_share_cells": 32455,
+   "best_share_states": {
+    "permafrost": {
+     "pass": 0.0075,
+     "fail": 0.4411,
+     "unknown": 0.5514
+    },
+    "aridity": {
+     "pass": 0.2776,
+     "fail": 0.7219,
+     "unknown": 0.0005
+    },
+    "bare_ground": {
+     "pass": 0.4668,
+     "fail": 0.5326,
+     "unknown": 0.0006
+    },
+    "saline": {
+     "pass": 0.137,
+     "fail": 0.0,
+     "unknown": 0.863
+    },
+    "uv": {
+     "pass": 0.0026,
+     "fail": 0.9974,
+     "unknown": 0.0
+    }
+   }
+  },
+  "reference_population": {
+   "pixels": 3258022,
+   "definition": "Ice-free, water-free land with every used dimension present. Antarctica enters as exposed rock; the ice sheet is excluded from ranking."
+  }
+ },
+ "sites": [
+  {
+   "lat": 32.0019,
+   "lon": -7.251,
+   "healpix_pixel": 5224594,
+   "di_combined": 0.3882,
+   "di_target": 0.6437,
+   "di_group": {
+    "terrain": 0.5026,
+    "thermal": 0.0437,
+    "composition": null
+   },
+   "worst_group": {
+    "name": "terrain",
+    "di": 0.5026
+   },
+   "dims_used_here": 5,
+   "catalogue": {
+    "status": "new candidate",
+    "name": null,
+    "citation": null,
+    "distance_km": 165.1
+   },
+   "koppen": {
+    "code": 6,
+    "symbol": "BSh",
+    "description": "Arid, steppe, hot"
+   },
+   "lithology": {
+    "l1_code": "sc",
+    "description": "carbonate sedimentary",
+    "source": "GLiM"
+   },
+   "variables": [
+    {
+     "name": "roughness_42km",
+     "group": "terrain",
+     "units": "m",
+     "earth": 88.675,
+     "target_median": 99.0786,
+     "earth_position": 0.0256,
+     "target_position": 0.0286,
+     "position_gap": -0.003,
+     "physical_gap": -10.4036,
+     "verdict": "agrees",
+     "modelled": false,
+     "ranked": true
+    },
+    {
+     "name": "tpi_21km",
+     "group": "terrain",
+     "units": "m",
+     "earth": 1.3722,
+     "target_median": 1.6918,
+     "earth_position": 0.4694,
+     "target_position": 0.4695,
+     "position_gap": -0.0001,
+     "physical_gap": -0.3195,
+     "verdict": "agrees",
+     "modelled": false,
+     "ranked": true
+    },
+    {
+     "name": "tpi_7km",
+     "group": "terrain",
+     "units": "m",
+     "earth": 0.2718,
+     "target_median": 0.3686,
+     "earth_position": 0.4374,
+     "target_position": 0.4376,
+     "position_gap": -0.0001,
+     "physical_gap": -0.0968,
+     "verdict": "agrees",
+     "modelled": false,
+     "ranked": true
+    },
+    {
+     "name": "svf_30km",
+     "group": "terrain",
+     "units": "dimensionless, 0..1",
+     "earth": 0.9901,
+     "target_median": 0.9904,
+     "earth_position": 0.9694,
+     "target_position": 0.9704,
+     "position_gap": -0.001,
+     "physical_gap": -0.0003,
+     "verdict": "agrees",
+     "modelled": false,
+     "ranked": true
+    },
+    {
+     "name": "temp_level",
+     "group": "thermal",
+     "units": "K",
+     "earth": 296.4987,
+     "target_median": 222.5992,
+     "earth_position": 0.876,
+     "target_position": 0.3604,
+     "position_gap": 0.5156,
+     "physical_gap": 73.8996,
+     "verdict": "differs",
+     "modelled": true,
+     "ranked": false
+    },
+    {
+     "name": "temp_range_diurnal",
+     "group": "thermal",
+     "units": "K",
+     "earth": 24.1467,
+     "target_median": 100.3063,
+     "earth_position": 0.1586,
+     "target_position": 0.6722,
+     "position_gap": -0.5136,
+     "physical_gap": -76.1596,
+     "verdict": "differs",
+     "modelled": true,
+     "ranked": false
+    },
+    {
+     "name": "temp_range_seasonal",
+     "group": "thermal",
+     "units": "K",
+     "earth": 23.785,
+     "target_median": 23.7891,
+     "earth_position": 0.2054,
+     "target_position": 0.2054,
+     "position_gap": -0.0,
+     "physical_gap": -0.0041,
+     "verdict": "agrees",
+     "modelled": true,
+     "ranked": true
+    }
+   ],
+   "agrees": [
+    "temp_range_seasonal",
+    "tpi_21km",
+    "tpi_7km",
+    "svf_30km",
+    "roughness_42km"
+   ],
+   "partial": [],
+   "differs": [],
+   "best3": [
+    "temp_range_seasonal",
+    "tpi_21km",
+    "tpi_7km"
+   ],
+   "worst3": [
+    "roughness_42km",
+    "svf_30km",
+    "tpi_7km"
+   ],
+   "use": {
+    "succeeds": [
+     {
+      "key": "relief_regional",
+      "group": "terrain",
+      "label": "Relief over 21 to 42 km",
+      "variables": [
+       "roughness_42km"
+      ],
+      "text": "Regional relief is like the target's: rehearse long traverses and line-of-sight communication across the same scale of hills and basins."
+     },
+     {
+      "key": "landform",
+      "group": "terrain",
+      "label": "Landform position (bowl or ridge)",
+      "variables": [
+       "tpi_7km",
+       "tpi_21km"
+      ],
+      "text": "The site sits in the same kind of landform as the target (basin floor, slope or ridge): access routes and what can be seen from the ground behave alike."
+     },
+     {
+      "key": "open_sky",
+      "group": "terrain",
+      "label": "Open sky",
+      "variables": [
+       "svf_30km"
+      ],
+      "text": "The same share of the sky is open: rehearse solar-power siting and antenna pointing under the same horizon."
+     },
+     {
+      "key": "seasons",
+      "group": "thermal",
+      "label": "Seasonal swing (Mars only)",
+      "variables": [
+       "temp_range_seasonal"
+      ],
+      "text": "The surface swings through the year as the target does: plan long stays and overwintering here."
+     }
+    ],
+    "fails": [],
+    "beyond_earth": [
+     {
+      "key": "temperature",
+      "group": "thermal",
+      "label": "Temperature level",
+      "variables": [
+       "temp_level"
+      ],
+      "text": "No ground on Earth is this cold. Tests at the target's temperature need a chamber, not a field site."
+     },
+     {
+      "key": "day_night",
+      "group": "thermal",
+      "label": "Day-night swing",
+      "variables": [
+       "temp_range_diurnal"
+      ],
+      "text": "No ground on Earth swings this far between day and night. Earth's air and oceans damp it."
+     }
+    ],
+    "general": null
+   },
+   "earth_filters": {
+    "permafrost": {
+     "value": 0.0,
+     "support": 1.0,
+     "state": "fail"
+    },
+    "aridity": {
+     "value": 0.1778,
+     "support": 1.0,
+     "state": "fail"
+    },
+    "bare_ground": {
+     "value": 8.3582,
+     "support": 1.0,
+     "state": "fail"
+    },
+    "saline": {
+     "value": 0.4969,
+     "support": 1.0,
+     "state": "unknown",
+     "evidence": null
+    },
+    "uv": {
+     "value": 3759.147,
+     "support": 1.0,
+     "state": "fail"
+    }
+   },
+   "rank": 1,
+   "patch_cells": 223,
+   "patch_area_km2": 9039.6
+  },
+  {
+   "lat": 49.459,
+   "lon": 23.458,
+   "healpix_pixel": 727027,
+   "di_combined": 0.3883,
+   "di_target": 0.644,
+   "di_group": {
+    "terrain": 0.5026,
+    "thermal": 0.0507,
+    "composition": null
+   },
+   "worst_group": {
+    "name": "terrain",
+    "di": 0.5026
+   },
+   "dims_used_here": 5,
+   "catalogue": {
+    "status": "new candidate",
+    "name": null,
+    "citation": null,
+    "distance_km": 400.5
+   },
+   "koppen": {
+    "code": 26,
+    "symbol": "Dfb",
+    "description": "Cold, no dry season, warm summer"
+   },
+   "lithology": {
+    "l1_code": "ss",
+    "description": "siliciclastic sedimentary",
+    "source": "GLiM"
+   },
+   "variables": [
+    {
+     "name": "roughness_42km",
+     "group": "terrain",
+     "units": "m",
+     "earth": 78.3142,
+     "target_median": 99.0786,
+     "earth_position": 0.0226,
+     "target_position": 0.0286,
+     "position_gap": -0.006,
+     "physical_gap": -20.7645,
+     "verdict": "agrees",
+     "modelled": false,
+     "ranked": true
+    },
+    {
+     "name": "tpi_21km",
+     "group": "terrain",
+     "units": "m",
+     "earth": 0.1702,
+     "target_median": 1.6918,
+     "earth_position": 0.4691,
+     "target_position": 0.4695,
+     "position_gap": -0.0004,
+     "physical_gap": -1.5216,
+     "verdict": "agrees",
+     "modelled": false,
+     "ranked": true
+    },
+    {
+     "name": "tpi_7km",
+     "group": "terrain",
+     "units": "m",
+     "earth": 0.1162,
+     "target_median": 0.3686,
+     "earth_position": 0.4373,
+     "target_position": 0.4376,
+     "position_gap": -0.0003,
+     "physical_gap": -0.2524,
+     "verdict": "agrees",
+     "modelled": false,
+     "ranked": true
+    },
+    {
+     "name": "svf_30km",
+     "group": "terrain",
+     "units": "dimensionless, 0..1",
+     "earth": 0.992,
+     "target_median": 0.9904,
+     "earth_position": 0.9753,
+     "target_position": 0.9704,
+     "position_gap": 0.0049,
+     "physical_gap": 0.0016,
+     "verdict": "agrees",
+     "modelled": false,
+     "ranked": true
+    },
+    {
+     "name": "temp_level",
+     "group": "thermal",
+     "units": "K",
+     "earth": 281.8696,
+     "target_median": 222.5992,
+     "earth_position": 0.7739,
+     "target_position": 0.3604,
+     "position_gap": 0.4135,
+     "physical_gap": 59.2704,
+     "verdict": "differs",
+     "modelled": true,
+     "ranked": false
+    },
+    {
+     "name": "temp_range_diurnal",
+     "group": "thermal",
+     "units": "K",
+     "earth": 12.5079,
+     "target_median": 100.3063,
+     "earth_position": 0.0802,
+     "target_position": 0.6722,
+     "position_gap": -0.592,
+     "physical_gap": -87.7983,
+     "verdict": "differs",
+     "modelled": true,
+     "ranked": false
+    },
+    {
+     "name": "temp_range_seasonal",
+     "group": "thermal",
+     "units": "K",
+     "earth": 23.2032,
+     "target_median": 23.7891,
+     "earth_position": 0.2002,
+     "target_position": 0.2054,
+     "position_gap": -0.0052,
+     "physical_gap": -0.5859,
+     "verdict": "agrees",
+     "modelled": true,
+     "ranked": true
+    }
+   ],
+   "agrees": [
+    "tpi_7km",
+    "tpi_21km",
+    "svf_30km",
+    "temp_range_seasonal",
+    "roughness_42km"
+   ],
+   "partial": [],
+   "differs": [],
+   "best3": [
+    "tpi_7km",
+    "tpi_21km",
+    "svf_30km"
+   ],
+   "worst3": [
+    "roughness_42km",
+    "temp_range_seasonal",
+    "svf_30km"
+   ],
+   "use": {
+    "succeeds": [
+     {
+      "key": "relief_regional",
+      "group": "terrain",
+      "label": "Relief over 21 to 42 km",
+      "variables": [
+       "roughness_42km"
+      ],
+      "text": "Regional relief is like the target's: rehearse long traverses and line-of-sight communication across the same scale of hills and basins."
+     },
+     {
+      "key": "landform",
+      "group": "terrain",
+      "label": "Landform position (bowl or ridge)",
+      "variables": [
+       "tpi_7km",
+       "tpi_21km"
+      ],
+      "text": "The site sits in the same kind of landform as the target (basin floor, slope or ridge): access routes and what can be seen from the ground behave alike."
+     },
+     {
+      "key": "open_sky",
+      "group": "terrain",
+      "label": "Open sky",
+      "variables": [
+       "svf_30km"
+      ],
+      "text": "The same share of the sky is open: rehearse solar-power siting and antenna pointing under the same horizon."
+     },
+     {
+      "key": "seasons",
+      "group": "thermal",
+      "label": "Seasonal swing (Mars only)",
+      "variables": [
+       "temp_range_seasonal"
+      ],
+      "text": "The surface swings through the year as the target does: plan long stays and overwintering here."
+     }
+    ],
+    "fails": [],
+    "beyond_earth": [
+     {
+      "key": "temperature",
+      "group": "thermal",
+      "label": "Temperature level",
+      "variables": [
+       "temp_level"
+      ],
+      "text": "No ground on Earth is this cold. Tests at the target's temperature need a chamber, not a field site."
+     },
+     {
+      "key": "day_night",
+      "group": "thermal",
+      "label": "Day-night swing",
+      "variables": [
+       "temp_range_diurnal"
+      ],
+      "text": "No ground on Earth swings this far between day and night. Earth's air and oceans damp it."
+     }
+    ],
+    "general": null
+   },
+   "earth_filters": {
+    "permafrost": {
+     "value": 0.0,
+     "support": 1.0,
+     "state": "fail"
+    },
+    "aridity": {
+     "value": 1.0682,
+     "support": 1.0,
+     "state": "fail"
+    },
+    "bare_ground": {
+     "value": 0.1211,
+     "support": 1.0,
+     "state": "fail"
+    },
+    "saline": {
+     "value": 0.0,
+     "support": 1.0,
+     "state": "unknown",
+     "evidence": null
+    },
+    "uv": {
+     "value": 1751.266,
+     "support": 1.0,
+     "state": "fail"
+    }
+   },
+   "rank": 2,
+   "patch_cells": 41,
+   "patch_area_km2": 1662.0
+  },
+  {
+   "lat": 46.4735,
+   "lon": 5.1774,
+   "healpix_pixel": 713101,
+   "di_combined": 0.3884,
+   "di_target": 0.6441,
+   "di_group": {
+    "terrain": 0.5029,
+    "thermal": 0.0461,
+    "composition": null
+   },
+   "worst_group": {
+    "name": "terrain",
+    "di": 0.5029
+   },
+   "dims_used_here": 5,
+   "catalogue": {
+    "status": "new candidate",
+    "name": null,
+    "citation": null,
+    "distance_km": 334.5
+   },
+   "koppen": {
+    "code": 15,
+    "symbol": "Cfb",
+    "description": "Temperate, no dry season, warm summer"
+   },
+   "lithology": {
+    "l1_code": "su",
+    "description": "unconsolidated sediments",
+    "source": "GLiM"
+   },
+   "variables": [
+    {
+     "name": "roughness_42km",
+     "group": "terrain",
+     "units": "m",
+     "earth": 77.9453,
+     "target_median": 99.0786,
+     "earth_position": 0.0225,
+     "target_position": 0.0286,
+     "position_gap": -0.0061,
+     "physical_gap": -21.1333,
+     "verdict": "agrees",
+     "modelled": false,
+     "ranked": true
+    },
+    {
+     "name": "tpi_21km",
+     "group": "terrain",
+     "units": "m",
+     "earth": 1.4166,
+     "target_median": 1.6918,
+     "earth_position": 0.4694,
+     "target_position": 0.4695,
+     "position_gap": -0.0001,
+     "physical_gap": -0.2752,
+     "verdict": "agrees",
+     "modelled": false,
+     "ranked": true
+    },
+    {
+     "name": "tpi_7km",
+     "group": "terrain",
+     "units": "m",
+     "earth": 0.5148,
+     "target_median": 0.3686,
+     "earth_position": 0.4377,
+     "target_position": 0.4376,
+     "position_gap": 0.0002,
+     "physical_gap": 0.1461,
+     "verdict": "agrees",
+     "modelled": false,
+     "ranked": true
+    },
+    {
+     "name": "svf_30km",
+     "group": "terrain",
+     "units": "dimensionless, 0..1",
+     "earth": 0.9926,
+     "target_median": 0.9904,
+     "earth_position": 0.9771,
+     "target_position": 0.9704,
+     "position_gap": 0.0067,
+     "physical_gap": 0.0022,
+     "verdict": "agrees",
+     "modelled": false,
+     "ranked": true
+    },
+    {
+     "name": "temp_level",
+     "group": "thermal",
+     "units": "K",
+     "earth": 285.0983,
+     "target_median": 222.5992,
+     "earth_position": 0.7964,
+     "target_position": 0.3604,
+     "position_gap": 0.436,
+     "physical_gap": 62.4991,
+     "verdict": "differs",
+     "modelled": true,
+     "ranked": false
+    },
+    {
+     "name": "temp_range_diurnal",
+     "group": "thermal",
+     "units": "K",
+     "earth": 13.2533,
+     "target_median": 100.3063,
+     "earth_position": 0.0852,
+     "target_position": 0.6722,
+     "position_gap": -0.587,
+     "physical_gap": -87.0529,
+     "verdict": "differs",
+     "modelled": true,
+     "ranked": false
+    },
+    {
+     "name": "temp_range_seasonal",
+     "group": "thermal",
+     "units": "K",
+     "earth": 23.44,
+     "target_median": 23.7891,
+     "earth_position": 0.2023,
+     "target_position": 0.2054,
+     "position_gap": -0.0031,
+     "physical_gap": -0.3491,
+     "verdict": "agrees",
+     "modelled": true,
+     "ranked": true
+    }
+   ],
+   "agrees": [
+    "tpi_21km",
+    "tpi_7km",
+    "temp_range_seasonal",
+    "roughness_42km",
+    "svf_30km"
+   ],
+   "partial": [],
+   "differs": [],
+   "best3": [
+    "tpi_21km",
+    "tpi_7km",
+    "temp_range_seasonal"
+   ],
+   "worst3": [
+    "svf_30km",
+    "roughness_42km",
+    "temp_range_seasonal"
+   ],
+   "use": {
+    "succeeds": [
+     {
+      "key": "relief_regional",
+      "group": "terrain",
+      "label": "Relief over 21 to 42 km",
+      "variables": [
+       "roughness_42km"
+      ],
+      "text": "Regional relief is like the target's: rehearse long traverses and line-of-sight communication across the same scale of hills and basins."
+     },
+     {
+      "key": "landform",
+      "group": "terrain",
+      "label": "Landform position (bowl or ridge)",
+      "variables": [
+       "tpi_7km",
+       "tpi_21km"
+      ],
+      "text": "The site sits in the same kind of landform as the target (basin floor, slope or ridge): access routes and what can be seen from the ground behave alike."
+     },
+     {
+      "key": "open_sky",
+      "group": "terrain",
+      "label": "Open sky",
+      "variables": [
+       "svf_30km"
+      ],
+      "text": "The same share of the sky is open: rehearse solar-power siting and antenna pointing under the same horizon."
+     },
+     {
+      "key": "seasons",
+      "group": "thermal",
+      "label": "Seasonal swing (Mars only)",
+      "variables": [
+       "temp_range_seasonal"
+      ],
+      "text": "The surface swings through the year as the target does: plan long stays and overwintering here."
+     }
+    ],
+    "fails": [],
+    "beyond_earth": [
+     {
+      "key": "temperature",
+      "group": "thermal",
+      "label": "Temperature level",
+      "variables": [
+       "temp_level"
+      ],
+      "text": "No ground on Earth is this cold. Tests at the target's temperature need a chamber, not a field site."
+     },
+     {
+      "key": "day_night",
+      "group": "thermal",
+      "label": "Day-night swing",
+      "variables": [
+       "temp_range_diurnal"
+      ],
+      "text": "No ground on Earth swings this far between day and night. Earth's air and oceans damp it."
+     }
+    ],
+    "general": null
+   },
+   "earth_filters": {
+    "permafrost": {
+     "value": 0.0,
+     "support": 1.0,
+     "state": "fail"
+    },
+    "aridity": {
+     "value": 1.1277,
+     "support": 1.0,
+     "state": "fail"
+    },
+    "bare_ground": {
+     "value": 0.7612,
+     "support": 1.0,
+     "state": "fail"
+    },
+    "saline": {
+     "value": 0.0,
+     "support": 1.0,
+     "state": "unknown",
+     "evidence": null
+    },
+    "uv": {
+     "value": 2063.0469,
+     "support": 1.0,
+     "state": "fail"
+    }
+   },
+   "rank": 3,
+   "patch_cells": 38,
+   "patch_area_km2": 1540.4
+  },
+  {
+   "lat": -33.1083,
+   "lon": 22.7637,
+   "healpix_pixel": 9122775,
+   "di_combined": 0.3884,
+   "di_target": 0.6441,
+   "di_group": {
+    "terrain": 0.503,
+    "thermal": 0.045,
+    "composition": null
+   },
+   "worst_group": {
+    "name": "terrain",
+    "di": 0.503
+   },
+   "dims_used_here": 5,
+   "catalogue": {
+    "status": "new candidate",
+    "name": null,
+    "citation": null,
+    "distance_km": 161.8
+   },
+   "koppen": {
+    "code": 5,
+    "symbol": "BWk",
+    "description": "Arid, desert, cold"
+   },
+   "lithology": {
+    "l1_code": "ss",
+    "description": "siliciclastic sedimentary",
+    "source": "GLiM"
+   },
+   "variables": [
+    {
+     "name": "roughness_42km",
+     "group": "terrain",
+     "units": "m",
+     "earth": 83.7172,
+     "target_median": 99.0786,
+     "earth_position": 0.0242,
+     "target_position": 0.0286,
+     "position_gap": -0.0044,
+     "physical_gap": -15.3614,
+     "verdict": "agrees",
+     "modelled": false,
+     "ranked": true
+    },
+    {
+     "name": "tpi_21km",
+     "group": "terrain",
+     "units": "m",
+     "earth": -1.3682,
+     "target_median": 1.6918,
+     "earth_position": 0.4687,
+     "target_position": 0.4695,
+     "position_gap": -0.0008,
+     "physical_gap": -3.06,
+     "verdict": "agrees",
+     "modelled": false,
+     "ranked": true
+    },
+    {
+     "name": "tpi_7km",
+     "group": "terrain",
+     "units": "m",
+     "earth": -0.6362,
+     "target_median": 0.3686,
+     "earth_position": 0.4364,
+     "target_position": 0.4376,
+     "position_gap": -0.0012,
+     "physical_gap": -1.0048,
+     "verdict": "agrees",
+     "modelled": false,
+     "ranked": true
+    },
+    {
+     "name": "svf_30km",
+     "group": "terrain",
+     "units": "dimensionless, 0..1",
+     "earth": 0.9909,
+     "target_median": 0.9904,
+     "earth_position": 0.972,
+     "target_position": 0.9704,
+     "position_gap": 0.0016,
+     "physical_gap": 0.0005,
+     "verdict": "agrees",
+     "modelled": false,
+     "ranked": true
+    },
+    {
+     "name": "temp_level",
+     "group": "thermal",
+     "units": "K",
+     "earth": 294.0646,
+     "target_median": 222.5992,
+     "earth_position": 0.859,
+     "target_position": 0.3604,
+     "position_gap": 0.4986,
+     "physical_gap": 71.4654,
+     "verdict": "differs",
+     "modelled": true,
+     "ranked": false
+    },
+    {
+     "name": "temp_range_diurnal",
+     "group": "thermal",
+     "units": "K",
+     "earth": 24.92,
+     "target_median": 100.3063,
+     "earth_position": 0.1639,
+     "target_position": 0.6722,
+     "position_gap": -0.5083,
+     "physical_gap": -75.3863,
+     "verdict": "differs",
+     "modelled": true,
+     "ranked": false
+    },
+    {
+     "name": "temp_range_seasonal",
+     "group": "thermal",
+     "units": "K",
+     "earth": 23.53,
+     "target_median": 23.7891,
+     "earth_position": 0.2031,
+     "target_position": 0.2054,
+     "position_gap": -0.0023,
+     "physical_gap": -0.2591,
+     "verdict": "agrees",
+     "modelled": true,
+     "ranked": true
+    }
+   ],
+   "agrees": [
+    "tpi_21km",
+    "tpi_7km",
+    "svf_30km",
+    "temp_range_seasonal",
+    "roughness_42km"
+   ],
+   "partial": [],
+   "differs": [],
+   "best3": [
+    "tpi_21km",
+    "tpi_7km",
+    "svf_30km"
+   ],
+   "worst3": [
+    "roughness_42km",
+    "temp_range_seasonal",
+    "svf_30km"
+   ],
+   "use": {
+    "succeeds": [
+     {
+      "key": "relief_regional",
+      "group": "terrain",
+      "label": "Relief over 21 to 42 km",
+      "variables": [
+       "roughness_42km"
+      ],
+      "text": "Regional relief is like the target's: rehearse long traverses and line-of-sight communication across the same scale of hills and basins."
+     },
+     {
+      "key": "landform",
+      "group": "terrain",
+      "label": "Landform position (bowl or ridge)",
+      "variables": [
+       "tpi_7km",
+       "tpi_21km"
+      ],
+      "text": "The site sits in the same kind of landform as the target (basin floor, slope or ridge): access routes and what can be seen from the ground behave alike."
+     },
+     {
+      "key": "open_sky",
+      "group": "terrain",
+      "label": "Open sky",
+      "variables": [
+       "svf_30km"
+      ],
+      "text": "The same share of the sky is open: rehearse solar-power siting and antenna pointing under the same horizon."
+     },
+     {
+      "key": "seasons",
+      "group": "thermal",
+      "label": "Seasonal swing (Mars only)",
+      "variables": [
+       "temp_range_seasonal"
+      ],
+      "text": "The surface swings through the year as the target does: plan long stays and overwintering here."
+     }
+    ],
+    "fails": [],
+    "beyond_earth": [
+     {
+      "key": "temperature",
+      "group": "thermal",
+      "label": "Temperature level",
+      "variables": [
+       "temp_level"
+      ],
+      "text": "No ground on Earth is this cold. Tests at the target's temperature need a chamber, not a field site."
+     },
+     {
+      "key": "day_night",
+      "group": "thermal",
+      "label": "Day-night swing",
+      "variables": [
+       "temp_range_diurnal"
+      ],
+      "text": "No ground on Earth swings this far between day and night. Earth's air and oceans damp it."
+     }
+    ],
+    "general": null
+   },
+   "earth_filters": {
+    "permafrost": {
+     "value": null,
+     "support": null,
+     "state": "unknown"
+    },
+    "aridity": {
+     "value": 0.1711,
+     "support": 1.0,
+     "state": "fail"
+    },
+    "bare_ground": {
+     "value": 57.3031,
+     "support": 1.0,
+     "state": "pass"
+    },
+    "saline": {
+     "value": 0.0,
+     "support": 1.0,
+     "state": "unknown",
+     "evidence": null
+    },
+    "uv": {
+     "value": 4057.2324,
+     "support": 1.0,
+     "state": "fail"
+    }
+   },
+   "rank": 4,
+   "patch_cells": 219,
+   "patch_area_km2": 8877.4
+  },
+  {
+   "lat": 27.1538,
+   "lon": 27.4219,
+   "healpix_pixel": 543036,
+   "di_combined": 0.3884,
+   "di_target": 0.6442,
+   "di_group": {
+    "terrain": 0.5026,
+    "thermal": 0.0531,
+    "composition": null
+   },
+   "worst_group": {
+    "name": "terrain",
+    "di": 0.5026
+   },
+   "dims_used_here": 5,
+   "catalogue": {
+    "status": "new candidate",
+    "name": null,
+    "citation": null,
+    "distance_km": 369.6
+   },
+   "koppen": {
+    "code": 4,
+    "symbol": "BWh",
+    "description": "Arid, desert, hot"
+   },
+   "lithology": {
+    "l1_code": "sc",
+    "description": "carbonate sedimentary",
+    "source": "GLiM"
+   },
+   "variables": [
+    {
+     "name": "roughness_42km",
+     "group": "terrain",
+     "units": "m",
+     "earth": 77.5973,
+     "target_median": 99.0786,
+     "earth_position": 0.0224,
+     "target_position": 0.0286,
+     "position_gap": -0.0062,
+     "physical_gap": -21.4814,
+     "verdict": "agrees",
+     "modelled": false,
+     "ranked": true
+    },
+    {
+     "name": "tpi_21km",
+     "group": "terrain",
+     "units": "m",
+     "earth": 3.3678,
+     "target_median": 1.6918,
+     "earth_position": 0.4699,
+     "target_position": 0.4695,
+     "position_gap": 0.0004,
+     "physical_gap": 1.6761,
+     "verdict": "agrees",
+     "modelled": false,
+     "ranked": true
+    },
+    {
+     "name": "tpi_7km",
+     "group": "terrain",
+     "units": "m",
+     "earth": 0.6632,
+     "target_median": 0.3686,
+     "earth_position": 0.4379,
+     "target_position": 0.4376,
+     "position_gap": 0.0003,
+     "physical_gap": 0.2946,
+     "verdict": "agrees",
+     "modelled": false,
+     "ranked": true
+    },
+    {
+     "name": "svf_30km",
+     "group": "terrain",
+     "units": "dimensionless, 0..1",
+     "earth": 0.9922,
+     "target_median": 0.9904,
+     "earth_position": 0.976,
+     "target_position": 0.9704,
+     "position_gap": 0.0056,
+     "physical_gap": 0.0018,
+     "verdict": "agrees",
+     "modelled": false,
+     "ranked": true
+    },
+    {
+     "name": "temp_level",
+     "group": "thermal",
+     "units": "K",
+     "earth": 300.4283,
+     "target_median": 222.5992,
+     "earth_position": 0.9034,
+     "target_position": 0.3604,
+     "position_gap": 0.543,
+     "physical_gap": 77.8291,
+     "verdict": "differs",
+     "modelled": true,
+     "ranked": false
+    },
+    {
+     "name": "temp_range_diurnal",
+     "group": "thermal",
+     "units": "K",
+     "earth": 24.8825,
+     "target_median": 100.3063,
+     "earth_position": 0.1636,
+     "target_position": 0.6722,
+     "position_gap": -0.5086,
+     "physical_gap": -75.4237,
+     "verdict": "differs",
+     "modelled": true,
+     "ranked": false
+    },
+    {
+     "name": "temp_range_seasonal",
+     "group": "thermal",
+     "units": "K",
+     "earth": 23.1126,
+     "target_median": 23.7891,
+     "earth_position": 0.1994,
+     "target_position": 0.2054,
+     "position_gap": -0.006,
+     "physical_gap": -0.6765,
+     "verdict": "agrees",
+     "modelled": true,
+     "ranked": true
+    }
+   ],
+   "agrees": [
+    "tpi_7km",
+    "tpi_21km",
+    "svf_30km",
+    "temp_range_seasonal",
+    "roughness_42km"
+   ],
+   "partial": [],
+   "differs": [],
+   "best3": [
+    "tpi_7km",
+    "tpi_21km",
+    "svf_30km"
+   ],
+   "worst3": [
+    "roughness_42km",
+    "temp_range_seasonal",
+    "svf_30km"
+   ],
+   "use": {
+    "succeeds": [
+     {
+      "key": "relief_regional",
+      "group": "terrain",
+      "label": "Relief over 21 to 42 km",
+      "variables": [
+       "roughness_42km"
+      ],
+      "text": "Regional relief is like the target's: rehearse long traverses and line-of-sight communication across the same scale of hills and basins."
+     },
+     {
+      "key": "landform",
+      "group": "terrain",
+      "label": "Landform position (bowl or ridge)",
+      "variables": [
+       "tpi_7km",
+       "tpi_21km"
+      ],
+      "text": "The site sits in the same kind of landform as the target (basin floor, slope or ridge): access routes and what can be seen from the ground behave alike."
+     },
+     {
+      "key": "open_sky",
+      "group": "terrain",
+      "label": "Open sky",
+      "variables": [
+       "svf_30km"
+      ],
+      "text": "The same share of the sky is open: rehearse solar-power siting and antenna pointing under the same horizon."
+     },
+     {
+      "key": "seasons",
+      "group": "thermal",
+      "label": "Seasonal swing (Mars only)",
+      "variables": [
+       "temp_range_seasonal"
+      ],
+      "text": "The surface swings through the year as the target does: plan long stays and overwintering here."
+     }
+    ],
+    "fails": [],
+    "beyond_earth": [
+     {
+      "key": "temperature",
+      "group": "thermal",
+      "label": "Temperature level",
+      "variables": [
+       "temp_level"
+      ],
+      "text": "No ground on Earth is this cold. Tests at the target's temperature need a chamber, not a field site."
+     },
+     {
+      "key": "day_night",
+      "group": "thermal",
+      "label": "Day-night swing",
+      "variables": [
+       "temp_range_diurnal"
+      ],
+      "text": "No ground on Earth swings this far between day and night. Earth's air and oceans damp it."
+     }
+    ],
+    "general": null
+   },
+   "earth_filters": {
+    "permafrost": {
+     "value": null,
+     "support": 0.0,
+     "state": "unknown"
+    },
+    "aridity": {
+     "value": 0.0014,
+     "support": 1.0,
+     "state": "pass"
+    },
+    "bare_ground": {
+     "value": 99.9866,
+     "support": 1.0,
+     "state": "pass"
+    },
+    "saline": {
+     "value": 0.0,
+     "support": 1.0,
+     "state": "unknown",
+     "evidence": null
+    },
+    "uv": {
+     "value": 4806.4678,
+     "support": 1.0,
+     "state": "fail"
+    }
+   },
+   "rank": 5,
+   "patch_cells": 31,
+   "patch_area_km2": 1256.6
+  },
+  {
+   "lat": 30.3452,
+   "lon": -104.1064,
+   "healpix_pixel": 2382885,
+   "di_combined": 0.3886,
+   "di_target": 0.6444,
+   "di_group": {
+    "terrain": 0.5031,
+    "thermal": 0.0438,
+    "composition": null
+   },
+   "worst_group": {
+    "name": "terrain",
+    "di": 0.5031
+   },
+   "dims_used_here": 5,
+   "catalogue": {
+    "status": "new candidate",
+    "name": null,
+    "citation": null,
+    "distance_km": 117.5
+   },
+   "koppen": {
+    "code": 7,
+    "symbol": "BSk",
+    "description": "Arid, steppe, cold"
+   },
+   "lithology": {
+    "l1_code": "ss",
+    "description": "siliciclastic sedimentary",
+    "source": "GLiM"
+   },
+   "variables": [
+    {
+     "name": "roughness_42km",
+     "group": "terrain",
+     "units": "m",
+     "earth": 82.7068,
+     "target_median": 99.0786,
+     "earth_position": 0.0239,
+     "target_position": 0.0286,
+     "position_gap": -0.0047,
+     "physical_gap": -16.3719,
+     "verdict": "agrees",
+     "modelled": false,
+     "ranked": true
+    },
+    {
+     "name": "tpi_21km",
+     "group": "terrain",
+     "units": "m",
+     "earth": 4.8504,
+     "target_median": 1.6918,
+     "earth_position": 0.4703,
+     "target_position": 0.4695,
+     "position_gap": 0.0008,
+     "physical_gap": 3.1586,
+     "verdict": "agrees",
+     "modelled": false,
+     "ranked": true
+    },
+    {
+     "name": "tpi_7km",
+     "group": "terrain",
+     "units": "m",
+     "earth": 0.6028,
+     "target_median": 0.3686,
+     "earth_position": 0.4378,
+     "target_position": 0.4376,
+     "position_gap": 0.0003,
+     "physical_gap": 0.2342,
+     "verdict": "agrees",
+     "modelled": false,
+     "ranked": true
+    },
+    {
+     "name": "svf_30km",
+     "group": "terrain",
+     "units": "dimensionless, 0..1",
+     "earth": 0.9914,
+     "target_median": 0.9904,
+     "earth_position": 0.9735,
+     "target_position": 0.9704,
+     "position_gap": 0.0031,
+     "physical_gap": 0.001,
+     "verdict": "agrees",
+     "modelled": false,
+     "ranked": true
+    },
+    {
+     "name": "temp_level",
+     "group": "thermal",
+     "units": "K",
+     "earth": 294.1354,
+     "target_median": 222.5992,
+     "earth_position": 0.8595,
+     "target_position": 0.3604,
+     "position_gap": 0.4991,
+     "physical_gap": 71.5362,
+     "verdict": "differs",
+     "modelled": true,
+     "ranked": false
+    },
+    {
+     "name": "temp_range_diurnal",
+     "group": "thermal",
+     "units": "K",
+     "earth": 29.4667,
+     "target_median": 100.3063,
+     "earth_position": 0.1945,
+     "target_position": 0.6722,
+     "position_gap": -0.4777,
+     "physical_gap": -70.8396,
+     "verdict": "differs",
+     "modelled": true,
+     "ranked": false
+    },
+    {
+     "name": "temp_range_seasonal",
+     "group": "thermal",
+     "units": "K",
+     "earth": 23.725,
+     "target_median": 23.7891,
+     "earth_position": 0.2049,
+     "target_position": 0.2054,
+     "position_gap": -0.0006,
+     "physical_gap": -0.0641,
+     "verdict": "agrees",
+     "modelled": true,
+     "ranked": true
+    }
+   ],
+   "agrees": [
+    "tpi_7km",
+    "temp_range_seasonal",
+    "tpi_21km",
+    "svf_30km",
+    "roughness_42km"
+   ],
+   "partial": [],
+   "differs": [],
+   "best3": [
+    "tpi_7km",
+    "temp_range_seasonal",
+    "tpi_21km"
+   ],
+   "worst3": [
+    "roughness_42km",
+    "svf_30km",
+    "tpi_21km"
+   ],
+   "use": {
+    "succeeds": [
+     {
+      "key": "relief_regional",
+      "group": "terrain",
+      "label": "Relief over 21 to 42 km",
+      "variables": [
+       "roughness_42km"
+      ],
+      "text": "Regional relief is like the target's: rehearse long traverses and line-of-sight communication across the same scale of hills and basins."
+     },
+     {
+      "key": "landform",
+      "group": "terrain",
+      "label": "Landform position (bowl or ridge)",
+      "variables": [
+       "tpi_7km",
+       "tpi_21km"
+      ],
+      "text": "The site sits in the same kind of landform as the target (basin floor, slope or ridge): access routes and what can be seen from the ground behave alike."
+     },
+     {
+      "key": "open_sky",
+      "group": "terrain",
+      "label": "Open sky",
+      "variables": [
+       "svf_30km"
+      ],
+      "text": "The same share of the sky is open: rehearse solar-power siting and antenna pointing under the same horizon."
+     },
+     {
+      "key": "seasons",
+      "group": "thermal",
+      "label": "Seasonal swing (Mars only)",
+      "variables": [
+       "temp_range_seasonal"
+      ],
+      "text": "The surface swings through the year as the target does: plan long stays and overwintering here."
+     }
+    ],
+    "fails": [],
+    "beyond_earth": [
+     {
+      "key": "temperature",
+      "group": "thermal",
+      "label": "Temperature level",
+      "variables": [
+       "temp_level"
+      ],
+      "text": "No ground on Earth is this cold. Tests at the target's temperature need a chamber, not a field site."
+     },
+     {
+      "key": "day_night",
+      "group": "thermal",
+      "label": "Day-night swing",
+      "variables": [
+       "temp_range_diurnal"
+      ],
+      "text": "No ground on Earth swings this far between day and night. Earth's air and oceans damp it."
+     }
+    ],
+    "general": null
+   },
+   "earth_filters": {
+    "permafrost": {
+     "value": 0.0,
+     "support": 1.0,
+     "state": "fail"
+    },
+    "aridity": {
+     "value": 0.2015,
+     "support": 1.0,
+     "state": "fail"
+    },
+    "bare_ground": {
+     "value": 7.944,
+     "support": 1.0,
+     "state": "fail"
+    },
+    "saline": {
+     "value": 0.6543,
+     "support": 1.0,
+     "state": "pass",
+     "evidence": "salinity_map"
+    },
+    "uv": {
+     "value": 4100.1577,
+     "support": 1.0,
+     "state": "fail"
+    }
+   },
+   "rank": 6,
+   "patch_cells": 15,
+   "patch_area_km2": 608.0
+  },
+  {
+   "lat": 27.911,
+   "lon": 64.8633,
+   "healpix_pixel": 299107,
+   "di_combined": 0.3886,
+   "di_target": 0.6444,
+   "di_group": {
+    "terrain": 0.5031,
+    "thermal": 0.0437,
+    "composition": null
+   },
+   "worst_group": {
+    "name": "terrain",
+    "di": 0.5031
+   },
+   "dims_used_here": 5,
+   "catalogue": {
+    "status": "new candidate",
+    "name": null,
+    "citation": null,
+    "distance_km": 1350.1
+   },
+   "koppen": {
+    "code": 4,
+    "symbol": "BWh",
+    "description": "Arid, desert, hot"
+   },
+   "lithology": {
+    "l1_code": "su",
+    "description": "unconsolidated sediments",
+    "source": "GLiM"
+   },
+   "variables": [
+    {
+     "name": "roughness_42km",
+     "group": "terrain",
+     "units": "m",
+     "earth": 79.5909,
+     "target_median": 99.0786,
+     "earth_position": 0.023,
+     "target_position": 0.0286,
+     "position_gap": -0.0056,
+     "physical_gap": -19.4877,
+     "verdict": "agrees",
+     "modelled": false,
+     "ranked": true
+    },
+    {
+     "name": "tpi_21km",
+     "group": "terrain",
+     "units": "m",
+     "earth": -0.6029,
+     "target_median": 1.6918,
+     "earth_position": 0.4689,
+     "target_position": 0.4695,
+     "position_gap": -0.0006,
+     "physical_gap": -2.2947,
+     "verdict": "agrees",
+     "modelled": false,
+     "ranked": true
+    },
+    {
+     "name": "tpi_7km",
+     "group": "terrain",
+     "units": "m",
+     "earth": -0.2879,
+     "target_median": 0.3686,
+     "earth_position": 0.4368,
+     "target_position": 0.4376,
+     "position_gap": -0.0008,
+     "physical_gap": -0.6566,
+     "verdict": "agrees",
+     "modelled": false,
+     "ranked": true
+    },
+    {
+     "name": "svf_30km",
+     "group": "terrain",
+     "units": "dimensionless, 0..1",
+     "earth": 0.9923,
+     "target_median": 0.9904,
+     "earth_position": 0.9763,
+     "target_position": 0.9704,
+     "position_gap": 0.0059,
+     "physical_gap": 0.0019,
+     "verdict": "agrees",
+     "modelled": false,
+     "ranked": true
+    },
+    {
+     "name": "temp_level",
+     "group": "thermal",
+     "units": "K",
+     "earth": 303.955,
+     "target_median": 222.5992,
+     "earth_position": 0.928,
+     "target_position": 0.3604,
+     "position_gap": 0.5676,
+     "physical_gap": 81.3558,
+     "verdict": "differs",
+     "modelled": true,
+     "ranked": false
+    },
+    {
+     "name": "temp_range_diurnal",
+     "group": "thermal",
+     "units": "K",
+     "earth": 33.0167,
+     "target_median": 100.3063,
+     "earth_position": 0.2184,
+     "target_position": 0.6722,
+     "position_gap": -0.4538,
+     "physical_gap": -67.2896,
+     "verdict": "differs",
+     "modelled": true,
+     "ranked": false
+    },
+    {
+     "name": "temp_range_seasonal",
+     "group": "thermal",
+     "units": "K",
+     "earth": 23.79,
+     "target_median": 23.7891,
+     "earth_position": 0.2054,
+     "target_position": 0.2054,
+     "position_gap": 0.0,
+     "physical_gap": 0.0009,
+     "verdict": "agrees",
+     "modelled": true,
+     "ranked": true
+    }
+   ],
+   "agrees": [
+    "temp_range_seasonal",
+    "tpi_21km",
+    "tpi_7km",
+    "roughness_42km",
+    "svf_30km"
+   ],
+   "partial": [],
+   "differs": [],
+   "best3": [
+    "temp_range_seasonal",
+    "tpi_21km",
+    "tpi_7km"
+   ],
+   "worst3": [
+    "svf_30km",
+    "roughness_42km",
+    "tpi_7km"
+   ],
+   "use": {
+    "succeeds": [
+     {
+      "key": "relief_regional",
+      "group": "terrain",
+      "label": "Relief over 21 to 42 km",
+      "variables": [
+       "roughness_42km"
+      ],
+      "text": "Regional relief is like the target's: rehearse long traverses and line-of-sight communication across the same scale of hills and basins."
+     },
+     {
+      "key": "landform",
+      "group": "terrain",
+      "label": "Landform position (bowl or ridge)",
+      "variables": [
+       "tpi_7km",
+       "tpi_21km"
+      ],
+      "text": "The site sits in the same kind of landform as the target (basin floor, slope or ridge): access routes and what can be seen from the ground behave alike."
+     },
+     {
+      "key": "open_sky",
+      "group": "terrain",
+      "label": "Open sky",
+      "variables": [
+       "svf_30km"
+      ],
+      "text": "The same share of the sky is open: rehearse solar-power siting and antenna pointing under the same horizon."
+     },
+     {
+      "key": "seasons",
+      "group": "thermal",
+      "label": "Seasonal swing (Mars only)",
+      "variables": [
+       "temp_range_seasonal"
+      ],
+      "text": "The surface swings through the year as the target does: plan long stays and overwintering here."
+     }
+    ],
+    "fails": [],
+    "beyond_earth": [
+     {
+      "key": "temperature",
+      "group": "thermal",
+      "label": "Temperature level",
+      "variables": [
+       "temp_level"
+      ],
+      "text": "No ground on Earth is this cold. Tests at the target's temperature need a chamber, not a field site."
+     },
+     {
+      "key": "day_night",
+      "group": "thermal",
+      "label": "Day-night swing",
+      "variables": [
+       "temp_range_diurnal"
+      ],
+      "text": "No ground on Earth swings this far between day and night. Earth's air and oceans damp it."
+     }
+    ],
+    "general": null
+   },
+   "earth_filters": {
+    "permafrost": {
+     "value": 0.0,
+     "support": 1.0,
+     "state": "fail"
+    },
+    "aridity": {
+     "value": 0.0441,
+     "support": 1.0,
+     "state": "fail"
+    },
+    "bare_ground": {
+     "value": 96.5152,
+     "support": 1.0,
+     "state": "pass"
+    },
+    "saline": {
+     "value": 0.0,
+     "support": 1.0,
+     "state": "unknown",
+     "evidence": null
+    },
+    "uv": {
+     "value": 4796.4131,
+     "support": 1.0,
+     "state": "fail"
+    }
+   },
+   "rank": 7,
+   "patch_cells": 109,
+   "patch_area_km2": 4418.5
+  },
+  {
+   "lat": 25.4477,
+   "lon": 39.3311,
+   "healpix_pixel": 229577,
+   "di_combined": 0.3886,
+   "di_target": 0.6445,
+   "di_group": {
+    "terrain": 0.5026,
+    "thermal": 0.0568,
+    "composition": null
+   },
+   "worst_group": {
+    "name": "terrain",
+    "di": 0.5026
+   },
+   "dims_used_here": 5,
+   "catalogue": {
+    "status": "new candidate",
+    "name": null,
+    "citation": null,
+    "distance_km": 464.0
+   },
+   "koppen": {
+    "code": 4,
+    "symbol": "BWh",
+    "description": "Arid, desert, hot"
+   },
+   "lithology": {
+    "l1_code": "vb",
+    "description": "basic volcanic",
+    "source": "GLiM"
+   },
+   "variables": [
+    {
+     "name": "roughness_42km",
+     "group": "terrain",
+     "units": "m",
+     "earth": 76.7729,
+     "target_median": 99.0786,
+     "earth_position": 0.0222,
+     "target_position": 0.0286,
+     "position_gap": -0.0064,
+     "physical_gap": -22.3058,
+     "verdict": "agrees",
+     "modelled": false,
+     "ranked": true
+    },
+    {
+     "name": "tpi_21km",
+     "group": "terrain",
+     "units": "m",
+     "earth": 2.0245,
+     "target_median": 1.6918,
+     "earth_position": 0.4696,
+     "target_position": 0.4695,
+     "position_gap": 0.0001,
+     "physical_gap": 0.3327,
+     "verdict": "agrees",
+     "modelled": false,
+     "ranked": true
+    },
+    {
+     "name": "tpi_7km",
+     "group": "terrain",
+     "units": "m",
+     "earth": 0.3798,
+     "target_median": 0.3686,
+     "earth_position": 0.4376,
+     "target_position": 0.4376,
+     "position_gap": 0.0,
+     "physical_gap": 0.0112,
+     "verdict": "agrees",
+     "modelled": false,
+     "ranked": true
+    },
+    {
+     "name": "svf_30km",
+     "group": "terrain",
+     "units": "dimensionless, 0..1",
+     "earth": 0.9924,
+     "target_median": 0.9904,
+     "earth_position": 0.9766,
+     "target_position": 0.9704,
+     "position_gap": 0.0062,
+     "physical_gap": 0.002,
+     "verdict": "agrees",
+     "modelled": false,
+     "ranked": true
+    },
+    {
+     "name": "temp_level",
+     "group": "thermal",
+     "units": "K",
+     "earth": 304.117,
+     "target_median": 222.5992,
+     "earth_position": 0.9291,
+     "target_position": 0.3604,
+     "position_gap": 0.5687,
+     "physical_gap": 81.5178,
+     "verdict": "differs",
+     "modelled": true,
+     "ranked": false
+    },
+    {
+     "name": "temp_range_diurnal",
+     "group": "thermal",
+     "units": "K",
+     "earth": 27.0158,
+     "target_median": 100.3063,
+     "earth_position": 0.178,
+     "target_position": 0.6722,
+     "position_gap": -0.4942,
+     "physical_gap": -73.2904,
+     "verdict": "differs",
+     "modelled": true,
+     "ranked": false
+    },
+    {
+     "name": "temp_range_seasonal",
+     "group": "thermal",
+     "units": "K",
+     "earth": 22.9925,
+     "target_median": 23.7891,
+     "earth_position": 0.1984,
+     "target_position": 0.2054,
+     "position_gap": -0.0071,
+     "physical_gap": -0.7966,
+     "verdict": "agrees",
+     "modelled": true,
+     "ranked": true
+    }
+   ],
+   "agrees": [
+    "tpi_7km",
+    "tpi_21km",
+    "svf_30km",
+    "roughness_42km",
+    "temp_range_seasonal"
+   ],
+   "partial": [],
+   "differs": [],
+   "best3": [
+    "tpi_7km",
+    "tpi_21km",
+    "svf_30km"
+   ],
+   "worst3": [
+    "temp_range_seasonal",
+    "roughness_42km",
+    "svf_30km"
+   ],
+   "use": {
+    "succeeds": [
+     {
+      "key": "relief_regional",
+      "group": "terrain",
+      "label": "Relief over 21 to 42 km",
+      "variables": [
+       "roughness_42km"
+      ],
+      "text": "Regional relief is like the target's: rehearse long traverses and line-of-sight communication across the same scale of hills and basins."
+     },
+     {
+      "key": "landform",
+      "group": "terrain",
+      "label": "Landform position (bowl or ridge)",
+      "variables": [
+       "tpi_7km",
+       "tpi_21km"
+      ],
+      "text": "The site sits in the same kind of landform as the target (basin floor, slope or ridge): access routes and what can be seen from the ground behave alike."
+     },
+     {
+      "key": "open_sky",
+      "group": "terrain",
+      "label": "Open sky",
+      "variables": [
+       "svf_30km"
+      ],
+      "text": "The same share of the sky is open: rehearse solar-power siting and antenna pointing under the same horizon."
+     },
+     {
+      "key": "seasons",
+      "group": "thermal",
+      "label": "Seasonal swing (Mars only)",
+      "variables": [
+       "temp_range_seasonal"
+      ],
+      "text": "The surface swings through the year as the target does: plan long stays and overwintering here."
+     }
+    ],
+    "fails": [],
+    "beyond_earth": [
+     {
+      "key": "temperature",
+      "group": "thermal",
+      "label": "Temperature level",
+      "variables": [
+       "temp_level"
+      ],
+      "text": "No ground on Earth is this cold. Tests at the target's temperature need a chamber, not a field site."
+     },
+     {
+      "key": "day_night",
+      "group": "thermal",
+      "label": "Day-night swing",
+      "variables": [
+       "temp_range_diurnal"
+      ],
+      "text": "No ground on Earth swings this far between day and night. Earth's air and oceans damp it."
+     }
+    ],
+    "general": null
+   },
+   "earth_filters": {
+    "permafrost": {
+     "value": null,
+     "support": 0.0,
+     "state": "unknown"
+    },
+    "aridity": {
+     "value": 0.0313,
+     "support": 1.0,
+     "state": "fail"
+    },
+    "bare_ground": {
+     "value": 84.468,
+     "support": 1.0,
+     "state": "pass"
+    },
+    "saline": {
+     "value": 0.0048,
+     "support": 1.0,
+     "state": "unknown",
+     "evidence": null
+    },
+    "uv": {
+     "value": 5041.0239,
+     "support": 1.0,
+     "state": "fail"
+    }
+   },
+   "rank": 8,
+   "patch_cells": 84,
+   "patch_area_km2": 3405.0
+  },
+  {
+   "lat": 25.5304,
+   "lon": 6.5479,
+   "healpix_pixel": 5194001,
+   "di_combined": 0.3887,
+   "di_target": 0.6445,
+   "di_group": {
+    "terrain": 0.5032,
+    "thermal": 0.0446,
+    "composition": null
+   },
+   "worst_group": {
+    "name": "terrain",
+    "di": 0.5032
+   },
+   "dims_used_here": 5,
+   "catalogue": {
+    "status": "new candidate",
+    "name": null,
+    "citation": null,
+    "distance_km": 225.2
+   },
+   "koppen": {
+    "code": 4,
+    "symbol": "BWh",
+    "description": "Arid, desert, hot"
+   },
+   "lithology": {
+    "l1_code": "mt",
+    "description": "metamorphic rocks",
+    "source": "GLiM"
+   },
+   "variables": [
+    {
+     "name": "roughness_42km",
+     "group": "terrain",
+     "units": "m",
+     "earth": 75.6408,
+     "target_median": 99.0786,
+     "earth_position": 0.0219,
+     "target_position": 0.0286,
+     "position_gap": -0.0068,
+     "physical_gap": -23.4378,
+     "verdict": "agrees",
+     "modelled": false,
+     "ranked": true
+    },
+    {
+     "name": "tpi_21km",
+     "group": "terrain",
+     "units": "m",
+     "earth": 4.018,
+     "target_median": 1.6918,
+     "earth_position": 0.4701,
+     "target_position": 0.4695,
+     "position_gap": 0.0006,
+     "physical_gap": 2.3263,
+     "verdict": "agrees",
+     "modelled": false,
+     "ranked": true
+    },
+    {
+     "name": "tpi_7km",
+     "group": "terrain",
+     "units": "m",
+     "earth": 0.6623,
+     "target_median": 0.3686,
+     "earth_position": 0.4379,
+     "target_position": 0.4376,
+     "position_gap": 0.0003,
+     "physical_gap": 0.2937,
+     "verdict": "agrees",
+     "modelled": false,
+     "ranked": true
+    },
+    {
+     "name": "svf_30km",
+     "group": "terrain",
+     "units": "dimensionless, 0..1",
+     "earth": 0.9925,
+     "target_median": 0.9904,
+     "earth_position": 0.9769,
+     "target_position": 0.9704,
+     "position_gap": 0.0065,
+     "physical_gap": 0.0021,
+     "verdict": "agrees",
+     "modelled": false,
+     "ranked": true
+    },
+    {
+     "name": "temp_level",
+     "group": "thermal",
+     "units": "K",
+     "earth": 300.8663,
+     "target_median": 222.5992,
+     "earth_position": 0.9064,
+     "target_position": 0.3604,
+     "position_gap": 0.546,
+     "physical_gap": 78.2671,
+     "verdict": "differs",
+     "modelled": true,
+     "ranked": false
+    },
+    {
+     "name": "temp_range_diurnal",
+     "group": "thermal",
+     "units": "K",
+     "earth": 27.895,
+     "target_median": 100.3063,
+     "earth_position": 0.1839,
+     "target_position": 0.6722,
+     "position_gap": -0.4883,
+     "physical_gap": -72.4113,
+     "verdict": "differs",
+     "modelled": true,
+     "ranked": false
+    },
+    {
+     "name": "temp_range_seasonal",
+     "group": "thermal",
+     "units": "K",
+     "earth": 23.575,
+     "target_median": 23.7891,
+     "earth_position": 0.2035,
+     "target_position": 0.2054,
+     "position_gap": -0.0019,
+     "physical_gap": -0.2141,
+     "verdict": "agrees",
+     "modelled": true,
+     "ranked": true
+    }
+   ],
+   "agrees": [
+    "tpi_7km",
+    "tpi_21km",
+    "temp_range_seasonal",
+    "svf_30km",
+    "roughness_42km"
+   ],
+   "partial": [],
+   "differs": [],
+   "best3": [
+    "tpi_7km",
+    "tpi_21km",
+    "temp_range_seasonal"
+   ],
+   "worst3": [
+    "roughness_42km",
+    "svf_30km",
+    "temp_range_seasonal"
+   ],
+   "use": {
+    "succeeds": [
+     {
+      "key": "relief_regional",
+      "group": "terrain",
+      "label": "Relief over 21 to 42 km",
+      "variables": [
+       "roughness_42km"
+      ],
+      "text": "Regional relief is like the target's: rehearse long traverses and line-of-sight communication across the same scale of hills and basins."
+     },
+     {
+      "key": "landform",
+      "group": "terrain",
+      "label": "Landform position (bowl or ridge)",
+      "variables": [
+       "tpi_7km",
+       "tpi_21km"
+      ],
+      "text": "The site sits in the same kind of landform as the target (basin floor, slope or ridge): access routes and what can be seen from the ground behave alike."
+     },
+     {
+      "key": "open_sky",
+      "group": "terrain",
+      "label": "Open sky",
+      "variables": [
+       "svf_30km"
+      ],
+      "text": "The same share of the sky is open: rehearse solar-power siting and antenna pointing under the same horizon."
+     },
+     {
+      "key": "seasons",
+      "group": "thermal",
+      "label": "Seasonal swing (Mars only)",
+      "variables": [
+       "temp_range_seasonal"
+      ],
+      "text": "The surface swings through the year as the target does: plan long stays and overwintering here."
+     }
+    ],
+    "fails": [],
+    "beyond_earth": [
+     {
+      "key": "temperature",
+      "group": "thermal",
+      "label": "Temperature level",
+      "variables": [
+       "temp_level"
+      ],
+      "text": "No ground on Earth is this cold. Tests at the target's temperature need a chamber, not a field site."
+     },
+     {
+      "key": "day_night",
+      "group": "thermal",
+      "label": "Day-night swing",
+      "variables": [
+       "temp_range_diurnal"
+      ],
+      "text": "No ground on Earth swings this far between day and night. Earth's air and oceans damp it."
+     }
+    ],
+    "general": null
+   },
+   "earth_filters": {
+    "permafrost": {
+     "value": null,
+     "support": 0.0,
+     "state": "unknown"
+    },
+    "aridity": {
+     "value": 0.0112,
+     "support": 1.0,
+     "state": "pass"
+    },
+    "bare_ground": {
+     "value": 99.899,
+     "support": 1.0,
+     "state": "pass"
+    },
+    "saline": {
+     "value": 0.0,
+     "support": 1.0,
+     "state": "unknown",
+     "evidence": null
+    },
+    "uv": {
+     "value": 4891.0249,
+     "support": 1.0,
+     "state": "fail"
+    }
+   },
+   "rank": 9,
+   "patch_cells": 91,
+   "patch_area_km2": 3688.8
+  },
+  {
+   "lat": 30.8653,
+   "lon": 118.6963,
+   "healpix_pixel": 1601802,
+   "di_combined": 0.3887,
+   "di_target": 0.6446,
+   "di_group": {
+    "terrain": 0.5025,
+    "thermal": 0.0475,
+    "composition": null
+   },
+   "worst_group": {
+    "name": "terrain",
+    "di": 0.5025
+   },
+   "dims_used_here": 5,
+   "catalogue": {
+    "status": "new candidate",
+    "name": null,
+    "citation": null,
+    "distance_km": 1038.8
+   },
+   "koppen": {
+    "code": 14,
+    "symbol": "Cfa",
+    "description": "Temperate, no dry season, hot summer"
+   },
+   "lithology": {
+    "l1_code": "sm",
+    "description": "mixed sedimentary",
+    "source": "GLiM"
+   },
+   "variables": [
+    {
+     "name": "roughness_42km",
+     "group": "terrain",
+     "units": "m",
+     "earth": 86.2233,
+     "target_median": 99.0786,
+     "earth_position": 0.0249,
+     "target_position": 0.0286,
+     "position_gap": -0.0037,
+     "physical_gap": -12.8553,
+     "verdict": "agrees",
+     "modelled": false,
+     "ranked": true
+    },
+    {
+     "name": "tpi_21km",
+     "group": "terrain",
+     "units": "m",
+     "earth": 3.4735,
+     "target_median": 1.6918,
+     "earth_position": 0.47,
+     "target_position": 0.4695,
+     "position_gap": 0.0005,
+     "physical_gap": 1.7817,
+     "verdict": "agrees",
+     "modelled": false,
+     "ranked": true
+    },
+    {
+     "name": "tpi_7km",
+     "group": "terrain",
+     "units": "m",
+     "earth": 0.6447,
+     "target_median": 0.3686,
+     "earth_position": 0.4379,
+     "target_position": 0.4376,
+     "position_gap": 0.0003,
+     "physical_gap": 0.276,
+     "verdict": "agrees",
+     "modelled": false,
+     "ranked": true
+    },
+    {
+     "name": "svf_30km",
+     "group": "terrain",
+     "units": "dimensionless, 0..1",
+     "earth": 0.9913,
+     "target_median": 0.9904,
+     "earth_position": 0.9731,
+     "target_position": 0.9704,
+     "position_gap": 0.0027,
+     "physical_gap": 0.0009,
+     "verdict": "agrees",
+     "modelled": false,
+     "ranked": true
+    },
+    {
+     "name": "temp_level",
+     "group": "thermal",
+     "units": "K",
+     "earth": 290.9242,
+     "target_median": 222.5992,
+     "earth_position": 0.8371,
+     "target_position": 0.3604,
+     "position_gap": 0.4767,
+     "physical_gap": 68.325,
+     "verdict": "differs",
+     "modelled": true,
+     "ranked": false
+    },
+    {
+     "name": "temp_range_diurnal",
+     "group": "thermal",
+     "units": "K",
+     "earth": 11.6408,
+     "target_median": 100.3063,
+     "earth_position": 0.0743,
+     "target_position": 0.6722,
+     "position_gap": -0.5979,
+     "physical_gap": -88.6654,
+     "verdict": "differs",
+     "modelled": true,
+     "ranked": false
+    },
+    {
+     "name": "temp_range_seasonal",
+     "group": "thermal",
+     "units": "K",
+     "earth": 24.1825,
+     "target_median": 23.7891,
+     "earth_position": 0.2089,
+     "target_position": 0.2054,
+     "position_gap": 0.0035,
+     "physical_gap": 0.3934,
+     "verdict": "agrees",
+     "modelled": true,
+     "ranked": true
+    }
+   ],
+   "agrees": [
+    "tpi_7km",
+    "tpi_21km",
+    "svf_30km",
+    "temp_range_seasonal",
+    "roughness_42km"
+   ],
+   "partial": [],
+   "differs": [],
+   "best3": [
+    "tpi_7km",
+    "tpi_21km",
+    "svf_30km"
+   ],
+   "worst3": [
+    "roughness_42km",
+    "temp_range_seasonal",
+    "svf_30km"
+   ],
+   "use": {
+    "succeeds": [
+     {
+      "key": "relief_regional",
+      "group": "terrain",
+      "label": "Relief over 21 to 42 km",
+      "variables": [
+       "roughness_42km"
+      ],
+      "text": "Regional relief is like the target's: rehearse long traverses and line-of-sight communication across the same scale of hills and basins."
+     },
+     {
+      "key": "landform",
+      "group": "terrain",
+      "label": "Landform position (bowl or ridge)",
+      "variables": [
+       "tpi_7km",
+       "tpi_21km"
+      ],
+      "text": "The site sits in the same kind of landform as the target (basin floor, slope or ridge): access routes and what can be seen from the ground behave alike."
+     },
+     {
+      "key": "open_sky",
+      "group": "terrain",
+      "label": "Open sky",
+      "variables": [
+       "svf_30km"
+      ],
+      "text": "The same share of the sky is open: rehearse solar-power siting and antenna pointing under the same horizon."
+     },
+     {
+      "key": "seasons",
+      "group": "thermal",
+      "label": "Seasonal swing (Mars only)",
+      "variables": [
+       "temp_range_seasonal"
+      ],
+      "text": "The surface swings through the year as the target does: plan long stays and overwintering here."
+     }
+    ],
+    "fails": [],
+    "beyond_earth": [
+     {
+      "key": "temperature",
+      "group": "thermal",
+      "label": "Temperature level",
+      "variables": [
+       "temp_level"
+      ],
+      "text": "No ground on Earth is this cold. Tests at the target's temperature need a chamber, not a field site."
+     },
+     {
+      "key": "day_night",
+      "group": "thermal",
+      "label": "Day-night swing",
+      "variables": [
+       "temp_range_diurnal"
+      ],
+      "text": "No ground on Earth swings this far between day and night. Earth's air and oceans damp it."
+     }
+    ],
+    "general": null
+   },
+   "earth_filters": {
+    "permafrost": {
+     "value": 0.0,
+     "support": 1.0,
+     "state": "fail"
+    },
+    "aridity": {
+     "value": 1.212,
+     "support": 1.0,
+     "state": "fail"
+    },
+    "bare_ground": {
+     "value": 1.1,
+     "support": 1.0,
+     "state": "fail"
+    },
+    "saline": {
+     "value": 0.0,
+     "support": 1.0,
+     "state": "unknown",
+     "evidence": null
+    },
+    "uv": {
+     "value": 3067.6721,
+     "support": 1.0,
+     "state": "fail"
+    }
+   },
+   "rank": 10,
+   "patch_cells": 8,
+   "patch_area_km2": 324.3
+  },
+  {
+   "lat": 23.8063,
+   "lon": 11.3818,
+   "healpix_pixel": 5099317,
+   "di_combined": 0.3889,
+   "di_target": 0.645,
+   "di_group": {
+    "terrain": 0.5036,
+    "thermal": 0.0469,
+    "composition": null
+   },
+   "worst_group": {
+    "name": "terrain",
+    "di": 0.5036
+   },
+   "dims_used_here": 5,
+   "catalogue": {
+    "status": "new candidate",
+    "name": null,
+    "citation": null,
+    "distance_km": 749.5
+   },
+   "koppen": {
+    "code": 4,
+    "symbol": "BWh",
+    "description": "Arid, desert, hot"
+   },
+   "lithology": {
+    "l1_code": "sc",
+    "description": "carbonate sedimentary",
+    "source": "GLiM"
+   },
+   "variables": [
+    {
+     "name": "roughness_42km",
+     "group": "terrain",
+     "units": "m",
+     "earth": 79.1562,
+     "target_median": 99.0786,
+     "earth_position": 0.0229,
+     "target_position": 0.0286,
+     "position_gap": -0.0058,
+     "physical_gap": -19.9224,
+     "verdict": "agrees",
+     "modelled": false,
+     "ranked": true
+    },
+    {
+     "name": "tpi_21km",
+     "group": "terrain",
+     "units": "m",
+     "earth": -0.1661,
+     "target_median": 1.6918,
+     "earth_position": 0.469,
+     "target_position": 0.4695,
+     "position_gap": -0.0005,
+     "physical_gap": -1.8578,
+     "verdict": "agrees",
+     "modelled": false,
+     "ranked": true
+    },
+    {
+     "name": "tpi_7km",
+     "group": "terrain",
+     "units": "m",
+     "earth": 0.3371,
+     "target_median": 0.3686,
+     "earth_position": 0.4375,
+     "target_position": 0.4376,
+     "position_gap": -0.0,
+     "physical_gap": -0.0316,
+     "verdict": "agrees",
+     "modelled": false,
+     "ranked": true
+    },
+    {
+     "name": "svf_30km",
+     "group": "terrain",
+     "units": "dimensionless, 0..1",
+     "earth": 0.9924,
+     "target_median": 0.9904,
+     "earth_position": 0.9766,
+     "target_position": 0.9704,
+     "position_gap": 0.0062,
+     "physical_gap": 0.002,
+     "verdict": "agrees",
+     "modelled": false,
+     "ranked": true
+    },
+    {
+     "name": "temp_level",
+     "group": "thermal",
+     "units": "K",
+     "earth": 301.8991,
+     "target_median": 222.5992,
+     "earth_position": 0.9137,
+     "target_position": 0.3604,
+     "position_gap": 0.5532,
+     "physical_gap": 79.2999,
+     "verdict": "differs",
+     "modelled": true,
+     "ranked": false
+    },
+    {
+     "name": "temp_range_diurnal",
+     "group": "thermal",
+     "units": "K",
+     "earth": 27.5124,
+     "target_median": 100.3063,
+     "earth_position": 0.1813,
+     "target_position": 0.6722,
+     "position_gap": -0.4909,
+     "physical_gap": -72.7939,
+     "verdict": "differs",
+     "modelled": true,
+     "ranked": false
+    },
+    {
+     "name": "temp_range_seasonal",
+     "group": "thermal",
+     "units": "K",
+     "earth": 23.39,
+     "target_median": 23.7891,
+     "earth_position": 0.2019,
+     "target_position": 0.2054,
+     "position_gap": -0.0035,
+     "physical_gap": -0.3991,
+     "verdict": "agrees",
+     "modelled": true,
+     "ranked": true
+    }
+   ],
+   "agrees": [
+    "tpi_7km",
+    "tpi_21km",
+    "temp_range_seasonal",
+    "roughness_42km",
+    "svf_30km"
+   ],
+   "partial": [],
+   "differs": [],
+   "best3": [
+    "tpi_7km",
+    "tpi_21km",
+    "temp_range_seasonal"
+   ],
+   "worst3": [
+    "svf_30km",
+    "roughness_42km",
+    "temp_range_seasonal"
+   ],
+   "use": {
+    "succeeds": [
+     {
+      "key": "relief_regional",
+      "group": "terrain",
+      "label": "Relief over 21 to 42 km",
+      "variables": [
+       "roughness_42km"
+      ],
+      "text": "Regional relief is like the target's: rehearse long traverses and line-of-sight communication across the same scale of hills and basins."
+     },
+     {
+      "key": "landform",
+      "group": "terrain",
+      "label": "Landform position (bowl or ridge)",
+      "variables": [
+       "tpi_7km",
+       "tpi_21km"
+      ],
+      "text": "The site sits in the same kind of landform as the target (basin floor, slope or ridge): access routes and what can be seen from the ground behave alike."
+     },
+     {
+      "key": "open_sky",
+      "group": "terrain",
+      "label": "Open sky",
+      "variables": [
+       "svf_30km"
+      ],
+      "text": "The same share of the sky is open: rehearse solar-power siting and antenna pointing under the same horizon."
+     },
+     {
+      "key": "seasons",
+      "group": "thermal",
+      "label": "Seasonal swing (Mars only)",
+      "variables": [
+       "temp_range_seasonal"
+      ],
+      "text": "The surface swings through the year as the target does: plan long stays and overwintering here."
+     }
+    ],
+    "fails": [],
+    "beyond_earth": [
+     {
+      "key": "temperature",
+      "group": "thermal",
+      "label": "Temperature level",
+      "variables": [
+       "temp_level"
+      ],
+      "text": "No ground on Earth is this cold. Tests at the target's temperature need a chamber, not a field site."
+     },
+     {
+      "key": "day_night",
+      "group": "thermal",
+      "label": "Day-night swing",
+      "variables": [
+       "temp_range_diurnal"
+      ],
+      "text": "No ground on Earth swings this far between day and night. Earth's air and oceans damp it."
+     }
+    ],
+    "general": null
+   },
+   "earth_filters": {
+    "permafrost": {
+     "value": null,
+     "support": 0.0,
+     "state": "unknown"
+    },
+    "aridity": {
+     "value": 0.005,
+     "support": 1.0,
+     "state": "pass"
+    },
+    "bare_ground": {
+     "value": 99.9964,
+     "support": 1.0,
+     "state": "pass"
+    },
+    "saline": {
+     "value": 0.0,
+     "support": 1.0,
+     "state": "unknown",
+     "evidence": null
+    },
+    "uv": {
+     "value": 5238.9639,
+     "support": 1.0,
+     "state": "fail"
+    }
+   },
+   "rank": 11,
+   "patch_cells": 77,
+   "patch_area_km2": 3121.3
+  },
+  {
+   "lat": 28.716,
+   "lon": 16.3037,
+   "healpix_pixel": 560750,
+   "di_combined": 0.389,
+   "di_target": 0.6451,
+   "di_group": {
+    "terrain": 0.5036,
+    "thermal": 0.0464,
+    "composition": null
+   },
+   "worst_group": {
+    "name": "terrain",
+    "di": 0.5036
+   },
+   "dims_used_here": 5,
+   "catalogue": {
+    "status": "new candidate",
+    "name": null,
+    "citation": null,
+    "distance_km": 880.4
+   },
+   "koppen": {
+    "code": 4,
+    "symbol": "BWh",
+    "description": "Arid, desert, hot"
+   },
+   "lithology": {
+    "l1_code": "sm",
+    "description": "mixed sedimentary",
+    "source": "GLiM"
+   },
+   "variables": [
+    {
+     "name": "roughness_42km",
+     "group": "terrain",
+     "units": "m",
+     "earth": 73.2235,
+     "target_median": 99.0786,
+     "earth_position": 0.0212,
+     "target_position": 0.0286,
+     "position_gap": -0.0075,
+     "physical_gap": -25.8552,
+     "verdict": "agrees",
+     "modelled": false,
+     "ranked": true
+    },
+    {
+     "name": "tpi_21km",
+     "group": "terrain",
+     "units": "m",
+     "earth": 2.8977,
+     "target_median": 1.6918,
+     "earth_position": 0.4698,
+     "target_position": 0.4695,
+     "position_gap": 0.0003,
+     "physical_gap": 1.2059,
+     "verdict": "agrees",
+     "modelled": false,
+     "ranked": true
+    },
+    {
+     "name": "tpi_7km",
+     "group": "terrain",
+     "units": "m",
+     "earth": 0.4377,
+     "target_median": 0.3686,
+     "earth_position": 0.4376,
+     "target_position": 0.4376,
+     "position_gap": 0.0001,
+     "physical_gap": 0.0691,
+     "verdict": "agrees",
+     "modelled": false,
+     "ranked": true
+    },
+    {
+     "name": "svf_30km",
+     "group": "terrain",
+     "units": "dimensionless, 0..1",
+     "earth": 0.9927,
+     "target_median": 0.9904,
+     "earth_position": 0.9775,
+     "target_position": 0.9704,
+     "position_gap": 0.0071,
+     "physical_gap": 0.0023,
+     "verdict": "agrees",
+     "modelled": false,
+     "ranked": true
+    },
+    {
+     "name": "temp_level",
+     "group": "thermal",
+     "units": "K",
+     "earth": 298.5725,
+     "target_median": 222.5992,
+     "earth_position": 0.8904,
+     "target_position": 0.3604,
+     "position_gap": 0.53,
+     "physical_gap": 75.9733,
+     "verdict": "differs",
+     "modelled": true,
+     "ranked": false
+    },
+    {
+     "name": "temp_range_diurnal",
+     "group": "thermal",
+     "units": "K",
+     "earth": 24.4958,
+     "target_median": 100.3063,
+     "earth_position": 0.161,
+     "target_position": 0.6722,
+     "position_gap": -0.5112,
+     "physical_gap": -75.8104,
+     "verdict": "differs",
+     "modelled": true,
+     "ranked": false
+    },
+    {
+     "name": "temp_range_seasonal",
+     "group": "thermal",
+     "units": "K",
+     "earth": 23.42,
+     "target_median": 23.7891,
+     "earth_position": 0.2022,
+     "target_position": 0.2054,
+     "position_gap": -0.0033,
+     "physical_gap": -0.3691,
+     "verdict": "agrees",
+     "modelled": true,
+     "ranked": true
+    }
+   ],
+   "agrees": [
+    "tpi_7km",
+    "tpi_21km",
+    "temp_range_seasonal",
+    "svf_30km",
+    "roughness_42km"
+   ],
+   "partial": [],
+   "differs": [],
+   "best3": [
+    "tpi_7km",
+    "tpi_21km",
+    "temp_range_seasonal"
+   ],
+   "worst3": [
+    "roughness_42km",
+    "svf_30km",
+    "temp_range_seasonal"
+   ],
+   "use": {
+    "succeeds": [
+     {
+      "key": "relief_regional",
+      "group": "terrain",
+      "label": "Relief over 21 to 42 km",
+      "variables": [
+       "roughness_42km"
+      ],
+      "text": "Regional relief is like the target's: rehearse long traverses and line-of-sight communication across the same scale of hills and basins."
+     },
+     {
+      "key": "landform",
+      "group": "terrain",
+      "label": "Landform position (bowl or ridge)",
+      "variables": [
+       "tpi_7km",
+       "tpi_21km"
+      ],
+      "text": "The site sits in the same kind of landform as the target (basin floor, slope or ridge): access routes and what can be seen from the ground behave alike."
+     },
+     {
+      "key": "open_sky",
+      "group": "terrain",
+      "label": "Open sky",
+      "variables": [
+       "svf_30km"
+      ],
+      "text": "The same share of the sky is open: rehearse solar-power siting and antenna pointing under the same horizon."
+     },
+     {
+      "key": "seasons",
+      "group": "thermal",
+      "label": "Seasonal swing (Mars only)",
+      "variables": [
+       "temp_range_seasonal"
+      ],
+      "text": "The surface swings through the year as the target does: plan long stays and overwintering here."
+     }
+    ],
+    "fails": [],
+    "beyond_earth": [
+     {
+      "key": "temperature",
+      "group": "thermal",
+      "label": "Temperature level",
+      "variables": [
+       "temp_level"
+      ],
+      "text": "No ground on Earth is this cold. Tests at the target's temperature need a chamber, not a field site."
+     },
+     {
+      "key": "day_night",
+      "group": "thermal",
+      "label": "Day-night swing",
+      "variables": [
+       "temp_range_diurnal"
+      ],
+      "text": "No ground on Earth swings this far between day and night. Earth's air and oceans damp it."
+     }
+    ],
+    "general": null
+   },
+   "earth_filters": {
+    "permafrost": {
+     "value": null,
+     "support": 0.0,
+     "state": "unknown"
+    },
+    "aridity": {
+     "value": 0.0124,
+     "support": 1.0,
+     "state": "pass"
+    },
+    "bare_ground": {
+     "value": 99.6506,
+     "support": 1.0,
+     "state": "pass"
+    },
+    "saline": {
+     "value": 0.0,
+     "support": 1.0,
+     "state": "unknown",
+     "evidence": null
+    },
+    "uv": {
+     "value": 4497.8887,
+     "support": 1.0,
+     "state": "fail"
+    }
+   },
+   "rank": 12,
+   "patch_cells": 912,
+   "patch_area_km2": 36969.1
+  },
+  {
+   "lat": 25.8615,
+   "lon": 9.4482,
+   "healpix_pixel": 5107022,
+   "di_combined": 0.389,
+   "di_target": 0.6451,
+   "di_group": {
+    "terrain": 0.5036,
+    "thermal": 0.0473,
+    "composition": null
+   },
+   "worst_group": {
+    "name": "terrain",
+    "di": 0.5036
+   },
+   "dims_used_here": 5,
+   "catalogue": {
+    "status": "new candidate",
+    "name": null,
+    "citation": null,
+    "distance_km": 471.6
+   },
+   "koppen": {
+    "code": 4,
+    "symbol": "BWh",
+    "description": "Arid, desert, hot"
+   },
+   "lithology": {
+    "l1_code": "ss",
+    "description": "siliciclastic sedimentary",
+    "source": "GLiM"
+   },
+   "variables": [
+    {
+     "name": "roughness_42km",
+     "group": "terrain",
+     "units": "m",
+     "earth": 75.8509,
+     "target_median": 99.0786,
+     "earth_position": 0.0219,
+     "target_position": 0.0286,
+     "position_gap": -0.0067,
+     "physical_gap": -23.2277,
+     "verdict": "agrees",
+     "modelled": false,
+     "ranked": true
+    },
+    {
+     "name": "tpi_21km",
+     "group": "terrain",
+     "units": "m",
+     "earth": -0.2946,
+     "target_median": 1.6918,
+     "earth_position": 0.469,
+     "target_position": 0.4695,
+     "position_gap": -0.0005,
+     "physical_gap": -1.9864,
+     "verdict": "agrees",
+     "modelled": false,
+     "ranked": true
+    },
+    {
+     "name": "tpi_7km",
+     "group": "terrain",
+     "units": "m",
+     "earth": 0.2502,
+     "target_median": 0.3686,
+     "earth_position": 0.4374,
+     "target_position": 0.4376,
+     "position_gap": -0.0001,
+     "physical_gap": -0.1185,
+     "verdict": "agrees",
+     "modelled": false,
+     "ranked": true
+    },
+    {
+     "name": "svf_30km",
+     "group": "terrain",
+     "units": "dimensionless, 0..1",
+     "earth": 0.9923,
+     "target_median": 0.9904,
+     "earth_position": 0.9761,
+     "target_position": 0.9704,
+     "position_gap": 0.0057,
+     "physical_gap": 0.0019,
+     "verdict": "agrees",
+     "modelled": false,
+     "ranked": true
+    },
+    {
+     "name": "temp_level",
+     "group": "thermal",
+     "units": "K",
+     "earth": 303.3298,
+     "target_median": 222.5992,
+     "earth_position": 0.9236,
+     "target_position": 0.3604,
+     "position_gap": 0.5632,
+     "physical_gap": 80.7306,
+     "verdict": "differs",
+     "modelled": true,
+     "ranked": false
+    },
+    {
+     "name": "temp_range_diurnal",
+     "group": "thermal",
+     "units": "K",
+     "earth": 23.8458,
+     "target_median": 100.3063,
+     "earth_position": 0.1566,
+     "target_position": 0.6722,
+     "position_gap": -0.5156,
+     "physical_gap": -76.4604,
+     "verdict": "differs",
+     "modelled": true,
+     "ranked": false
+    },
+    {
+     "name": "temp_range_seasonal",
+     "group": "thermal",
+     "units": "K",
+     "earth": 23.3625,
+     "target_median": 23.7891,
+     "earth_position": 0.2016,
+     "target_position": 0.2054,
+     "position_gap": -0.0038,
+     "physical_gap": -0.4266,
+     "verdict": "agrees",
+     "modelled": true,
+     "ranked": true
+    }
+   ],
+   "agrees": [
+    "tpi_7km",
+    "tpi_21km",
+    "temp_range_seasonal",
+    "svf_30km",
+    "roughness_42km"
+   ],
+   "partial": [],
+   "differs": [],
+   "best3": [
+    "tpi_7km",
+    "tpi_21km",
+    "temp_range_seasonal"
+   ],
+   "worst3": [
+    "roughness_42km",
+    "svf_30km",
+    "temp_range_seasonal"
+   ],
+   "use": {
+    "succeeds": [
+     {
+      "key": "relief_regional",
+      "group": "terrain",
+      "label": "Relief over 21 to 42 km",
+      "variables": [
+       "roughness_42km"
+      ],
+      "text": "Regional relief is like the target's: rehearse long traverses and line-of-sight communication across the same scale of hills and basins."
+     },
+     {
+      "key": "landform",
+      "group": "terrain",
+      "label": "Landform position (bowl or ridge)",
+      "variables": [
+       "tpi_7km",
+       "tpi_21km"
+      ],
+      "text": "The site sits in the same kind of landform as the target (basin floor, slope or ridge): access routes and what can be seen from the ground behave alike."
+     },
+     {
+      "key": "open_sky",
+      "group": "terrain",
+      "label": "Open sky",
+      "variables": [
+       "svf_30km"
+      ],
+      "text": "The same share of the sky is open: rehearse solar-power siting and antenna pointing under the same horizon."
+     },
+     {
+      "key": "seasons",
+      "group": "thermal",
+      "label": "Seasonal swing (Mars only)",
+      "variables": [
+       "temp_range_seasonal"
+      ],
+      "text": "The surface swings through the year as the target does: plan long stays and overwintering here."
+     }
+    ],
+    "fails": [],
+    "beyond_earth": [
+     {
+      "key": "temperature",
+      "group": "thermal",
+      "label": "Temperature level",
+      "variables": [
+       "temp_level"
+      ],
+      "text": "No ground on Earth is this cold. Tests at the target's temperature need a chamber, not a field site."
+     },
+     {
+      "key": "day_night",
+      "group": "thermal",
+      "label": "Day-night swing",
+      "variables": [
+       "temp_range_diurnal"
+      ],
+      "text": "No ground on Earth swings this far between day and night. Earth's air and oceans damp it."
+     }
+    ],
+    "general": null
+   },
+   "earth_filters": {
+    "permafrost": {
+     "value": null,
+     "support": 0.0,
+     "state": "unknown"
+    },
+    "aridity": {
+     "value": 0.0075,
+     "support": 1.0,
+     "state": "pass"
+    },
+    "bare_ground": {
+     "value": 99.9003,
+     "support": 1.0,
+     "state": "pass"
+    },
+    "saline": {
+     "value": 0.0,
+     "support": 1.0,
+     "state": "unknown",
+     "evidence": null
+    },
+    "uv": {
+     "value": 4903.3848,
+     "support": 1.0,
+     "state": "fail"
+    }
+   },
+   "rank": 13,
+   "patch_cells": 76,
+   "patch_area_km2": 3080.8
+  },
+  {
+   "lat": 31.7384,
+   "lon": 112.0166,
+   "healpix_pixel": 1622742,
+   "di_combined": 0.389,
+   "di_target": 0.6451,
+   "di_group": {
+    "terrain": 0.5036,
+    "thermal": 0.0437,
+    "composition": null
+   },
+   "worst_group": {
+    "name": "terrain",
+    "di": 0.5036
+   },
+   "dims_used_here": 5,
+   "catalogue": {
+    "status": "new candidate",
+    "name": null,
+    "citation": null,
+    "distance_km": 1080.9
+   },
+   "koppen": {
+    "code": 14,
+    "symbol": "Cfa",
+    "description": "Temperate, no dry season, hot summer"
+   },
+   "lithology": {
+    "l1_code": "su",
+    "description": "unconsolidated sediments",
+    "source": "GLiM"
+   },
+   "variables": [
+    {
+     "name": "roughness_42km",
+     "group": "terrain",
+     "units": "m",
+     "earth": 82.3555,
+     "target_median": 99.0786,
+     "earth_position": 0.0238,
+     "target_position": 0.0286,
+     "position_gap": -0.0048,
+     "physical_gap": -16.7232,
+     "verdict": "agrees",
+     "modelled": false,
+     "ranked": true
+    },
+    {
+     "name": "tpi_21km",
+     "group": "terrain",
+     "units": "m",
+     "earth": 3.1297,
+     "target_median": 1.6918,
+     "earth_position": 0.4699,
+     "target_position": 0.4695,
+     "position_gap": 0.0004,
+     "physical_gap": 1.4379,
+     "verdict": "agrees",
+     "modelled": false,
+     "ranked": true
+    },
+    {
+     "name": "tpi_7km",
+     "group": "terrain",
+     "units": "m",
+     "earth": 1.1363,
+     "target_median": 0.3686,
+     "earth_position": 0.4384,
+     "target_position": 0.4376,
+     "position_gap": 0.0009,
+     "physical_gap": 0.7677,
+     "verdict": "agrees",
+     "modelled": false,
+     "ranked": true
+    },
+    {
+     "name": "svf_30km",
+     "group": "terrain",
+     "units": "dimensionless, 0..1",
+     "earth": 0.9909,
+     "target_median": 0.9904,
+     "earth_position": 0.9718,
+     "target_position": 0.9704,
+     "position_gap": 0.0014,
+     "physical_gap": 0.0005,
+     "verdict": "agrees",
+     "modelled": false,
+     "ranked": true
+    },
+    {
+     "name": "temp_level",
+     "group": "thermal",
+     "units": "K",
+     "earth": 290.2963,
+     "target_median": 222.5992,
+     "earth_position": 0.8327,
+     "target_position": 0.3604,
+     "position_gap": 0.4723,
+     "physical_gap": 67.6971,
+     "verdict": "differs",
+     "modelled": true,
+     "ranked": false
+    },
+    {
+     "name": "temp_range_diurnal",
+     "group": "thermal",
+     "units": "K",
+     "earth": 13.1667,
+     "target_median": 100.3063,
+     "earth_position": 0.0846,
+     "target_position": 0.6722,
+     "position_gap": -0.5876,
+     "physical_gap": -87.1396,
+     "verdict": "differs",
+     "modelled": true,
+     "ranked": false
+    },
+    {
+     "name": "temp_range_seasonal",
+     "group": "thermal",
+     "units": "K",
+     "earth": 23.82,
+     "target_median": 23.7891,
+     "earth_position": 0.2057,
+     "target_position": 0.2054,
+     "position_gap": 0.0003,
+     "physical_gap": 0.0309,
+     "verdict": "agrees",
+     "modelled": true,
+     "ranked": true
+    }
+   ],
+   "agrees": [
+    "temp_range_seasonal",
+    "tpi_21km",
+    "tpi_7km",
+    "svf_30km",
+    "roughness_42km"
+   ],
+   "partial": [],
+   "differs": [],
+   "best3": [
+    "temp_range_seasonal",
+    "tpi_21km",
+    "tpi_7km"
+   ],
+   "worst3": [
+    "roughness_42km",
+    "svf_30km",
+    "tpi_7km"
+   ],
+   "use": {
+    "succeeds": [
+     {
+      "key": "relief_regional",
+      "group": "terrain",
+      "label": "Relief over 21 to 42 km",
+      "variables": [
+       "roughness_42km"
+      ],
+      "text": "Regional relief is like the target's: rehearse long traverses and line-of-sight communication across the same scale of hills and basins."
+     },
+     {
+      "key": "landform",
+      "group": "terrain",
+      "label": "Landform position (bowl or ridge)",
+      "variables": [
+       "tpi_7km",
+       "tpi_21km"
+      ],
+      "text": "The site sits in the same kind of landform as the target (basin floor, slope or ridge): access routes and what can be seen from the ground behave alike."
+     },
+     {
+      "key": "open_sky",
+      "group": "terrain",
+      "label": "Open sky",
+      "variables": [
+       "svf_30km"
+      ],
+      "text": "The same share of the sky is open: rehearse solar-power siting and antenna pointing under the same horizon."
+     },
+     {
+      "key": "seasons",
+      "group": "thermal",
+      "label": "Seasonal swing (Mars only)",
+      "variables": [
+       "temp_range_seasonal"
+      ],
+      "text": "The surface swings through the year as the target does: plan long stays and overwintering here."
+     }
+    ],
+    "fails": [],
+    "beyond_earth": [
+     {
+      "key": "temperature",
+      "group": "thermal",
+      "label": "Temperature level",
+      "variables": [
+       "temp_level"
+      ],
+      "text": "No ground on Earth is this cold. Tests at the target's temperature need a chamber, not a field site."
+     },
+     {
+      "key": "day_night",
+      "group": "thermal",
+      "label": "Day-night swing",
+      "variables": [
+       "temp_range_diurnal"
+      ],
+      "text": "No ground on Earth swings this far between day and night. Earth's air and oceans damp it."
+     }
+    ],
+    "general": null
+   },
+   "earth_filters": {
+    "permafrost": {
+     "value": 0.0,
+     "support": 1.0,
+     "state": "fail"
+    },
+    "aridity": {
+     "value": 0.9555,
+     "support": 1.0,
+     "state": "fail"
+    },
+    "bare_ground": {
+     "value": 2.0837,
+     "support": 1.0,
+     "state": "fail"
+    },
+    "saline": {
+     "value": 0.0,
+     "support": 1.0,
+     "state": "unknown",
+     "evidence": null
+    },
+    "uv": {
+     "value": 2935.9292,
+     "support": 1.0,
+     "state": "fail"
+    }
+   },
+   "rank": 14,
+   "patch_cells": 5,
+   "patch_area_km2": 202.7
+  },
+  {
+   "lat": -32.2662,
+   "lon": -67.1924,
+   "healpix_pixel": 12270665,
+   "di_combined": 0.3891,
+   "di_target": 0.6452,
+   "di_group": {
+    "terrain": 0.5028,
+    "thermal": 0.0493,
+    "composition": null
+   },
+   "worst_group": {
+    "name": "terrain",
+    "di": 0.5028
+   },
+   "dims_used_here": 5,
+   "catalogue": {
+    "status": "new candidate",
+    "name": null,
+    "citation": null,
+    "distance_km": 285.2
+   },
+   "koppen": {
+    "code": 4,
+    "symbol": "BWh",
+    "description": "Arid, desert, hot"
+   },
+   "lithology": {
+    "l1_code": "ss",
+    "description": "siliciclastic sedimentary",
+    "source": "GLiM"
+   },
+   "variables": [
+    {
+     "name": "roughness_42km",
+     "group": "terrain",
+     "units": "m",
+     "earth": 83.2001,
+     "target_median": 99.0786,
+     "earth_position": 0.0241,
+     "target_position": 0.0286,
+     "position_gap": -0.0046,
+     "physical_gap": -15.8785,
+     "verdict": "agrees",
+     "modelled": false,
+     "ranked": true
+    },
+    {
+     "name": "tpi_21km",
+     "group": "terrain",
+     "units": "m",
+     "earth": 0.1729,
+     "target_median": 1.6918,
+     "earth_position": 0.4691,
+     "target_position": 0.4695,
+     "position_gap": -0.0004,
+     "physical_gap": -1.5189,
+     "verdict": "agrees",
+     "modelled": false,
+     "ranked": true
+    },
+    {
+     "name": "tpi_7km",
+     "group": "terrain",
+     "units": "m",
+     "earth": -0.2086,
+     "target_median": 0.3686,
+     "earth_position": 0.4369,
+     "target_position": 0.4376,
+     "position_gap": -0.0007,
+     "physical_gap": -0.5773,
+     "verdict": "agrees",
+     "modelled": false,
+     "ranked": true
+    },
+    {
+     "name": "svf_30km",
+     "group": "terrain",
+     "units": "dimensionless, 0..1",
+     "earth": 0.9918,
+     "target_median": 0.9904,
+     "earth_position": 0.9746,
+     "target_position": 0.9704,
+     "position_gap": 0.0042,
+     "physical_gap": 0.0013,
+     "verdict": "agrees",
+     "modelled": false,
+     "ranked": true
+    },
+    {
+     "name": "temp_level",
+     "group": "thermal",
+     "units": "K",
+     "earth": 295.0621,
+     "target_median": 222.5992,
+     "earth_position": 0.866,
+     "target_position": 0.3604,
+     "position_gap": 0.5055,
+     "physical_gap": 72.4629,
+     "verdict": "differs",
+     "modelled": true,
+     "ranked": false
+    },
+    {
+     "name": "temp_range_diurnal",
+     "group": "thermal",
+     "units": "K",
+     "earth": 18.9125,
+     "target_median": 100.3063,
+     "earth_position": 0.1233,
+     "target_position": 0.6722,
+     "position_gap": -0.5489,
+     "physical_gap": -81.3938,
+     "verdict": "differs",
+     "modelled": true,
+     "ranked": false
+    },
+    {
+     "name": "temp_range_seasonal",
+     "group": "thermal",
+     "units": "K",
+     "earth": 24.2675,
+     "target_median": 23.7891,
+     "earth_position": 0.2097,
+     "target_position": 0.2054,
+     "position_gap": 0.0042,
+     "physical_gap": 0.4784,
+     "verdict": "agrees",
+     "modelled": true,
+     "ranked": true
+    }
+   ],
+   "agrees": [
+    "tpi_21km",
+    "tpi_7km",
+    "svf_30km",
+    "temp_range_seasonal",
+    "roughness_42km"
+   ],
+   "partial": [],
+   "differs": [],
+   "best3": [
+    "tpi_21km",
+    "tpi_7km",
+    "svf_30km"
+   ],
+   "worst3": [
+    "roughness_42km",
+    "temp_range_seasonal",
+    "svf_30km"
+   ],
+   "use": {
+    "succeeds": [
+     {
+      "key": "relief_regional",
+      "group": "terrain",
+      "label": "Relief over 21 to 42 km",
+      "variables": [
+       "roughness_42km"
+      ],
+      "text": "Regional relief is like the target's: rehearse long traverses and line-of-sight communication across the same scale of hills and basins."
+     },
+     {
+      "key": "landform",
+      "group": "terrain",
+      "label": "Landform position (bowl or ridge)",
+      "variables": [
+       "tpi_7km",
+       "tpi_21km"
+      ],
+      "text": "The site sits in the same kind of landform as the target (basin floor, slope or ridge): access routes and what can be seen from the ground behave alike."
+     },
+     {
+      "key": "open_sky",
+      "group": "terrain",
+      "label": "Open sky",
+      "variables": [
+       "svf_30km"
+      ],
+      "text": "The same share of the sky is open: rehearse solar-power siting and antenna pointing under the same horizon."
+     },
+     {
+      "key": "seasons",
+      "group": "thermal",
+      "label": "Seasonal swing (Mars only)",
+      "variables": [
+       "temp_range_seasonal"
+      ],
+      "text": "The surface swings through the year as the target does: plan long stays and overwintering here."
+     }
+    ],
+    "fails": [],
+    "beyond_earth": [
+     {
+      "key": "temperature",
+      "group": "thermal",
+      "label": "Temperature level",
+      "variables": [
+       "temp_level"
+      ],
+      "text": "No ground on Earth is this cold. Tests at the target's temperature need a chamber, not a field site."
+     },
+     {
+      "key": "day_night",
+      "group": "thermal",
+      "label": "Day-night swing",
+      "variables": [
+       "temp_range_diurnal"
+      ],
+      "text": "No ground on Earth swings this far between day and night. Earth's air and oceans damp it."
+     }
+    ],
+    "general": null
+   },
+   "earth_filters": {
+    "permafrost": {
+     "value": null,
+     "support": null,
+     "state": "unknown"
+    },
+    "aridity": {
+     "value": 0.1835,
+     "support": 1.0,
+     "state": "fail"
+    },
+    "bare_ground": {
+     "value": 7.5722,
+     "support": 1.0,
+     "state": "fail"
+    },
+    "saline": {
+     "value": 0.0,
+     "support": 1.0,
+     "state": "unknown",
+     "evidence": null
+    },
+    "uv": {
+     "value": 4202.8389,
+     "support": 1.0,
+     "state": "fail"
+    }
+   },
+   "rank": 15,
+   "patch_cells": 542,
+   "patch_area_km2": 21970.7
+  },
+  {
+   "lat": 26.1105,
+   "lon": 39.9463,
+   "healpix_pixel": 229834,
+   "di_combined": 0.3891,
+   "di_target": 0.6452,
+   "di_group": {
+    "terrain": 0.5027,
+    "thermal": 0.05,
+    "composition": null
+   },
+   "worst_group": {
+    "name": "terrain",
+    "di": 0.5027
+   },
+   "dims_used_here": 5,
+   "catalogue": {
+    "status": "new candidate",
+    "name": null,
+    "citation": null,
+    "distance_km": 405.1
+   },
+   "koppen": {
+    "code": 4,
+    "symbol": "BWh",
+    "description": "Arid, desert, hot"
+   },
+   "lithology": {
+    "l1_code": "vb",
+    "description": "basic volcanic",
+    "source": "GLiM"
+   },
+   "variables": [
+    {
+     "name": "roughness_42km",
+     "group": "terrain",
+     "units": "m",
+     "earth": 81.8648,
+     "target_median": 99.0786,
+     "earth_position": 0.0237,
+     "target_position": 0.0286,
+     "position_gap": -0.005,
+     "physical_gap": -17.2138,
+     "verdict": "agrees",
+     "modelled": false,
+     "ranked": true
+    },
+    {
+     "name": "tpi_21km",
+     "group": "terrain",
+     "units": "m",
+     "earth": 2.4004,
+     "target_median": 1.6918,
+     "earth_position": 0.4697,
+     "target_position": 0.4695,
+     "position_gap": 0.0002,
+     "physical_gap": 0.7086,
+     "verdict": "agrees",
+     "modelled": false,
+     "ranked": true
+    },
+    {
+     "name": "tpi_7km",
+     "group": "terrain",
+     "units": "m",
+     "earth": 0.8884,
+     "target_median": 0.3686,
+     "earth_position": 0.4382,
+     "target_position": 0.4376,
+     "position_gap": 0.0006,
+     "physical_gap": 0.5197,
+     "verdict": "agrees",
+     "modelled": false,
+     "ranked": true
+    },
+    {
+     "name": "svf_30km",
+     "group": "terrain",
+     "units": "dimensionless, 0..1",
+     "earth": 0.9917,
+     "target_median": 0.9904,
+     "earth_position": 0.9743,
+     "target_position": 0.9704,
+     "position_gap": 0.0039,
+     "physical_gap": 0.0013,
+     "verdict": "agrees",
+     "modelled": false,
+     "ranked": true
+    },
+    {
+     "name": "temp_level",
+     "group": "thermal",
+     "units": "K",
+     "earth": 300.7888,
+     "target_median": 222.5992,
+     "earth_position": 0.9059,
+     "target_position": 0.3604,
+     "position_gap": 0.5455,
+     "physical_gap": 78.1896,
+     "verdict": "differs",
+     "modelled": true,
+     "ranked": false
+    },
+    {
+     "name": "temp_range_diurnal",
+     "group": "thermal",
+     "units": "K",
+     "earth": 27.415,
+     "target_median": 100.3063,
+     "earth_position": 0.1807,
+     "target_position": 0.6722,
+     "position_gap": -0.4915,
+     "physical_gap": -72.8913,
+     "verdict": "differs",
+     "modelled": true,
+     "ranked": false
+    },
+    {
+     "name": "temp_range_seasonal",
+     "group": "thermal",
+     "units": "K",
+     "earth": 24.295,
+     "target_median": 23.7891,
+     "earth_position": 0.2099,
+     "target_position": 0.2054,
+     "position_gap": 0.0045,
+     "physical_gap": 0.5059,
+     "verdict": "agrees",
+     "modelled": true,
+     "ranked": true
+    }
+   ],
+   "agrees": [
+    "tpi_21km",
+    "tpi_7km",
+    "svf_30km",
+    "temp_range_seasonal",
+    "roughness_42km"
+   ],
+   "partial": [],
+   "differs": [],
+   "best3": [
+    "tpi_21km",
+    "tpi_7km",
+    "svf_30km"
+   ],
+   "worst3": [
+    "roughness_42km",
+    "temp_range_seasonal",
+    "svf_30km"
+   ],
+   "use": {
+    "succeeds": [
+     {
+      "key": "relief_regional",
+      "group": "terrain",
+      "label": "Relief over 21 to 42 km",
+      "variables": [
+       "roughness_42km"
+      ],
+      "text": "Regional relief is like the target's: rehearse long traverses and line-of-sight communication across the same scale of hills and basins."
+     },
+     {
+      "key": "landform",
+      "group": "terrain",
+      "label": "Landform position (bowl or ridge)",
+      "variables": [
+       "tpi_7km",
+       "tpi_21km"
+      ],
+      "text": "The site sits in the same kind of landform as the target (basin floor, slope or ridge): access routes and what can be seen from the ground behave alike."
+     },
+     {
+      "key": "open_sky",
+      "group": "terrain",
+      "label": "Open sky",
+      "variables": [
+       "svf_30km"
+      ],
+      "text": "The same share of the sky is open: rehearse solar-power siting and antenna pointing under the same horizon."
+     },
+     {
+      "key": "seasons",
+      "group": "thermal",
+      "label": "Seasonal swing (Mars only)",
+      "variables": [
+       "temp_range_seasonal"
+      ],
+      "text": "The surface swings through the year as the target does: plan long stays and overwintering here."
+     }
+    ],
+    "fails": [],
+    "beyond_earth": [
+     {
+      "key": "temperature",
+      "group": "thermal",
+      "label": "Temperature level",
+      "variables": [
+       "temp_level"
+      ],
+      "text": "No ground on Earth is this cold. Tests at the target's temperature need a chamber, not a field site."
+     },
+     {
+      "key": "day_night",
+      "group": "thermal",
+      "label": "Day-night swing",
+      "variables": [
+       "temp_range_diurnal"
+      ],
+      "text": "No ground on Earth swings this far between day and night. Earth's air and oceans damp it."
+     }
+    ],
+    "general": null
+   },
+   "earth_filters": {
+    "permafrost": {
+     "value": null,
+     "support": 0.0,
+     "state": "unknown"
+    },
+    "aridity": {
+     "value": 0.0476,
+     "support": 1.0,
+     "state": "fail"
+    },
+    "bare_ground": {
+     "value": 93.0581,
+     "support": 1.0,
+     "state": "pass"
+    },
+    "saline": {
+     "value": 0.0216,
+     "support": 1.0,
+     "state": "unknown",
+     "evidence": null
+    },
+    "uv": {
+     "value": 5006.749,
+     "support": 1.0,
+     "state": "fail"
+    }
+   },
+   "rank": 16,
+   "patch_cells": 9,
+   "patch_area_km2": 364.8
+  },
+  {
+   "lat": 29.9569,
+   "lon": 114.4336,
+   "healpix_pixel": 1599891,
+   "di_combined": 0.3892,
+   "di_target": 0.6455,
+   "di_group": {
+    "terrain": 0.504,
+    "thermal": 0.0439,
+    "composition": null
+   },
+   "worst_group": {
+    "name": "terrain",
+    "di": 0.504
+   },
+   "dims_used_here": 5,
+   "catalogue": {
+    "status": "new candidate",
+    "name": null,
+    "citation": null,
+    "distance_km": 1182.0
+   },
+   "koppen": {
+    "code": 14,
+    "symbol": "Cfa",
+    "description": "Temperate, no dry season, hot summer"
+   },
+   "lithology": {
+    "l1_code": "su",
+    "description": "unconsolidated sediments",
+    "source": "GLiM"
+   },
+   "variables": [
+    {
+     "name": "roughness_42km",
+     "group": "terrain",
+     "units": "m",
+     "earth": 75.2534,
+     "target_median": 99.0786,
+     "earth_position": 0.0218,
+     "target_position": 0.0286,
+     "position_gap": -0.0069,
+     "physical_gap": -23.8252,
+     "verdict": "agrees",
+     "modelled": false,
+     "ranked": true
+    },
+    {
+     "name": "tpi_21km",
+     "group": "terrain",
+     "units": "m",
+     "earth": 4.0502,
+     "target_median": 1.6918,
+     "earth_position": 0.4701,
+     "target_position": 0.4695,
+     "position_gap": 0.0006,
+     "physical_gap": 2.3584,
+     "verdict": "agrees",
+     "modelled": false,
+     "ranked": true
+    },
+    {
+     "name": "tpi_7km",
+     "group": "terrain",
+     "units": "m",
+     "earth": 0.9441,
+     "target_median": 0.3686,
+     "earth_position": 0.4382,
+     "target_position": 0.4376,
+     "position_gap": 0.0007,
+     "physical_gap": 0.5755,
+     "verdict": "agrees",
+     "modelled": false,
+     "ranked": true
+    },
+    {
+     "name": "svf_30km",
+     "group": "terrain",
+     "units": "dimensionless, 0..1",
+     "earth": 0.9933,
+     "target_median": 0.9904,
+     "earth_position": 0.9794,
+     "target_position": 0.9704,
+     "position_gap": 0.009,
+     "physical_gap": 0.0029,
+     "verdict": "agrees",
+     "modelled": false,
+     "ranked": true
+    },
+    {
+     "name": "temp_level",
+     "group": "thermal",
+     "units": "K",
+     "earth": 292.0654,
+     "target_median": 222.5992,
+     "earth_position": 0.845,
+     "target_position": 0.3604,
+     "position_gap": 0.4846,
+     "physical_gap": 69.4662,
+     "verdict": "differs",
+     "modelled": true,
+     "ranked": false
+    },
+    {
+     "name": "temp_range_diurnal",
+     "group": "thermal",
+     "units": "K",
+     "earth": 12.4867,
+     "target_median": 100.3063,
+     "earth_position": 0.08,
+     "target_position": 0.6722,
+     "position_gap": -0.5922,
+     "physical_gap": -87.8196,
+     "verdict": "differs",
+     "modelled": true,
+     "ranked": false
+    },
+    {
+     "name": "temp_range_seasonal",
+     "group": "thermal",
+     "units": "K",
+     "earth": 23.69,
+     "target_median": 23.7891,
+     "earth_position": 0.2046,
+     "target_position": 0.2054,
+     "position_gap": -0.0009,
+     "physical_gap": -0.0991,
+     "verdict": "agrees",
+     "modelled": true,
+     "ranked": true
+    }
+   ],
+   "agrees": [
+    "tpi_21km",
+    "tpi_7km",
+    "temp_range_seasonal",
+    "roughness_42km",
+    "svf_30km"
+   ],
+   "partial": [],
+   "differs": [],
+   "best3": [
+    "tpi_21km",
+    "tpi_7km",
+    "temp_range_seasonal"
+   ],
+   "worst3": [
+    "svf_30km",
+    "roughness_42km",
+    "temp_range_seasonal"
+   ],
+   "use": {
+    "succeeds": [
+     {
+      "key": "relief_regional",
+      "group": "terrain",
+      "label": "Relief over 21 to 42 km",
+      "variables": [
+       "roughness_42km"
+      ],
+      "text": "Regional relief is like the target's: rehearse long traverses and line-of-sight communication across the same scale of hills and basins."
+     },
+     {
+      "key": "landform",
+      "group": "terrain",
+      "label": "Landform position (bowl or ridge)",
+      "variables": [
+       "tpi_7km",
+       "tpi_21km"
+      ],
+      "text": "The site sits in the same kind of landform as the target (basin floor, slope or ridge): access routes and what can be seen from the ground behave alike."
+     },
+     {
+      "key": "open_sky",
+      "group": "terrain",
+      "label": "Open sky",
+      "variables": [
+       "svf_30km"
+      ],
+      "text": "The same share of the sky is open: rehearse solar-power siting and antenna pointing under the same horizon."
+     },
+     {
+      "key": "seasons",
+      "group": "thermal",
+      "label": "Seasonal swing (Mars only)",
+      "variables": [
+       "temp_range_seasonal"
+      ],
+      "text": "The surface swings through the year as the target does: plan long stays and overwintering here."
+     }
+    ],
+    "fails": [],
+    "beyond_earth": [
+     {
+      "key": "temperature",
+      "group": "thermal",
+      "label": "Temperature level",
+      "variables": [
+       "temp_level"
+      ],
+      "text": "No ground on Earth is this cold. Tests at the target's temperature need a chamber, not a field site."
+     },
+     {
+      "key": "day_night",
+      "group": "thermal",
+      "label": "Day-night swing",
+      "variables": [
+       "temp_range_diurnal"
+      ],
+      "text": "No ground on Earth swings this far between day and night. Earth's air and oceans damp it."
+     }
+    ],
+    "general": null
+   },
+   "earth_filters": {
+    "permafrost": {
+     "value": 0.0,
+     "support": 1.0,
+     "state": "fail"
+    },
+    "aridity": {
+     "value": 1.225,
+     "support": 1.0,
+     "state": "fail"
+    },
+    "bare_ground": {
+     "value": 1.6334,
+     "support": 1.0,
+     "state": "fail"
+    },
+    "saline": {
+     "value": 0.0,
+     "support": 1.0,
+     "state": "unknown",
+     "evidence": null
+    },
+    "uv": {
+     "value": 3027.885,
+     "support": 1.0,
+     "state": "fail"
+    }
+   },
+   "rank": 17,
+   "patch_cells": 15,
+   "patch_area_km2": 608.0
+  },
+  {
+   "lat": 32.7528,
+   "lon": 71.4551,
+   "healpix_pixel": 293464,
+   "di_combined": 0.3895,
+   "di_target": 0.6459,
+   "di_group": {
+    "terrain": 0.5039,
+    "thermal": 0.0536,
+    "composition": null
+   },
+   "worst_group": {
+    "name": "terrain",
+    "di": 0.5039
+   },
+   "dims_used_here": 5,
+   "catalogue": {
+    "status": "new candidate",
+    "name": null,
+    "citation": null,
+    "distance_km": 719.3
+   },
+   "koppen": {
+    "code": 6,
+    "symbol": "BSh",
+    "description": "Arid, steppe, hot"
+   },
+   "lithology": {
+    "l1_code": "su",
+    "description": "unconsolidated sediments",
+    "source": "GLiM"
+   },
+   "variables": [
+    {
+     "name": "roughness_42km",
+     "group": "terrain",
+     "units": "m",
+     "earth": 84.4841,
+     "target_median": 99.0786,
+     "earth_position": 0.0244,
+     "target_position": 0.0286,
+     "position_gap": -0.0042,
+     "physical_gap": -14.5945,
+     "verdict": "agrees",
+     "modelled": false,
+     "ranked": true
+    },
+    {
+     "name": "tpi_21km",
+     "group": "terrain",
+     "units": "m",
+     "earth": -1.2983,
+     "target_median": 1.6918,
+     "earth_position": 0.4687,
+     "target_position": 0.4695,
+     "position_gap": -0.0008,
+     "physical_gap": -2.9901,
+     "verdict": "agrees",
+     "modelled": false,
+     "ranked": true
+    },
+    {
+     "name": "tpi_7km",
+     "group": "terrain",
+     "units": "m",
+     "earth": 0.1119,
+     "target_median": 0.3686,
+     "earth_position": 0.4373,
+     "target_position": 0.4376,
+     "position_gap": -0.0003,
+     "physical_gap": -0.2567,
+     "verdict": "agrees",
+     "modelled": false,
+     "ranked": true
+    },
+    {
+     "name": "svf_30km",
+     "group": "terrain",
+     "units": "dimensionless, 0..1",
+     "earth": 0.9905,
+     "target_median": 0.9904,
+     "earth_position": 0.9707,
+     "target_position": 0.9704,
+     "position_gap": 0.0003,
+     "physical_gap": 0.0001,
+     "verdict": "agrees",
+     "modelled": false,
+     "ranked": true
+    },
+    {
+     "name": "temp_level",
+     "group": "thermal",
+     "units": "K",
+     "earth": 295.5033,
+     "target_median": 222.5992,
+     "earth_position": 0.869,
+     "target_position": 0.3604,
+     "position_gap": 0.5086,
+     "physical_gap": 72.9041,
+     "verdict": "differs",
+     "modelled": true,
+     "ranked": false
+    },
+    {
+     "name": "temp_range_diurnal",
+     "group": "thermal",
+     "units": "K",
+     "earth": 16.8283,
+     "target_median": 100.3063,
+     "earth_position": 0.1093,
+     "target_position": 0.6722,
+     "position_gap": -0.5629,
+     "physical_gap": -83.4779,
+     "verdict": "differs",
+     "modelled": true,
+     "ranked": false
+    },
+    {
+     "name": "temp_range_seasonal",
+     "group": "thermal",
+     "units": "K",
+     "earth": 23.095,
+     "target_median": 23.7891,
+     "earth_position": 0.1993,
+     "target_position": 0.2054,
+     "position_gap": -0.0062,
+     "physical_gap": -0.6941,
+     "verdict": "agrees",
+     "modelled": true,
+     "ranked": true
+    }
+   ],
+   "agrees": [
+    "tpi_7km",
+    "svf_30km",
+    "tpi_21km",
+    "roughness_42km",
+    "temp_range_seasonal"
+   ],
+   "partial": [],
+   "differs": [],
+   "best3": [
+    "tpi_7km",
+    "svf_30km",
+    "tpi_21km"
+   ],
+   "worst3": [
+    "temp_range_seasonal",
+    "roughness_42km",
+    "tpi_21km"
+   ],
+   "use": {
+    "succeeds": [
+     {
+      "key": "relief_regional",
+      "group": "terrain",
+      "label": "Relief over 21 to 42 km",
+      "variables": [
+       "roughness_42km"
+      ],
+      "text": "Regional relief is like the target's: rehearse long traverses and line-of-sight communication across the same scale of hills and basins."
+     },
+     {
+      "key": "landform",
+      "group": "terrain",
+      "label": "Landform position (bowl or ridge)",
+      "variables": [
+       "tpi_7km",
+       "tpi_21km"
+      ],
+      "text": "The site sits in the same kind of landform as the target (basin floor, slope or ridge): access routes and what can be seen from the ground behave alike."
+     },
+     {
+      "key": "open_sky",
+      "group": "terrain",
+      "label": "Open sky",
+      "variables": [
+       "svf_30km"
+      ],
+      "text": "The same share of the sky is open: rehearse solar-power siting and antenna pointing under the same horizon."
+     },
+     {
+      "key": "seasons",
+      "group": "thermal",
+      "label": "Seasonal swing (Mars only)",
+      "variables": [
+       "temp_range_seasonal"
+      ],
+      "text": "The surface swings through the year as the target does: plan long stays and overwintering here."
+     }
+    ],
+    "fails": [],
+    "beyond_earth": [
+     {
+      "key": "temperature",
+      "group": "thermal",
+      "label": "Temperature level",
+      "variables": [
+       "temp_level"
+      ],
+      "text": "No ground on Earth is this cold. Tests at the target's temperature need a chamber, not a field site."
+     },
+     {
+      "key": "day_night",
+      "group": "thermal",
+      "label": "Day-night swing",
+      "variables": [
+       "temp_range_diurnal"
+      ],
+      "text": "No ground on Earth swings this far between day and night. Earth's air and oceans damp it."
+     }
+    ],
+    "general": null
+   },
+   "earth_filters": {
+    "permafrost": {
+     "value": 0.0,
+     "support": 0.986,
+     "state": "fail"
+    },
+    "aridity": {
+     "value": 0.2449,
+     "support": 1.0,
+     "state": "fail"
+    },
+    "bare_ground": {
+     "value": 12.8965,
+     "support": 1.0,
+     "state": "fail"
+    },
+    "saline": {
+     "value": 0.7298,
+     "support": 1.0,
+     "state": "pass",
+     "evidence": "salinity_map"
+    },
+    "uv": {
+     "value": 3855.9045,
+     "support": 1.0,
+     "state": "fail"
+    }
+   },
+   "rank": 18,
+   "patch_cells": 9,
+   "patch_area_km2": 364.8
+  },
+  {
+   "lat": -30.2588,
+   "lon": 24.4775,
+   "healpix_pixel": 9136429,
+   "di_combined": 0.3895,
+   "di_target": 0.646,
+   "di_group": {
+    "terrain": 0.5041,
+    "thermal": 0.0443,
+    "composition": null
+   },
+   "worst_group": {
+    "name": "terrain",
+    "di": 0.5041
+   },
+   "dims_used_here": 5,
+   "catalogue": {
+    "status": "new candidate",
+    "name": null,
+    "citation": null,
+    "distance_km": 273.3
+   },
+   "koppen": {
+    "code": 7,
+    "symbol": "BSk",
+    "description": "Arid, steppe, cold"
+   },
+   "lithology": {
+    "l1_code": "ss",
+    "description": "siliciclastic sedimentary",
+    "source": "GLiM"
+   },
+   "variables": [
+    {
+     "name": "roughness_42km",
+     "group": "terrain",
+     "units": "m",
+     "earth": 86.1187,
+     "target_median": 99.0786,
+     "earth_position": 0.0249,
+     "target_position": 0.0286,
+     "position_gap": -0.0037,
+     "physical_gap": -12.96,
+     "verdict": "agrees",
+     "modelled": false,
+     "ranked": true
+    },
+    {
+     "name": "tpi_21km",
+     "group": "terrain",
+     "units": "m",
+     "earth": 5.2806,
+     "target_median": 1.6918,
+     "earth_position": 0.4704,
+     "target_position": 0.4695,
+     "position_gap": 0.0009,
+     "physical_gap": 3.5888,
+     "verdict": "agrees",
+     "modelled": false,
+     "ranked": true
+    },
+    {
+     "name": "tpi_7km",
+     "group": "terrain",
+     "units": "m",
+     "earth": 0.4923,
+     "target_median": 0.3686,
+     "earth_position": 0.4377,
+     "target_position": 0.4376,
+     "position_gap": 0.0001,
+     "physical_gap": 0.1236,
+     "verdict": "agrees",
+     "modelled": false,
+     "ranked": true
+    },
+    {
+     "name": "svf_30km",
+     "group": "terrain",
+     "units": "dimensionless, 0..1",
+     "earth": 0.9907,
+     "target_median": 0.9904,
+     "earth_position": 0.9713,
+     "target_position": 0.9704,
+     "position_gap": 0.0009,
+     "physical_gap": 0.0003,
+     "verdict": "agrees",
+     "modelled": false,
+     "ranked": true
+    },
+    {
+     "name": "temp_level",
+     "group": "thermal",
+     "units": "K",
+     "earth": 292.9111,
+     "target_median": 222.5992,
+     "earth_position": 0.8509,
+     "target_position": 0.3604,
+     "position_gap": 0.4905,
+     "physical_gap": 70.3119,
+     "verdict": "differs",
+     "modelled": true,
+     "ranked": false
+    },
+    {
+     "name": "temp_range_diurnal",
+     "group": "thermal",
+     "units": "K",
+     "earth": 21.02,
+     "target_median": 100.3063,
+     "earth_position": 0.1376,
+     "target_position": 0.6722,
+     "position_gap": -0.5346,
+     "physical_gap": -79.2863,
+     "verdict": "differs",
+     "modelled": true,
+     "ranked": false
+    },
+    {
+     "name": "temp_range_seasonal",
+     "group": "thermal",
+     "units": "K",
+     "earth": 23.9374,
+     "target_median": 23.7891,
+     "earth_position": 0.2068,
+     "target_position": 0.2054,
+     "position_gap": 0.0013,
+     "physical_gap": 0.1484,
+     "verdict": "agrees",
+     "modelled": true,
+     "ranked": true
+    }
+   ],
+   "agrees": [
+    "tpi_7km",
+    "tpi_21km",
+    "svf_30km",
+    "temp_range_seasonal",
+    "roughness_42km"
+   ],
+   "partial": [],
+   "differs": [],
+   "best3": [
+    "tpi_7km",
+    "tpi_21km",
+    "svf_30km"
+   ],
+   "worst3": [
+    "roughness_42km",
+    "temp_range_seasonal",
+    "svf_30km"
+   ],
+   "use": {
+    "succeeds": [
+     {
+      "key": "relief_regional",
+      "group": "terrain",
+      "label": "Relief over 21 to 42 km",
+      "variables": [
+       "roughness_42km"
+      ],
+      "text": "Regional relief is like the target's: rehearse long traverses and line-of-sight communication across the same scale of hills and basins."
+     },
+     {
+      "key": "landform",
+      "group": "terrain",
+      "label": "Landform position (bowl or ridge)",
+      "variables": [
+       "tpi_7km",
+       "tpi_21km"
+      ],
+      "text": "The site sits in the same kind of landform as the target (basin floor, slope or ridge): access routes and what can be seen from the ground behave alike."
+     },
+     {
+      "key": "open_sky",
+      "group": "terrain",
+      "label": "Open sky",
+      "variables": [
+       "svf_30km"
+      ],
+      "text": "The same share of the sky is open: rehearse solar-power siting and antenna pointing under the same horizon."
+     },
+     {
+      "key": "seasons",
+      "group": "thermal",
+      "label": "Seasonal swing (Mars only)",
+      "variables": [
+       "temp_range_seasonal"
+      ],
+      "text": "The surface swings through the year as the target does: plan long stays and overwintering here."
+     }
+    ],
+    "fails": [],
+    "beyond_earth": [
+     {
+      "key": "temperature",
+      "group": "thermal",
+      "label": "Temperature level",
+      "variables": [
+       "temp_level"
+      ],
+      "text": "No ground on Earth is this cold. Tests at the target's temperature need a chamber, not a field site."
+     },
+     {
+      "key": "day_night",
+      "group": "thermal",
+      "label": "Day-night swing",
+      "variables": [
+       "temp_range_diurnal"
+      ],
+      "text": "No ground on Earth swings this far between day and night. Earth's air and oceans damp it."
+     }
+    ],
+    "general": null
+   },
+   "earth_filters": {
+    "permafrost": {
+     "value": null,
+     "support": null,
+     "state": "unknown"
+    },
+    "aridity": {
+     "value": 0.1899,
+     "support": 1.0,
+     "state": "fail"
+    },
+    "bare_ground": {
+     "value": 10.7533,
+     "support": 1.0,
+     "state": "fail"
+    },
+    "saline": {
+     "value": 0.0,
+     "support": 1.0,
+     "state": "unknown",
+     "evidence": null
+    },
+    "uv": {
+     "value": 4350.1494,
+     "support": 1.0,
+     "state": "fail"
+    }
+   },
+   "rank": 19,
+   "patch_cells": 40,
+   "patch_area_km2": 1621.5
+  },
+  {
+   "lat": 26.6936,
+   "lon": 67.4561,
+   "healpix_pixel": 275394,
+   "di_combined": 0.3895,
+   "di_target": 0.646,
+   "di_group": {
+    "terrain": 0.5032,
+    "thermal": 0.0503,
+    "composition": null
+   },
+   "worst_group": {
+    "name": "terrain",
+    "di": 0.5032
+   },
+   "dims_used_here": 5,
+   "catalogue": {
+    "status": "new candidate",
+    "name": null,
+    "citation": null,
+    "distance_km": 1078.0
+   },
+   "koppen": {
+    "code": 4,
+    "symbol": "BWh",
+    "description": "Arid, desert, hot"
+   },
+   "lithology": {
+    "l1_code": "su",
+    "description": "unconsolidated sediments",
+    "source": "GLiM"
+   },
+   "variables": [
+    {
+     "name": "roughness_42km",
+     "group": "terrain",
+     "units": "m",
+     "earth": 80.1639,
+     "target_median": 99.0786,
+     "earth_position": 0.0232,
+     "target_position": 0.0286,
+     "position_gap": -0.0055,
+     "physical_gap": -18.9147,
+     "verdict": "agrees",
+     "modelled": false,
+     "ranked": true
+    },
+    {
+     "name": "tpi_21km",
+     "group": "terrain",
+     "units": "m",
+     "earth": -0.7896,
+     "target_median": 1.6918,
+     "earth_position": 0.4689,
+     "target_position": 0.4695,
+     "position_gap": -0.0006,
+     "physical_gap": -2.4813,
+     "verdict": "agrees",
+     "modelled": false,
+     "ranked": true
+    },
+    {
+     "name": "tpi_7km",
+     "group": "terrain",
+     "units": "m",
+     "earth": 0.1465,
+     "target_median": 0.3686,
+     "earth_position": 0.4373,
+     "target_position": 0.4376,
+     "position_gap": -0.0003,
+     "physical_gap": -0.2221,
+     "verdict": "agrees",
+     "modelled": false,
+     "ranked": true
+    },
+    {
+     "name": "svf_30km",
+     "group": "terrain",
+     "units": "dimensionless, 0..1",
+     "earth": 0.9918,
+     "target_median": 0.9904,
+     "earth_position": 0.9747,
+     "target_position": 0.9704,
+     "position_gap": 0.0043,
+     "physical_gap": 0.0014,
+     "verdict": "agrees",
+     "modelled": false,
+     "ranked": true
+    },
+    {
+     "name": "temp_level",
+     "group": "thermal",
+     "units": "K",
+     "earth": 304.9817,
+     "target_median": 222.5992,
+     "earth_position": 0.9352,
+     "target_position": 0.3604,
+     "position_gap": 0.5747,
+     "physical_gap": 82.3825,
+     "verdict": "differs",
+     "modelled": true,
+     "ranked": false
+    },
+    {
+     "name": "temp_range_diurnal",
+     "group": "thermal",
+     "units": "K",
+     "earth": 24.2683,
+     "target_median": 100.3063,
+     "earth_position": 0.1595,
+     "target_position": 0.6722,
+     "position_gap": -0.5127,
+     "physical_gap": -76.0379,
+     "verdict": "differs",
+     "modelled": true,
+     "ranked": false
+    },
+    {
+     "name": "temp_range_seasonal",
+     "group": "thermal",
+     "units": "K",
+     "earth": 24.31,
+     "target_median": 23.7891,
+     "earth_position": 0.2101,
+     "target_position": 0.2054,
+     "position_gap": 0.0046,
+     "physical_gap": 0.5209,
+     "verdict": "agrees",
+     "modelled": true,
+     "ranked": true
+    }
+   ],
+   "agrees": [
+    "tpi_7km",
+    "tpi_21km",
+    "svf_30km",
+    "temp_range_seasonal",
+    "roughness_42km"
+   ],
+   "partial": [],
+   "differs": [],
+   "best3": [
+    "tpi_7km",
+    "tpi_21km",
+    "svf_30km"
+   ],
+   "worst3": [
+    "roughness_42km",
+    "temp_range_seasonal",
+    "svf_30km"
+   ],
+   "use": {
+    "succeeds": [
+     {
+      "key": "relief_regional",
+      "group": "terrain",
+      "label": "Relief over 21 to 42 km",
+      "variables": [
+       "roughness_42km"
+      ],
+      "text": "Regional relief is like the target's: rehearse long traverses and line-of-sight communication across the same scale of hills and basins."
+     },
+     {
+      "key": "landform",
+      "group": "terrain",
+      "label": "Landform position (bowl or ridge)",
+      "variables": [
+       "tpi_7km",
+       "tpi_21km"
+      ],
+      "text": "The site sits in the same kind of landform as the target (basin floor, slope or ridge): access routes and what can be seen from the ground behave alike."
+     },
+     {
+      "key": "open_sky",
+      "group": "terrain",
+      "label": "Open sky",
+      "variables": [
+       "svf_30km"
+      ],
+      "text": "The same share of the sky is open: rehearse solar-power siting and antenna pointing under the same horizon."
+     },
+     {
+      "key": "seasons",
+      "group": "thermal",
+      "label": "Seasonal swing (Mars only)",
+      "variables": [
+       "temp_range_seasonal"
+      ],
+      "text": "The surface swings through the year as the target does: plan long stays and overwintering here."
+     }
+    ],
+    "fails": [],
+    "beyond_earth": [
+     {
+      "key": "temperature",
+      "group": "thermal",
+      "label": "Temperature level",
+      "variables": [
+       "temp_level"
+      ],
+      "text": "No ground on Earth is this cold. Tests at the target's temperature need a chamber, not a field site."
+     },
+     {
+      "key": "day_night",
+      "group": "thermal",
+      "label": "Day-night swing",
+      "variables": [
+       "temp_range_diurnal"
+      ],
+      "text": "No ground on Earth swings this far between day and night. Earth's air and oceans damp it."
+     }
+    ],
+    "general": null
+   },
+   "earth_filters": {
+    "permafrost": {
+     "value": 0.0,
+     "support": 1.0,
+     "state": "fail"
+    },
+    "aridity": {
+     "value": 0.0687,
+     "support": 1.0,
+     "state": "fail"
+    },
+    "bare_ground": {
+     "value": 44.8832,
+     "support": 1.0,
+     "state": "fail"
+    },
+    "saline": {
+     "value": 0.3287,
+     "support": 1.0,
+     "state": "unknown",
+     "evidence": null
+    },
+    "uv": {
+     "value": 4738.0781,
+     "support": 1.0,
+     "state": "fail"
+    }
+   },
+   "rank": 20,
+   "patch_cells": 26,
+   "patch_area_km2": 1053.9
+  }
+ ],
+ "rasters": [
+  {
+   "name": "di_combined",
+   "file": "runs/mars_meridiani_planum_endeavour_without_composition__earth_reachable_only/di_combined_nside1024.npy",
+   "format": "healpix_npy",
+   "units": "dimensionless (DI)",
+   "vmin": 0.3882,
+   "vmax": 3.1578,
+   "colormap": "viridis_r",
+   "views": {
+    "global": "runs/mars_meridiani_planum_endeavour_without_composition__earth_reachable_only/di_combined_global.png",
+    "north_polar": "runs/mars_meridiani_planum_endeavour_without_composition__earth_reachable_only/di_combined_north.png",
+    "south_polar": "runs/mars_meridiani_planum_endeavour_without_composition__earth_reachable_only/di_combined_south.png"
+   },
+   "encoding": null
+  },
+  {
+   "name": "di_terrain",
+   "file": "runs/mars_meridiani_planum_endeavour_without_composition__earth_reachable_only/di_terrain_nside1024.npy",
+   "format": "healpix_npy",
+   "units": "dimensionless (DI)",
+   "vmin": 0.502,
+   "vmax": 4.0807,
+   "colormap": "viridis_r",
+   "views": {
+    "global": "runs/mars_meridiani_planum_endeavour_without_composition__earth_reachable_only/di_terrain_global.png",
+    "north_polar": "runs/mars_meridiani_planum_endeavour_without_composition__earth_reachable_only/di_terrain_north.png",
+    "south_polar": "runs/mars_meridiani_planum_endeavour_without_composition__earth_reachable_only/di_terrain_south.png"
+   },
+   "encoding": null
+  },
+  {
+   "name": "di_thermal",
+   "file": "runs/mars_meridiani_planum_endeavour_without_composition__earth_reachable_only/di_thermal_nside1024.npy",
+   "format": "healpix_npy",
+   "units": "dimensionless (DI)",
+   "vmin": 0.0437,
+   "vmax": 1.9674,
+   "colormap": "viridis_r",
+   "views": {
+    "global": "runs/mars_meridiani_planum_endeavour_without_composition__earth_reachable_only/di_thermal_global.png",
+    "north_polar": "runs/mars_meridiani_planum_endeavour_without_composition__earth_reachable_only/di_thermal_north.png",
+    "south_polar": "runs/mars_meridiani_planum_endeavour_without_composition__earth_reachable_only/di_thermal_south.png"
+   },
+   "encoding": null
+  },
+  {
+   "name": "rank_combined",
+   "file": "runs/mars_meridiani_planum_endeavour_without_composition__earth_reachable_only/rank_combined_nside1024.npy",
+   "format": "healpix_npy",
+   "units": "rank among reference cells, 0 = best on Earth",
+   "vmin": 0.0,
+   "vmax": 1.0,
+   "colormap": "none (data)",
+   "views": {
+    "global": "runs/mars_meridiani_planum_endeavour_without_composition__earth_reachable_only/rank_combined_global.png",
+    "north_polar": "runs/mars_meridiani_planum_endeavour_without_composition__earth_reachable_only/rank_combined_north.png",
+    "south_polar": "runs/mars_meridiani_planum_endeavour_without_composition__earth_reachable_only/rank_combined_south.png"
+   },
+   "encoding": "8-bit grey v; rank = (v / 255) squared"
+  }
+ ],
+ "earths_limits": [
+  {
+   "what": "Gravity",
+   "numbers": "Moon 1.62 m/s2, Mars 3.72 m/s2, Earth 9.81 m/s2",
+   "invalidates": "Regolith mechanics, dust settling, drill reaction forces, lander dynamics, human gait and load testing"
+  },
+  {
+   "what": "Atmospheric pressure",
+   "numbers": "Moon ~1e-12 bar, Mars ~0.006 bar, Earth 1 bar",
+   "invalidates": "Vacuum seals, boiling points, convective heat rejection, anything pneumatic"
+  },
+  {
+   "what": "Radiation",
+   "numbers": "No global magnetic field and no thick atmosphere on either target",
+   "invalidates": "Electronics tolerance, crew dose planning, material ageing"
+  },
+  {
+   "what": "Day length",
+   "numbers": "Lunar day about 29.5 Earth days; Mars 24.66 h",
+   "invalidates": "Power and thermal cycling on the Moon; Mars is close enough that the swing is ranked"
+  },
+  {
+   "what": "Weathering history",
+   "numbers": "Earth's surfaces are water- and life-altered; the targets' are not",
+   "invalidates": "Grain shape, soil chemistry, mineral alteration products"
+  }
+ ],
+ "limits": "Ranking system: earth_reachable_only. The team named all_variables the main result on 14 November 2026; this file is the second view. The index is a cell's mean distance to EVERY cell of the target, so it measures likeness to the region as a whole; the target's own spread is 0.603 and an index above 1 is expected for a varied target. Read ranks, not index values. A best 1% exists for every target: it is an order, not a quality. Variables no Earth cell reaches are reported in run.ranking.out_of_range and do not rank. Composition is a weak variable at both ends (a rock-class lookup on Earth, 60 km blocks on the Moon). Mars temperatures are modelled, not measured. One cell is 6 to 7 km across; nothing here describes boulders or soil. Every site is a partial analog: see earths_limits.",
+ "ai_disclosure": "The data pipeline and this engine were written with Claude (Anthropic) under the team's direction. Every method decision was made by the team and is recorded in VARIABLES.md.",
+ "sources": [
+  {
+   "name": "LOLA 118 m lunar DEM",
+   "url": "https://pds-geosciences.wustl.edu/missions/lro/lola.htm",
+   "used_for": "lunar terrain layers"
+  },
+  {
+   "name": "MOLA-HRSC blended Mars DEM, 200 m v2",
+   "url": "https://astrogeology.usgs.gov/search/map/Mars/Topography/HRSC_MOLA_Blend/Mars_HRSC_MOLA_BlendDEM_Global_200mp_v2",
+   "used_for": "Mars terrain layers (resampled to the 463 m working grid)"
+  },
+  {
+   "name": "ETOPO 2022 15 arc-second",
+   "url": "https://www.ncei.noaa.gov/products/etopo-global-relief-model",
+   "used_for": "Earth terrain layers"
+  },
+  {
+   "name": "Diviner GCP",
+   "url": "https://doi.org/10.17189/1520655",
+   "used_for": "lunar temperature level and diurnal range"
+  },
+  {
+   "name": "MODIS MOD11C3 / MYD11C3",
+   "url": "https://lpdaac.usgs.gov/products/mod11c3v061/",
+   "used_for": "Earth temperature level and diurnal range"
+  },
+  {
+   "name": "Lunar Prospector GRS",
+   "url": "https://pds-geosciences.wustl.edu/missions/lunarp/",
+   "used_for": "lunar SiO2 and FeO"
+  },
+  {
+   "name": "GLiM, Hartmann & Moosdorf 2012",
+   "url": "https://doi.org/10.1029/2012GC004370",
+   "used_for": "Earth lithology, SiO2 and FeO"
+  },
+  {
+   "name": "SCAR GeoMAP v.2022-08, Cox et al. 2023",
+   "url": "https://doi.org/10.1594/PANGAEA.951482",
+   "used_for": "rock class of exposed ground in Antarctica and South Georgia"
+  },
+  {
+   "name": "Gard, Hasterok & Halpin 2019",
+   "url": "https://doi.org/10.5281/zenodo.3359791",
+   "used_for": "check of the class-to-composition lookup"
+  }
+ ]
+}

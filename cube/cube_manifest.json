@@ -3332,15 +3332,15 @@
      "lat_85S_to_90S": 100.0
     },
     "range_gate": {
-     "min": 39.85689926147461,
-     "p1": 151.33060791015626,
-     "p25": 216.7978401184082,
-     "p50": 232.89100646972656,
-     "p75": 240.5633087158203,
-     "p99": 245.11010955810548,
-     "max": 266.09051513671875,
-     "iqr": 23.76546859741211,
-     "mean": 225.16168352678264
+     "min": 40.284854888916016,
+     "p1": 129.16050140380858,
+     "p25": 194.15426635742188,
+     "p50": 208.4893341064453,
+     "p75": 214.7268524169922,
+     "p99": 220.14862060546875,
+     "max": 230.84019470214844,
+     "iqr": 20.572586059570312,
+     "mean": 201.1120573020938
     },
     "support_gate": {
      "definition": "achieved weight total over expected weight total: the cos(lat)-weighted fraction of the native cells falling in the pixel that carried a usable value",
@@ -3364,15 +3364,16 @@
     "source": "Diviner GCP, LRO-L-DLRE-5-GCP-V1.0, DOI 10.17189/1520655",
     "source_unit": "K",
     "local_time_bins_max": 96,
-    "temp_level_definition": "(tbol_max + tbol_min)/2. This is a MIDPOINT, not a true full-cycle time average: the GCP's local-time sampling is uneven, and the lunar diurnal curve is strongly non-sinusoidal (long cold night, sharp noon peak), so the midpoint sits ABOVE the true time average. Stated rather than hidden; it is monotonic in the true average, which is what a rank transform needs.",
+    "temp_level_definition": "TRUE time-average of tbol over the 96 local-time bins (0.25 h), gaps filled by circular linear interpolation along local time (build/diviner_tbol_mean.py, VARIABLES.md B44). Replaces the (tbol_max + tbol_min)/2 midpoint, which sat about 24 K above the true average (median). Checked against Williams et al. 2017: equator +-5 deg 217.0 K (paper 215.5), poleward of 85 deg 106.7 K (paper 104). Earth (MODIS, mean of 4 overpasses) and Mars (KRC, mean of 12 local times) carry averages of their samples, so all three bodies now use the same construction.",
+    "superseded_definition": "(tbol_max + tbol_min)/2 midpoint; arrays kept in cube/_work/moon_temp_before_B44/",
     "no_seasonal": "The Moon has no meaningful seasonal cycle (axial tilt 1.54 deg), so temp_range_seasonal is NOT built for the Moon and must not enter the Earth-Moon dimension set.",
     "sampling_bias_checked": "corr(n_local_time, |lat|) = +0.856: the POLES are the best sampled, median 96 of 96 bins at 85-90S against 55 at the equator. Within 2-degree latitude bands the correlation of n_local_time with diurnal range is -0.028, the effect is not monotonic in sampling, and max and min do NOT move in opposite directions. Bias bounded at ~0.3 K against a 265 K median range. No correction applied, and none is warranted.",
     "source_cells": 259200,
     "target_pixels": 786432,
     "pixels_copied_not_binned": 559304,
     "pct_copied": 71.1192,
-    "distinct_levels": 229511,
-    "largest_tie_fraction": 3.0517578125e-05,
+    "distinct_levels": 236841,
+    "largest_tie_fraction": 2.9246012369791668e-05,
     "resampling_note": "BIN THEN FILL. Pixels whose footprint contained at least one source cell carry an area-weighted MEAN of those cells. Pixels with no source cell carry a nearest-neighbour COPY and are marked by SUPPORT EXACTLY 0.0 ALONGSIDE A FINITE VALUE -- that combination means copied, not missing. A plate carree source is not uniformly coarse: a 0.5 degree cell is 15.2 km north-south but 15.2*cos(lat) km east-west, so the same source is finer than the pixel near the poles and coarser near the equator. Copying everywhere would have thrown away real polar detail in the lunar target region; binning everywhere would have left most of the sphere empty, which the coverage gate caught at 28.88% valid.",
     "tie_note": "distinct_levels and largest_tie_fraction are the FOURTH gate. Copied pixels make neighbours carry identical values, and range, coverage and support are all blind to that.",
     "healpix_pixels_filled": 786432,
@@ -3385,16 +3386,15 @@
     "sampling_support": {
      "definition": "n_months (earth) or n_local_time bins (moon); stored as <body>_thermal_nsamples",
      "p50": 58.0
-    },
-    "diurnal_definition_shared": "DIURNAL RANGE IS DEFINED IDENTICALLY ON ALL THREE BODIES: max minus min over the AVAILABLE LOCAL TIMES. The limitation is a stated SAMPLE COUNT, not a different physical quantity. Earth 4 local times (Terra day/night + Aqua day/night), Mars 12, Moon 96. Because it is max minus min it is non-negative by construction on every body; the earlier Earth two-sample day-minus-night could and did go negative."
+    }
    },
-   "peak_rss_gib": 0.13813018798828125,
-   "build_utc": "2026-11-07T18:02:26Z",
+   "peak_rss_gib": 0.13846206665039062,
+   "build_utc": "2026-12-15T17:26:37Z",
    "provenance_file": "cube/healpix/provenance_1158647a7e1e_nside256.npy",
-   "provenance_encoding": "cube/provenance_encoding.json",
+   "diurnal_definition_shared": "DIURNAL RANGE IS DEFINED IDENTICALLY ON ALL THREE BODIES: max minus min over the AVAILABLE LOCAL TIMES. The limitation is a stated SAMPLE COUNT, not a different physical quantity. Earth 4 local times (Terra day/night + Aqua day/night), Mars 12, Moon 96. Because it is max minus min it is non-negative by construction on every body; the earlier Earth two-sample day-minus-night could and did go negative.",
    "provenance_encoding_name": "cube_provenance_v1",
    "support_warning": "DO NOT test support against zero to decide usability. support == 0.0 means COPIED_FROM_COARSER on some layers and NO_VALID_SOURCE on others. Read provenance_file against cube/provenance_encoding.json instead.",
-   "diurnal_definition_shared": "DIURNAL RANGE IS DEFINED IDENTICALLY ON ALL THREE BODIES: max minus min over the AVAILABLE LOCAL TIMES. The limitation is a stated SAMPLE COUNT, not a different physical quantity. Earth 4 local times (Terra day/night + Aqua day/night), Mars 12, Moon 96. Because it is max minus min it is non-negative by construction on every body; the earlier Earth two-sample day-minus-night could and did go negative."
+   "provenance_encoding": "cube/provenance_encoding.json"
   },
   "moon_temp_range_diurnal": {
    "phase": "3",
@@ -3455,7 +3455,8 @@
     "source": "Diviner GCP, LRO-L-DLRE-5-GCP-V1.0, DOI 10.17189/1520655",
     "source_unit": "K",
     "local_time_bins_max": 96,
-    "temp_level_definition": "(tbol_max + tbol_min)/2. This is a MIDPOINT, not a true full-cycle time average: the GCP's local-time sampling is uneven, and the lunar diurnal curve is strongly non-sinusoidal (long cold night, sharp noon peak), so the midpoint sits ABOVE the true time average. Stated rather than hidden; it is monotonic in the true average, which is what a rank transform needs.",
+    "temp_level_definition": "TRUE time-average of tbol over the 96 local-time bins (0.25 h), gaps filled by circular linear interpolation along local time (build/diviner_tbol_mean.py, VARIABLES.md B44). Replaces the (tbol_max + tbol_min)/2 midpoint, which sat about 24 K above the true average (median). Checked against Williams et al. 2017: equator +-5 deg 217.0 K (paper 215.5), poleward of 85 deg 106.7 K (paper 104). Earth (MODIS, mean of 4 overpasses) and Mars (KRC, mean of 12 local times) carry averages of their samples, so all three bodies now use the same construction.",
+    "superseded_definition": "(tbol_max + tbol_min)/2 midpoint; arrays kept in cube/_work/moon_temp_before_B44/",
     "no_seasonal": "The Moon has no meaningful seasonal cycle (axial tilt 1.54 deg), so temp_range_seasonal is NOT built for the Moon and must not enter the Earth-Moon dimension set.",
     "sampling_bias_checked": "corr(n_local_time, |lat|) = +0.856: the POLES are the best sampled, median 96 of 96 bins at 85-90S against 55 at the equator. Within 2-degree latitude bands the correlation of n_local_time with diurnal range is -0.028, the effect is not monotonic in sampling, and max and min do NOT move in opposite directions. Bias bounded at ~0.3 K against a 265 K median range. No correction applied, and none is warranted.",
     "source_cells": 259200,
@@ -3476,16 +3477,15 @@
     "sampling_support": {
      "definition": "n_months (earth) or n_local_time bins (moon); stored as <body>_thermal_nsamples",
      "p50": 58.0
-    },
-    "diurnal_definition_shared": "DIURNAL RANGE IS DEFINED IDENTICALLY ON ALL THREE BODIES: max minus min over the AVAILABLE LOCAL TIMES. The limitation is a stated SAMPLE COUNT, not a different physical quantity. Earth 4 local times (Terra day/night + Aqua day/night), Mars 12, Moon 96. Because it is max minus min it is non-negative by construction on every body; the earlier Earth two-sample day-minus-night could and did go negative."
+    }
    },
-   "peak_rss_gib": 0.13813018798828125,
-   "build_utc": "2026-11-07T18:02:26Z",
+   "peak_rss_gib": 0.13846206665039062,
+   "build_utc": "2026-12-15T17:26:37Z",
    "provenance_file": "cube/healpix/provenance_1158647a7e1e_nside256.npy",
-   "provenance_encoding": "cube/provenance_encoding.json",
+   "diurnal_definition_shared": "DIURNAL RANGE IS DEFINED IDENTICALLY ON ALL THREE BODIES: max minus min over the AVAILABLE LOCAL TIMES. The limitation is a stated SAMPLE COUNT, not a different physical quantity. Earth 4 local times (Terra day/night + Aqua day/night), Mars 12, Moon 96. Because it is max minus min it is non-negative by construction on every body; the earlier Earth two-sample day-minus-night could and did go negative.",
    "provenance_encoding_name": "cube_provenance_v1",
    "support_warning": "DO NOT test support against zero to decide usability. support == 0.0 means COPIED_FROM_COARSER on some layers and NO_VALID_SOURCE on others. Read provenance_file against cube/provenance_encoding.json instead.",
-   "diurnal_definition_shared": "DIURNAL RANGE IS DEFINED IDENTICALLY ON ALL THREE BODIES: max minus min over the AVAILABLE LOCAL TIMES. The limitation is a stated SAMPLE COUNT, not a different physical quantity. Earth 4 local times (Terra day/night + Aqua day/night), Mars 12, Moon 96. Because it is max minus min it is non-negative by construction on every body; the earlier Earth two-sample day-minus-night could and did go negative."
+   "provenance_encoding": "cube/provenance_encoding.json"
   },
   "mars_temp_level": {
    "phase": "3f",
@@ -6934,7 +6934,733 @@
    "validation": {
     "n_valid": 3354807
    }
+  },
+  "earth_filter_permafrost": {
+   "phase": "F",
+   "body": "earth",
+   "variable": "filter_permafrost",
+   "role": "filter",
+   "units": "permafrost probability, 0-1 (mean of the 1 km PERPROB)",
+   "nside": 1024,
+   "order": "nested",
+   "file": "cube/healpix/earth_filter_permafrost_nside1024.npy",
+   "support_file": "cube/healpix/earth_filter_permafrost_support_nside1024.npy",
+   "provenance_file": "cube/healpix/earth_filter_permafrost_provenance_nside1024.npy",
+   "provenance_encoding": "cube/provenance_encoding.json",
+   "provenance_encoding_name": "cube_provenance_v1",
+   "sources": [
+    {
+     "file": "sources/obu_permafrost/UiO_PEX_PERPROB_5.0_20181128_2000_2016_NH.zip",
+     "extracted": "sources/obu_permafrost/UiO_PEX_PERPROB_5.0_20181128_2000_2016_NH.tif",
+     "bytes": 106076765,
+     "sha1": "fa12f973e95eae4123476b28b2b2fe4ae072b813",
+     "url": "https://store.pangaea.de/Publications/ObuJ-etal_2018/UiO_PEX_PERPROB_5.0_20181128_2000_2016_NH.zip",
+     "citation": "Obu, J. et al. (2019). Northern Hemisphere permafrost map based on TTOP modelling for 2000-2016 at 1 km2 scale. Earth-Science Reviews 193, 299-316. Data: doi:10.1594/PANGAEA.888600",
+     "licence": "CC BY 3.0",
+     "block_factor": 3
+    },
+    {
+     "file": "sources/obu_permafrost/UiO_PEX_PERPROB_5.0_20181205_2000_2017_ANT.zip",
+     "extracted": "sources/obu_permafrost/UiO_PEX_PERPROB_5.0_20181205_2000_2017_ANT.tif",
+     "bytes": 733901,
+     "sha1": "6eb59354600e92132a4fdf393bc6c72050f9b93a",
+     "url": "https://store.pangaea.de/Publications/ObuJ-etal_2019/UiO_PEX_PERPROB_5.0_20181205_2000_2017_ANT.zip",
+     "citation": "Obu, J. et al. (2020). Pan-Antarctic map of near-surface permafrost temperatures at 1 km2 scale. The Cryosphere 14, 497-519. Data: doi:10.1594/PANGAEA.902576 (title to verify)",
+     "licence": "CC BY 4.0",
+     "block_factor": 2
+    }
+   ],
+   "source_resolves": true,
+   "filter_rule": {
+    "pass_if": "value >= 0.5",
+    "meaning": "discontinuous or continuous permafrost zone (Obu et al. zonation: continuous >= 0.9, discontinuous 0.5-0.9, sporadic 0.1-0.5, isolated < 0.1)",
+    "default_threshold_note": "0.5 is this build's default; the user may choose 0.1 (any sporadic permafrost) or 0.9",
+    "unknown_if": "value is NaN or support < 0.5",
+    "three_states": "pass / fail / unknown; unknown is never treated as fail"
+   },
+   "coverage_note": "Northern Hemisphere north of ~25 N plus Antarctic ice-free ground. The Andes, other southern mountains and the tropics are NOT covered: unknown there, never fail.",
+   "purpose": "frozen-ground screen for Erebus Montes, Deuteronilus Mensae and lunar cold-trap targets",
+   "binning": "block-sum by an integer factor (sum and valid count kept apart), then bin block centres to HEALPix NESTED; cos(lat) weights on geographic grids, unit weights on polar stereographic grids. Every valued pixel is BINNED.",
+   "matching_eligible": false,
+   "matching_eligible_reason": "PERMANENT. A FILTER is Earth-only and is applied after ranking; the Moon and Mars have no counterpart. Never a dimension.",
+   "decision": "Sherozbek, 13 Dec 2026, from the variable catalogue (Literature/reports/Analogue variable catalogue.md)",
+   "validation": {
+    "name": "earth_filter_permafrost",
+    "units": "permafrost probability, 0-1 (mean of the 1 km PERPROB)",
+    "n_pixels": 12582912,
+    "dtype": "float32",
+    "n_valid": 1759255,
+    "range_gate_stated_in_advance": [
+     0.0,
+     1.0
+    ],
+    "pixels_outside_stated_gate": 0,
+    "range_gate_pass": true,
+    "coverage_gate": {
+     "global": {
+      "pixels": 12582912,
+      "pct_valued": 13.981,
+      "pct_pass": 2.73,
+      "pct_fail": 10.691,
+      "pct_unknown": 86.579
+     },
+     "lat_gt_60N": {
+      "pixels": 843700,
+      "pct_valued": 47.08,
+      "pct_pass": 30.412,
+      "pct_fail": 13.628,
+      "pct_unknown": 55.96
+     },
+     "lat_60S_to_60N": {
+      "pixels": 10895512,
+      "pct_valued": 12.351,
+      "pct_pass": 0.769,
+      "pct_fail": 11.292,
+      "pct_unknown": 87.94
+     },
+     "lat_lt_60S": {
+      "pixels": 843700,
+      "pct_valued": 1.932,
+      "pct_pass": 0.377,
+      "pct_fail": 0.0,
+      "pct_unknown": 99.623
+     },
+     "reference_population": {
+      "pixels": 3258022,
+      "pct_valued": 51.935,
+      "pct_pass": 10.34,
+      "pct_fail": 41.055,
+      "pct_unknown": 48.604
+     }
+    },
+    "support_gate": {
+     "p5": 0.6388888955116272,
+     "p50": 1.0,
+     "pixels_below_min": 70457
+    },
+    "spot_checks": [
+     {
+      "place": "Yakutsk, Siberia",
+      "lat": 62.03,
+      "lon": 129.73,
+      "value": 0.9802,
+      "support": 1.0,
+      "expected": "pass",
+      "got": "pass",
+      "ok": true
+     },
+     {
+      "place": "McMurdo Dry Valleys",
+      "lat": -77.55,
+      "lon": 161.6,
+      "value": 1.0,
+      "support": 1.0,
+      "expected": "pass",
+      "got": "pass",
+      "ok": true
+     },
+     {
+      "place": "Madrid, Spain (inside the NH map, no permafrost)",
+      "lat": 40.42,
+      "lon": -3.7,
+      "value": 0.0,
+      "support": 1.0,
+      "expected": "fail",
+      "got": "fail",
+      "ok": true
+     },
+     {
+      "place": "Amazon (Manaus), outside both maps",
+      "lat": -3.1,
+      "lon": -60.0,
+      "value": null,
+      "support": null,
+      "expected": "unknown",
+      "got": "unknown",
+      "ok": true
+     }
+    ],
+    "spot_checks_pass": true,
+    "matching_eligible": false
+   },
+   "elapsed_s": 90.1,
+   "peak_rss_gib": 1.316680908203125,
+   "build_utc": "2026-12-14T05:06:38Z"
+  },
+  "earth_filter_aridity_index": {
+   "phase": "F",
+   "body": "earth",
+   "variable": "filter_aridity_index",
+   "role": "filter",
+   "units": "aridity index P/PET, dimensionless (mean of 30 arc-second AI)",
+   "nside": 1024,
+   "order": "nested",
+   "file": "cube/healpix/earth_filter_aridity_index_nside1024.npy",
+   "support_file": "cube/healpix/earth_filter_aridity_index_support_nside1024.npy",
+   "provenance_file": "cube/healpix/earth_filter_aridity_index_provenance_nside1024.npy",
+   "provenance_encoding": "cube/provenance_encoding.json",
+   "provenance_encoding_name": "cube_provenance_v1",
+   "sources": [
+    {
+     "file": "sources/aridity_v31/Global-AI_ET0__annual_v3_1.zip",
+     "extracted": "sources/aridity_v31/ai_v31_yr.tif",
+     "bytes": 645783906,
+     "sha1": "20ca3caaeae68047340c5017dc97bd57131f6df8",
+     "url": "https://ndownloader.figshare.com/files/56300327",
+     "citation": "Zomer, R. J., Xu, J. & Trabucco, A. (2022). Version 3 of the Global Aridity Index and Potential Evapotranspiration Database. Scientific Data 9, 409. Data v3.1 (2025): doi:10.6084/m9.figshare.7504448",
+     "licence": "non-commercial use (figshare description)",
+     "block_factor": 2
+    }
+   ],
+   "source_resolves": true,
+   "filter_rule": {
+    "pass_if": "value < 0.03",
+    "meaning": "hyper-arid, by the dataset's own Readme (v3.1, Table 2, after UNEP 1997): hyper-arid < 0.03, arid 0.03-0.2, semi-arid 0.2-0.5, dry sub-humid 0.5-0.65, humid > 0.65",
+    "default_threshold_note": "0.03 = hyper-arid; 0.2 includes arid",
+    "unknown_if": "value is NaN or support < 0.5",
+    "three_states": "pass / fail / unknown; unknown is never treated as fail"
+   },
+   "coverage_note": "90 N to 60 S. Antarctica has no value: unknown, never fail.",
+   "purpose": "dryness screen; dryness is the controlling factor in the Atacama (Navarro-Gonzalez et al. 2003)",
+   "binning": "block-sum by an integer factor (sum and valid count kept apart), then bin block centres to HEALPix NESTED; cos(lat) weights on geographic grids, unit weights on polar stereographic grids. Every valued pixel is BINNED.",
+   "matching_eligible": false,
+   "matching_eligible_reason": "PERMANENT. A FILTER is Earth-only and is applied after ranking; the Moon and Mars have no counterpart. Never a dimension.",
+   "decision": "Sherozbek, 13 Dec 2026, from the variable catalogue (Literature/reports/Analogue variable catalogue.md)",
+   "validation": {
+    "name": "earth_filter_aridity_index",
+    "units": "aridity index P/PET, dimensionless (mean of 30 arc-second AI)",
+    "n_pixels": 12582912,
+    "dtype": "float32",
+    "n_valid": 3398628,
+    "range_gate_stated_in_advance": [
+     0.0,
+     6.5534
+    ],
+    "pixels_outside_stated_gate": 0,
+    "range_gate_pass": true,
+    "coverage_gate": {
+     "global": {
+      "pixels": 12582912,
+      "pct_valued": 27.01,
+      "pct_pass": 1.962,
+      "pct_fail": 24.445,
+      "pct_unknown": 73.593
+     },
+     "lat_gt_60N": {
+      "pixels": 843700,
+      "pct_valued": 52.114,
+      "pct_pass": 0.039,
+      "pct_fail": 49.67,
+      "pct_unknown": 50.291
+     },
+     "lat_60S_to_60N": {
+      "pixels": 10895512,
+      "pct_valued": 27.157,
+      "pct_pass": 2.263,
+      "pct_fail": 24.384,
+      "pct_unknown": 73.353
+     },
+     "lat_lt_60S": {
+      "pixels": 843700,
+      "pct_valued": 0.0,
+      "pct_pass": 0.0,
+      "pct_fail": 0.0,
+      "pct_unknown": 100.0
+     },
+     "reference_population": {
+      "pixels": 3258022,
+      "pct_valued": 99.962,
+      "pct_pass": 7.569,
+      "pct_fail": 92.33,
+      "pct_unknown": 0.102
+     }
+    },
+    "support_gate": {
+     "p5": 1.0,
+     "p50": 1.0,
+     "pixels_below_min": 75895
+    },
+    "spot_checks": [
+     {
+      "place": "Atacama, Yungay",
+      "lat": -24.08,
+      "lon": -69.92,
+      "value": 0.0,
+      "support": 1.0,
+      "expected": "pass",
+      "got": "pass",
+      "ok": true
+     },
+     {
+      "place": "Sahara (Hoggar foreland)",
+      "lat": 23.0,
+      "lon": 10.0,
+      "value": 0.0052,
+      "support": 1.0,
+      "expected": "pass",
+      "got": "pass",
+      "ok": true
+     },
+     {
+      "place": "Amazon (Manaus)",
+      "lat": -3.1,
+      "lon": -60.0,
+      "value": 1.9352,
+      "support": 1.0,
+      "expected": "fail",
+      "got": "fail",
+      "ok": true
+     },
+     {
+      "place": "McMurdo Dry Valleys",
+      "lat": -77.55,
+      "lon": 161.6,
+      "value": null,
+      "support": null,
+      "expected": "unknown",
+      "got": "unknown",
+      "ok": true
+     }
+    ],
+    "spot_checks_pass": true,
+    "matching_eligible": false
+   },
+   "elapsed_s": 61.3,
+   "peak_rss_gib": 1.3765983581542969,
+   "build_utc": "2026-12-14T05:13:24Z"
+  },
+  "earth_filter_saline_fraction": {
+   "phase": "F",
+   "body": "earth",
+   "variable": "filter_saline_fraction",
+   "role": "filter",
+   "units": "share of the pixel's 250 m cells in a salt-affected class (codes 1-4 of Ivushkin 2016), 0-1",
+   "nside": 1024,
+   "order": "nested",
+   "file": "cube/healpix/earth_filter_saline_fraction_nside1024.npy",
+   "support_file": "cube/healpix/earth_filter_saline_fraction_support_nside1024.npy",
+   "provenance_file": "cube/healpix/earth_filter_saline_fraction_provenance_nside1024.npy",
+   "provenance_encoding": "cube/provenance_encoding.json",
+   "provenance_encoding_name": "cube_provenance_v1",
+   "evidence_file": "cube/healpix/earth_filter_saline_fraction_evidence_nside1024.npy",
+   "evidence_codes": "0 none, 1 salinity map (value >= 0.5, support >= 0.5), 2 GLiM evaporite, 3 both; state = pass if evidence > 0 else unknown",
+   "sources": [
+    {
+     "file": "sources/ivushkin_salinity/salmap2016.vrt",
+     "extracted": null,
+     "bytes": 7178,
+     "sha1": "c636ef92f8269460841a170295d189ba59a44374",
+     "url": "https://files.isric.org/public/global_soil_salinity/salmap2016.vrt",
+     "citation": "Ivushkin, K. et al. (2019). Global mapping of soil salinity change. Remote Sensing of Environment 231, 111260. Data: ISRIC, year 2016",
+     "licence": "CC BY 4.0",
+     "block_factor": 6
+    }
+   ],
+   "source_resolves": true,
+   "filter_rule": {
+    "pass_if": "value >= 0.5",
+    "or_pass_if": "GLiM level-1 class of the pixel is 'ev' (evaporites), from earth_lithology_l1",
+    "meaning": "KNOWN saline or evaporite ground. POSITIVE-ONLY: the state is pass or unknown, NEVER fail, because both sources miss well-known salt flats (Lake Eyre, Aral floor, Qaidam and Danakil salt plains).",
+    "class_bounds_note": "the ECe bounds of codes 1-4 are not stated in the file or the ISRIC record; codes >= 1 are taken as salt-affected because their area matches the paper's total (unverified against the paper's table)",
+    "default_threshold_note": "0.5 is this build's default; user decision 14 Dec 2026: positive-only",
+    "unknown_if": "no positive evidence",
+    "three_states": "POSITIVE-ONLY: pass / unknown, never fail"
+   },
+   "coverage_note": "positive evidence only. 'unknown' covers both 'not saline' and 'not mapped': the source cannot tell them apart.",
+   "purpose": "saline/evaporite screen for chloride and sulphate targets",
+   "binning": "block-sum by an integer factor (sum and valid count kept apart), then bin block centres to HEALPix NESTED; cos(lat) weights on geographic grids, unit weights on polar stereographic grids. Every valued pixel is BINNED.",
+   "matching_eligible": false,
+   "matching_eligible_reason": "PERMANENT. A FILTER is Earth-only and is applied after ranking; the Moon and Mars have no counterpart. Never a dimension.",
+   "decision": "Sherozbek, 13 Dec 2026, from the variable catalogue (Literature/reports/Analogue variable catalogue.md)",
+   "validation": {
+    "name": "earth_filter_saline_fraction",
+    "units": "share of the pixel's 250 m cells in a salt-affected class (codes 1-4 of Ivushkin 2016), 0-1",
+    "n_pixels": 12582912,
+    "dtype": "float32",
+    "n_valid": 12575988,
+    "range_gate_stated_in_advance": [
+     0.0,
+     1.0
+    ],
+    "pixels_outside_stated_gate": 0,
+    "range_gate_pass": true,
+    "coverage_gate": {
+     "global": {
+      "pixels": 12582912,
+      "pct_valued": 99.945,
+      "pct_pass": 2.114,
+      "pct_fail": 0.0,
+      "pct_unknown": 97.886
+     },
+     "lat_gt_60N": {
+      "pixels": 843700,
+      "pct_valued": 99.531,
+      "pct_pass": 0.009,
+      "pct_fail": 0.0,
+      "pct_unknown": 99.991
+     },
+     "lat_60S_to_60N": {
+      "pixels": 10895512,
+      "pct_valued": 100.0,
+      "pct_pass": 2.441,
+      "pct_fail": 0.0,
+      "pct_unknown": 97.559
+     },
+     "lat_lt_60S": {
+      "pixels": 843700,
+      "pct_valued": 99.649,
+      "pct_pass": 0.0,
+      "pct_fail": 0.0,
+      "pct_unknown": 100.0
+     },
+     "reference_population": {
+      "pixels": 3258022,
+      "pct_valued": 100.0,
+      "pct_pass": 8.132,
+      "pct_fail": 0.0,
+      "pct_unknown": 91.868
+     }
+    },
+    "support_gate": {
+     "p5": 1.0,
+     "p50": 1.0,
+     "pixels_below_min": 0
+    },
+    "spot_checks": [
+     {
+      "place": "Salar de Uyuni (via GLiM evaporite)",
+      "lat": -20.2,
+      "lon": -67.5,
+      "value": 0.0,
+      "support": 1.0,
+      "expected": "pass",
+      "got": "pass",
+      "ok": true
+     },
+     {
+      "place": "Salar de Atacama (via GLiM evaporite)",
+      "lat": -23.5,
+      "lon": -68.25,
+      "value": 0.0,
+      "support": 1.0,
+      "expected": "pass",
+      "got": "pass",
+      "ok": true
+     },
+     {
+      "place": "Lake Eyre (missed by both sources)",
+      "lat": -28.4,
+      "lon": 137.3,
+      "value": 0.0,
+      "support": 1.0,
+      "expected": "unknown",
+      "got": "unknown",
+      "ok": true
+     },
+     {
+      "place": "Amazon (Manaus): never fail",
+      "lat": -3.1,
+      "lon": -60.0,
+      "value": 0.0,
+      "support": 1.0,
+      "expected": "unknown",
+      "got": "unknown",
+      "ok": true
+     }
+    ],
+    "spot_checks_pass": true,
+    "matching_eligible": false
+   },
+   "elapsed_s": 1285.9,
+   "peak_rss_gib": 1.7313652038574219,
+   "build_utc": "2026-12-14T05:59:27Z"
+  },
+  "earth_filter_bare_fraction": {
+   "phase": "F",
+   "body": "earth",
+   "variable": "filter_bare_fraction",
+   "role": "filter",
+   "units": "bare / sparse-vegetation cover, percent of the pixel (mean of 100 m cover fraction)",
+   "nside": 1024,
+   "order": "nested",
+   "file": "cube/healpix/earth_filter_bare_fraction_nside1024.npy",
+   "support_file": "cube/healpix/earth_filter_bare_fraction_support_nside1024.npy",
+   "provenance_file": "cube/healpix/earth_filter_bare_fraction_provenance_nside1024.npy",
+   "provenance_encoding": "cube/provenance_encoding.json",
+   "provenance_encoding_name": "cube_provenance_v1",
+   "sources": [
+    {
+     "file": "sources/cgls_bare/PROBAV_LC100_global_v3.0.1_2019-nrt_Bare-CoverFraction-layer_EPSG-4326.tif",
+     "extracted": null,
+     "bytes": 3204609492,
+     "sha1": "not computed (> 2 GB)",
+     "url": "https://zenodo.org/api/records/3939050/files/PROBAV_LC100_global_v3.0.1_2019-nrt_Bare-CoverFraction-layer_EPSG-4326.tif/content",
+     "citation": "Buchhorn, M. et al. (2020). Copernicus Global Land Service: Land Cover 100m: collection 3: epoch 2019: Globe (V3.0.1). Zenodo, doi:10.5281/zenodo.3939050",
+     "licence": "CC BY 4.0",
+     "block_factor": 12
+    }
+   ],
+   "source_resolves": true,
+   "filter_rule": {
+    "pass_if": "value >= 50",
+    "meaning": "mostly bare ground",
+    "default_threshold_note": "50 % is this build's default",
+    "unknown_if": "value is NaN or support < 0.5",
+    "three_states": "pass / fail / unknown; unknown is never treated as fail"
+   },
+   "coverage_note": "80 N to 60 S. Antarctica has no value: unknown, never fail.",
+   "purpose": "bare-ground screen: vegetation has no Moon or Mars counterpart",
+   "binning": "block-sum by an integer factor (sum and valid count kept apart), then bin block centres to HEALPix NESTED; cos(lat) weights on geographic grids, unit weights on polar stereographic grids. Every valued pixel is BINNED.",
+   "matching_eligible": false,
+   "matching_eligible_reason": "PERMANENT. A FILTER is Earth-only and is applied after ranking; the Moon and Mars have no counterpart. Never a dimension.",
+   "decision": "Sherozbek, 13 Dec 2026, from the variable catalogue (Literature/reports/Analogue variable catalogue.md)",
+   "validation": {
+    "name": "earth_filter_bare_fraction",
+    "units": "bare / sparse-vegetation cover, percent of the pixel (mean of 100 m cover fraction)",
+    "n_pixels": 12582912,
+    "dtype": "float32",
+    "n_valid": 3397322,
+    "range_gate_stated_in_advance": [
+     0.0,
+     100.0
+    ],
+    "pixels_outside_stated_gate": 0,
+    "range_gate_pass": true,
+    "coverage_gate": {
+     "global": {
+      "pixels": 12582912,
+      "pct_valued": 26.999,
+      "pct_pass": 3.951,
+      "pct_fail": 22.373,
+      "pct_unknown": 73.675
+     },
+     "lat_gt_60N": {
+      "pixels": 843700,
+      "pct_valued": 50.783,
+      "pct_pass": 1.341,
+      "pct_fail": 47.068,
+      "pct_unknown": 51.591
+     },
+     "lat_60S_to_60N": {
+      "pixels": 10895512,
+      "pct_valued": 27.249,
+      "pct_pass": 4.46,
+      "pct_fail": 22.194,
+      "pct_unknown": 73.347
+     },
+     "lat_lt_60S": {
+      "pixels": 843700,
+      "pct_valued": 0.0,
+      "pct_pass": 0.0,
+      "pct_fail": 0.0,
+      "pct_unknown": 100.0
+     },
+     "reference_population": {
+      "pixels": 3258022,
+      "pct_valued": 99.67,
+      "pct_pass": 15.198,
+      "pct_fail": 84.362,
+      "pct_unknown": 0.44
+     }
+    },
+    "support_gate": {
+     "p5": 1.0,
+     "p50": 1.0,
+     "pixels_below_min": 84893
+    },
+    "spot_checks": [
+     {
+      "place": "Atacama, Yungay",
+      "lat": -24.08,
+      "lon": -69.92,
+      "value": 71.0928,
+      "support": 1.0,
+      "expected": "pass",
+      "got": "pass",
+      "ok": true
+     },
+     {
+      "place": "Sahara (Hoggar foreland)",
+      "lat": 23.0,
+      "lon": 10.0,
+      "value": 99.8145,
+      "support": 1.0,
+      "expected": "pass",
+      "got": "pass",
+      "ok": true
+     },
+     {
+      "place": "Amazon (Manaus)",
+      "lat": -3.1,
+      "lon": -60.0,
+      "value": 0.0773,
+      "support": 1.0,
+      "expected": "fail",
+      "got": "fail",
+      "ok": true
+     },
+     {
+      "place": "McMurdo Dry Valleys",
+      "lat": -77.55,
+      "lon": 161.6,
+      "value": null,
+      "support": null,
+      "expected": "unknown",
+      "got": "unknown",
+      "ok": true
+     }
+    ],
+    "spot_checks_pass": true,
+    "matching_eligible": false
+   },
+   "elapsed_s": 8676.6,
+   "peak_rss_gib": 1.3022346496582031,
+   "build_utc": "2026-12-14T08:00:54Z"
+  },
+  "earth_filter_uvb_dose": {
+   "phase": "F",
+   "body": "earth",
+   "variable": "filter_uvb_dose",
+   "role": "filter",
+   "units": "annual mean erythemal UV-B daily dose, J m-2 day-1 (glUV UVB1, 2004-2013)",
+   "nside": 1024,
+   "order": "nested",
+   "file": "cube/healpix/earth_filter_uvb_dose_nside1024.npy",
+   "support_file": "cube/healpix/earth_filter_uvb_dose_support_nside1024.npy",
+   "provenance_file": "cube/healpix/earth_filter_uvb_dose_provenance_nside1024.npy",
+   "provenance_encoding": "cube/provenance_encoding.json",
+   "provenance_encoding_name": "cube_provenance_v1",
+   "evidence_file": null,
+   "evidence_codes": null,
+   "sources": [
+    {
+     "file": "sources/gluv_uv/56459_UVB1_Annual_Mean_UV-B.asc",
+     "extracted": null,
+     "bytes": 17500530,
+     "sha1": "e670c4a29f51944e9d784c580a2edfb24b031557",
+     "url": "https://www.ufz.de/export/data/443/56459_UVB1_Annual_Mean_UV-B.asc",
+     "citation": "Beckmann, M. et al. (2014). glUV: a global UV-B radiation dataset for macroecological studies. Methods in Ecology and Evolution 5, 372-383. doi:10.1111/2041-210X.12168",
+     "licence": "no licence stated; the site asks for citation (check before redistribution)",
+     "block_factor": 1
+    }
+   ],
+   "source_resolves": true,
+   "filter_rule": {
+    "pass_if": "value >= 5700",
+    "meaning": "strong sunlight: the top 10 % of Earth's land (90th percentile of the reference population, 5,700.3, measured 14 Dec 2026 before the build)",
+    "default_threshold_note": "5700 = top 10 % of land; Yungay (5,667) sits just below it",
+    "unknown_if": "value is NaN or support < 0.5",
+    "three_states": "pass / fail / unknown; unknown is never treated as fail"
+   },
+   "coverage_note": "global including the oceans and Antarctica; 0.25 deg source, so neighbouring pixels share a value. Earth's ozone removes UV-C, which the Moon and Mars receive: no Earth value approaches theirs.",
+   "purpose": "strong-sunlight screen for material, instrument and microbial UV tests (Atacama literature, entry 8)",
+   "binning": "SAMPLED: each pixel takes the 0.25 deg source cell under its centre (source coarser than the pixel); neighbouring pixels share a value; every valued pixel is COPIED.",
+   "matching_eligible": false,
+   "matching_eligible_reason": "PERMANENT. A FILTER is Earth-only and is applied after ranking; the Moon and Mars have no counterpart. Never a dimension.",
+   "decision": "Sherozbek, 14 Dec 2026 (\"let's do then\"), after literature entry 8",
+   "validation": {
+    "name": "earth_filter_uvb_dose",
+    "units": "annual mean erythemal UV-B daily dose, J m-2 day-1 (glUV UVB1, 2004-2013)",
+    "n_pixels": 12582912,
+    "dtype": "float32",
+    "n_valid": 12582912,
+    "range_gate_stated_in_advance": [
+     0.0,
+     10000.0
+    ],
+    "pixels_outside_stated_gate": 0,
+    "range_gate_pass": true,
+    "coverage_gate": {
+     "global": {
+      "pixels": 12582912,
+      "pct_valued": 100.0,
+      "pct_pass": 13.403,
+      "pct_fail": 86.597,
+      "pct_unknown": 0.0
+     },
+     "lat_gt_60N": {
+      "pixels": 843700,
+      "pct_valued": 100.0,
+      "pct_pass": 0.0,
+      "pct_fail": 100.0,
+      "pct_unknown": 0.0
+     },
+     "lat_60S_to_60N": {
+      "pixels": 10895512,
+      "pct_valued": 100.0,
+      "pct_pass": 15.479,
+      "pct_fail": 84.521,
+      "pct_unknown": 0.0
+     },
+     "lat_lt_60S": {
+      "pixels": 843700,
+      "pct_valued": 100.0,
+      "pct_pass": 0.0,
+      "pct_fail": 100.0,
+      "pct_unknown": 0.0
+     },
+     "reference_population": {
+      "pixels": 3258022,
+      "pct_valued": 100.0,
+      "pct_pass": 10.013,
+      "pct_fail": 89.987,
+      "pct_unknown": 0.0
+     }
+    },
+    "support_gate": {
+     "p5": 1.0,
+     "p50": 1.0,
+     "pixels_below_min": 0
+    },
+    "spot_checks": [
+     {
+      "place": "Altiplano, 18.13 S 69.21 W (raw 7,715)",
+      "lat": -18.13,
+      "lon": -69.21,
+      "value": 7714.6064,
+      "support": 1.0,
+      "expected": "pass",
+      "got": "pass",
+      "ok": true
+     },
+     {
+      "place": "Madrid, Spain (raw 2,826)",
+      "lat": 40.42,
+      "lon": -3.7,
+      "value": 2825.8296,
+      "support": 1.0,
+      "expected": "fail",
+      "got": "fail",
+      "ok": true
+     },
+     {
+      "place": "Amazon (Manaus) (raw 5,397)",
+      "lat": -3.1,
+      "lon": -60.0,
+      "value": 5295.9819,
+      "support": 1.0,
+      "expected": "fail",
+      "got": "fail",
+      "ok": true
+     },
+     {
+      "place": "McMurdo Dry Valleys (raw 1,462)",
+      "lat": -77.55,
+      "lon": 161.6,
+      "value": 1462.0454,
+      "support": 1.0,
+      "expected": "fail",
+      "got": "fail",
+      "ok": true
+     }
+    ],
+    "spot_checks_pass": true,
+    "matching_eligible": false
+   },
+   "elapsed_s": 9.2,
+   "peak_rss_gib": 1.0866546630859375,
+   "build_utc": "2026-12-14T10:26:13Z"
   }
  },
- "updated_utc": "2026-11-11T07:03:30Z"
+ "updated_utc": "2026-12-15T17:26:37Z"
 }

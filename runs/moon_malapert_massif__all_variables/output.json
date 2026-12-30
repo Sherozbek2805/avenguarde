@@ -1,8 +1,8 @@
 {
- "contract_version": "2.4",
+ "contract_version": "2.5",
  "run": {
-  "code_version": "b4b857a+engine-uncommitted",
-  "run_utc": "2026-11-14T06:58:37Z",
+  "code_version": "2bdb726+engine-uncommitted",
+  "run_utc": "2026-12-28T23:07:41Z",
   "target": {
    "body": "moon",
    "name": "Malapert Massif",
@@ -16,45 +16,13 @@
    },
    "cells": 6,
    "cells_distinct": 6,
-   "spread": 3.9449,
+   "spread": 3.0082,
    "abs_lat_range": [
     85.8,
     86.16
    ]
   },
   "variables": [
-   {
-    "name": "slope",
-    "group": "terrain",
-    "units": "degrees",
-    "modelled": false,
-    "weak": false,
-    "ranked": true
-   },
-   {
-    "name": "roughness_5.25km",
-    "group": "terrain",
-    "units": "m",
-    "modelled": false,
-    "weak": false,
-    "ranked": true
-   },
-   {
-    "name": "roughness_10.5km",
-    "group": "terrain",
-    "units": "m",
-    "modelled": false,
-    "weak": false,
-    "ranked": true
-   },
-   {
-    "name": "roughness_21km",
-    "group": "terrain",
-    "units": "m",
-    "modelled": false,
-    "weak": false,
-    "ranked": true
-   },
    {
     "name": "roughness_42km",
     "group": "terrain",
@@ -122,7 +90,7 @@
   ],
   "groups": {
    "terrain": {
-    "n_variables": 8
+    "n_variables": 4
    },
    "thermal": {
     "n_variables": 2
@@ -142,10 +110,6 @@
    "rule": "A variable is left out of the ranking, and reported as one of Earth's limits, when the median of the target's cells lies outside the whole range of Earth's reference population in physical units.",
    "ranking_set": "earth_moon",
    "ranked_variables": [
-    "slope",
-    "roughness_5.25km",
-    "roughness_10.5km",
-    "roughness_21km",
     "roughness_42km",
     "tpi_21km",
     "tpi_7km",
@@ -159,11 +123,11 @@
     {
      "variable": "temp_level",
      "units": "K",
-     "target_median": 180.689,
+     "target_median": 165.475,
      "earth_min": 232.141,
      "earth_max": 314.276,
      "side": "below Earth's range",
-     "gap": 51.452,
+     "gap": 66.666,
      "share_of_target_cells_outside": 1.0
     },
     {
@@ -182,45 +146,146 @@
    0.01,
    0.05
   ],
-  "distance": "mahalanobis_whitened",
+  "distance": "euclidean_groupwise_whitened",
   "scale": "minmax",
   "eigen_floor": 0.1,
-  "floored_directions": 4,
-  "d_bar_earth": 3.7247,
-  "d_bar_target": 14.6936,
-  "dims_used": 12,
+  "floored_directions": 0,
+  "d_bar_earth": 3.5326,
+  "d_bar_target": 10.6265,
+  "dims_used": 8,
   "verdict_thresholds": {
    "agrees_below": 0.1,
    "differs_above": 0.25
   },
   "site_rule": "patches_of_top_share",
   "site_top_share": 0.01,
-  "patches_total": 4343,
+  "patches_total": 3606,
+  "earth_filters": {
+   "applied": "after ranking; never changes a DI, a rank, a patch or the order of the sites",
+   "unknown_rule": "missing data is unknown, never fail; saline is positive-only (pass or unknown)",
+   "support_min": 0.5,
+   "filters": [
+    {
+     "name": "permafrost",
+     "layer": "earth_filter_permafrost",
+     "rule": {
+      "pass_if": "value >= 0.5",
+      "meaning": "discontinuous or continuous permafrost zone (Obu et al. zonation: continuous >= 0.9, discontinuous 0.5-0.9, sporadic 0.1-0.5, isolated < 0.1)",
+      "default_threshold_note": "0.5 is this build's default; the user may choose 0.1 (any sporadic permafrost) or 0.9",
+      "unknown_if": "value is NaN or support < 0.5",
+      "three_states": "pass / fail / unknown; unknown is never treated as fail"
+     },
+     "units": "permafrost probability, 0-1 (mean of the 1 km PERPROB)",
+     "positive_only": false,
+     "coverage": "Northern Hemisphere north of ~25 N plus Antarctic ice-free ground. The Andes, other southern mountains and the tropics are NOT covered: unknown there, never fail.",
+     "sources": [
+      "Obu, J. et al. (2019). Northern Hemisphere permafrost map based on TTOP modelling for 2000-2016 at 1 km2 scale. Earth-Science Reviews 193, 299-316. Data: doi:10.1594/PANGAEA.888600",
+      "Obu, J. et al. (2020). Pan-Antarctic map of near-surface permafrost temperatures at 1 km2 scale. The Cryosphere 14, 497-519. Data: doi:10.1594/PANGAEA.902576 (title to verify)"
+     ]
+    },
+    {
+     "name": "aridity",
+     "layer": "earth_filter_aridity_index",
+     "rule": {
+      "pass_if": "value < 0.03",
+      "meaning": "hyper-arid, by the dataset's own Readme (v3.1, Table 2, after UNEP 1997): hyper-arid < 0.03, arid 0.03-0.2, semi-arid 0.2-0.5, dry sub-humid 0.5-0.65, humid > 0.65",
+      "default_threshold_note": "0.03 = hyper-arid; 0.2 includes arid",
+      "unknown_if": "value is NaN or support < 0.5",
+      "three_states": "pass / fail / unknown; unknown is never treated as fail"
+     },
+     "units": "aridity index P/PET, dimensionless (mean of 30 arc-second AI)",
+     "positive_only": false,
+     "coverage": "90 N to 60 S. Antarctica has no value: unknown, never fail.",
+     "sources": [
+      "Zomer, R. J., Xu, J. & Trabucco, A. (2022). Version 3 of the Global Aridity Index and Potential Evapotranspiration Database. Scientific Data 9, 409. Data v3.1 (2025): doi:10.6084/m9.figshare.7504448"
+     ]
+    },
+    {
+     "name": "bare_ground",
+     "layer": "earth_filter_bare_fraction",
+     "rule": {
+      "pass_if": "value >= 50",
+      "meaning": "mostly bare ground",
+      "default_threshold_note": "50 % is this build's default",
+      "unknown_if": "value is NaN or support < 0.5",
+      "three_states": "pass / fail / unknown; unknown is never treated as fail"
+     },
+     "units": "bare / sparse-vegetation cover, percent of the pixel (mean of 100 m cover fraction)",
+     "positive_only": false,
+     "coverage": "80 N to 60 S. Antarctica has no value: unknown, never fail.",
+     "sources": [
+      "Buchhorn, M. et al. (2020). Copernicus Global Land Service: Land Cover 100m: collection 3: epoch 2019: Globe (V3.0.1). Zenodo, doi:10.5281/zenodo.3939050"
+     ]
+    },
+    {
+     "name": "saline",
+     "layer": "earth_filter_saline_fraction",
+     "rule": {
+      "pass_if": "value >= 0.5",
+      "or_pass_if": "GLiM level-1 class of the pixel is 'ev' (evaporites), from earth_lithology_l1",
+      "meaning": "KNOWN saline or evaporite ground. POSITIVE-ONLY: the state is pass or unknown, NEVER fail, because both sources miss well-known salt flats (Lake Eyre, Aral floor, Qaidam and Danakil salt plains).",
+      "class_bounds_note": "the ECe bounds of codes 1-4 are not stated in the file or the ISRIC record; codes >= 1 are taken as salt-affected because their area matches the paper's total (unverified against the paper's table)",
+      "default_threshold_note": "0.5 is this build's default; user decision 14 Dec 2026: positive-only",
+      "unknown_if": "no positive evidence",
+      "three_states": "POSITIVE-ONLY: pass / unknown, never fail"
+     },
+     "units": "share of the pixel's 250 m cells in a salt-affected class (codes 1-4 of Ivushkin 2016), 0-1",
+     "positive_only": true,
+     "coverage": "positive evidence only. 'unknown' covers both 'not saline' and 'not mapped': the source cannot tell them apart.",
+     "sources": [
+      "Ivushkin, K. et al. (2019). Global mapping of soil salinity change. Remote Sensing of Environment 231, 111260. Data: ISRIC, year 2016"
+     ]
+    },
+    {
+     "name": "uv",
+     "layer": "earth_filter_uvb_dose",
+     "rule": {
+      "pass_if": "value >= 5700",
+      "meaning": "strong sunlight: the top 10 % of Earth's land (90th percentile of the reference population, 5,700.3, measured 14 Dec 2026 before the build)",
+      "default_threshold_note": "5700 = top 10 % of land; Yungay (5,667) sits just below it",
+      "unknown_if": "value is NaN or support < 0.5",
+      "three_states": "pass / fail / unknown; unknown is never treated as fail"
+     },
+     "units": "annual mean erythemal UV-B daily dose, J m-2 day-1 (glUV UVB1, 2004-2013)",
+     "positive_only": false,
+     "coverage": "global including the oceans and Antarctica; 0.25 deg source, so neighbouring pixels share a value. Earth's ozone removes UV-C, which the Moon and Mars receive: no Earth value approaches theirs.",
+     "sources": [
+      "Beckmann, M. et al. (2014). glUV: a global UV-B radiation dataset for macroecological studies. Methods in Ecology and Evolution 5, 372-383. doi:10.1111/2041-210X.12168"
+     ]
+    }
+   ],
+   "best_share_cells": 32455,
+   "best_share_states": {
+    "permafrost": {
+     "pass": 0.2301,
+     "fail": 0.3681,
+     "unknown": 0.4018
+    },
+    "aridity": {
+     "pass": 0.164,
+     "fail": 0.8355,
+     "unknown": 0.0005
+    },
+    "bare_ground": {
+     "pass": 0.655,
+     "fail": 0.3444,
+     "unknown": 0.0006
+    },
+    "saline": {
+     "pass": 0.0265,
+     "fail": 0.0,
+     "unknown": 0.9735
+    },
+    "uv": {
+     "pass": 0.4516,
+     "fail": 0.5484,
+     "unknown": 0.0
+    }
+   }
+  },
   "reference_population": {
    "pixels": 3258022,
    "definition": "Ice-free, water-free land with every used dimension present. Antarctica enters as exposed rock; the ice sheet is excluded from ranking."
-  }
- },
- "null_test": {
-  "B": 1000,
-  "statistic": "minimum di_combined over the Earth sample",
-  "null_source": "live",
-  "band_abs_lat": [
-   83.99,
-   87.99
-  ],
-  "patch_cells": 6,
-  "earth_sample_n": 100000,
-  "seed": 20261114,
-  "di_observed": 9.8295,
-  "null_median": 7.7621,
-  "p": 0.991009,
-  "p_at_floor": false,
-  "positive_control": {
-   "name": "Atacama, Yungay core",
-   "di_observed": 0.6012,
-   "p": 0.000999,
-   "passed": true
   }
  },
  "sites": [
@@ -228,18 +293,18 @@
    "lat": 19.4317,
    "lon": -155.5664,
    "healpix_pixel": 2271635,
-   "di_combined": 9.6268,
-   "di_target": 2.4403,
+   "di_combined": 10.1643,
+   "di_target": 3.3789,
    "di_group": {
-    "terrain": 6.0349,
-    "thermal": 18.653,
+    "terrain": 5.3647,
+    "thermal": 19.2752,
     "composition": 1.4541
    },
    "worst_group": {
     "name": "thermal",
-    "di": 18.653
+    "di": 19.2752
    },
-   "dims_used_here": 12,
+   "dims_used_here": 8,
    "catalogue": {
     "status": "new candidate",
     "name": null,
@@ -258,71 +323,15 @@
    },
    "variables": [
     {
-     "name": "slope",
-     "group": "terrain",
-     "units": "degrees",
-     "earth": 7.0141,
-     "target_median": 14.2059,
-     "earth_position": 0.2446,
-     "target_position": 0.4954,
-     "position_gap": -0.2508,
-     "physical_gap": -7.1918,
-     "verdict": "differs",
-     "modelled": false,
-     "ranked": true
-    },
-    {
-     "name": "roughness_5.25km",
-     "group": "terrain",
-     "units": "m",
-     "earth": 201.3342,
-     "target_median": 421.9385,
-     "earth_position": 0.215,
-     "target_position": 0.4507,
-     "position_gap": -0.2356,
-     "physical_gap": -220.6043,
-     "verdict": "partial",
-     "modelled": false,
-     "ranked": true
-    },
-    {
-     "name": "roughness_10.5km",
-     "group": "terrain",
-     "units": "m",
-     "earth": 379.154,
-     "target_median": 773.2851,
-     "earth_position": 0.241,
-     "target_position": 0.4916,
-     "position_gap": -0.2506,
-     "physical_gap": -394.1311,
-     "verdict": "differs",
-     "modelled": false,
-     "ranked": true
-    },
-    {
-     "name": "roughness_21km",
-     "group": "terrain",
-     "units": "m",
-     "earth": 614.6436,
-     "target_median": 1106.5019,
-     "earth_position": 0.2495,
-     "target_position": 0.4492,
-     "position_gap": -0.1997,
-     "physical_gap": -491.8583,
-     "verdict": "partial",
-     "modelled": false,
-     "ranked": true
-    },
-    {
      "name": "roughness_42km",
      "group": "terrain",
      "units": "m",
      "earth": 813.3231,
-     "target_median": 1546.756,
+     "target_median": 1546.9261,
      "earth_position": 0.269,
      "target_position": 0.5116,
      "position_gap": -0.2426,
-     "physical_gap": -733.4329,
+     "physical_gap": -733.603,
      "verdict": "partial",
      "modelled": false,
      "ranked": true
@@ -332,11 +341,11 @@
      "group": "terrain",
      "units": "m",
      "earth": 544.2099,
-     "target_median": 808.7716,
+     "target_median": 805.8164,
      "earth_position": 0.6646,
-     "target_position": 0.7242,
-     "position_gap": -0.0596,
-     "physical_gap": -264.5617,
+     "target_position": 0.7235,
+     "position_gap": -0.0589,
+     "physical_gap": -261.6065,
      "verdict": "agrees",
      "modelled": false,
      "ranked": true
@@ -346,11 +355,11 @@
      "group": "terrain",
      "units": "m",
      "earth": 81.6015,
-     "target_median": 110.9697,
+     "target_median": 107.7287,
      "earth_position": 0.6761,
-     "target_position": 0.7068,
-     "position_gap": -0.0307,
-     "physical_gap": -29.3682,
+     "target_position": 0.7035,
+     "position_gap": -0.0273,
+     "physical_gap": -26.1273,
      "verdict": "agrees",
      "modelled": false,
      "ranked": true
@@ -374,11 +383,11 @@
      "group": "thermal",
      "units": "K",
      "earth": 289.3737,
-     "target_median": 180.689,
-     "earth_position": 0.9093,
-     "target_position": 0.5132,
-     "position_gap": 0.3961,
-     "physical_gap": 108.6847,
+     "target_median": 165.475,
+     "earth_position": 0.9091,
+     "target_position": 0.4569,
+     "position_gap": 0.4522,
+     "physical_gap": 123.8987,
      "verdict": "differs",
      "modelled": false,
      "ranked": true
@@ -434,13 +443,9 @@
    "partial": [
     "svf_30km",
     "FeO",
-    "roughness_21km",
-    "roughness_5.25km",
     "roughness_42km"
    ],
    "differs": [
-    "roughness_10.5km",
-    "slope",
     "temp_level",
     "temp_range_diurnal"
    ],
@@ -452,7 +457,7 @@
    "worst3": [
     "temp_range_diurnal",
     "temp_level",
-    "slope"
+    "roughness_42km"
    ],
    "use": {
     "succeeds": [
@@ -476,27 +481,7 @@
       "text": "The rock is of the same bulk type as the target's (basalt-like or silica-rich): practise sampling, drilling and contact instruments on it. Composition is a weak variable; check the site's rock in the field."
      }
     ],
-    "fails": [
-     {
-      "key": "slope",
-      "group": "terrain",
-      "label": "Slope",
-      "variables": [
-       "slope"
-      ],
-      "text": "Gradients are different: mobility and landing-slope results from this site do not transfer."
-     },
-     {
-      "key": "relief_local",
-      "group": "terrain",
-      "label": "Relief over 5 to 10 km",
-      "variables": [
-       "roughness_5.25km",
-       "roughness_10.5km"
-      ],
-      "text": "Local relief is different: short-traverse and descent planning from this site does not transfer."
-     }
-    ],
+    "fails": [],
     "beyond_earth": [
      {
       "key": "temperature",
@@ -519,31 +504,59 @@
     ],
     "general": null
    },
+   "earth_filters": {
+    "permafrost": {
+     "value": 0.0,
+     "support": 1.0,
+     "state": "fail"
+    },
+    "aridity": {
+     "value": 0.7422,
+     "support": 1.0,
+     "state": "fail"
+    },
+    "bare_ground": {
+     "value": 86.133,
+     "support": 1.0,
+     "state": "pass"
+    },
+    "saline": {
+     "value": 0.0,
+     "support": 1.0,
+     "state": "unknown",
+     "evidence": null
+    },
+    "uv": {
+     "value": 4257.8306,
+     "support": 1.0,
+     "state": "fail"
+    }
+   },
    "rank": 1,
    "patch_cells": 48,
    "patch_area_km2": 1945.7
   },
   {
-   "lat": 19.8277,
-   "lon": -155.3906,
-   "healpix_pixel": 2271728,
-   "di_combined": 9.6901,
-   "di_target": 2.4564,
+   "lat": -15.3654,
+   "lon": -72.9492,
+   "healpix_pixel": 7438108,
+   "di_combined": 10.2077,
+   "di_target": 3.3934,
    "di_group": {
-    "terrain": 5.7825,
-    "thermal": 18.9144,
+    "terrain": 4.5259,
+    "thermal": 19.6658,
     "composition": 0.5768
    },
    "worst_group": {
     "name": "thermal",
-    "di": 18.9144
+    "di": 19.6658
    },
-   "dims_used_here": 12,
+   "dims_used_here": 8,
    "catalogue": {
     "status": "new candidate",
     "name": null,
     "citation": null,
-    "distance_km": 4203.8
+    "distance_km": 441.1
    },
    "koppen": {
     "code": 29,
@@ -557,71 +570,15 @@
    },
    "variables": [
     {
-     "name": "slope",
-     "group": "terrain",
-     "units": "degrees",
-     "earth": 9.4603,
-     "target_median": 14.2059,
-     "earth_position": 0.3299,
-     "target_position": 0.4954,
-     "position_gap": -0.1655,
-     "physical_gap": -4.7456,
-     "verdict": "partial",
-     "modelled": false,
-     "ranked": true
-    },
-    {
-     "name": "roughness_5.25km",
-     "group": "terrain",
-     "units": "m",
-     "earth": 278.15,
-     "target_median": 421.9385,
-     "earth_position": 0.2971,
-     "target_position": 0.4507,
-     "position_gap": -0.1536,
-     "physical_gap": -143.7885,
-     "verdict": "partial",
-     "modelled": false,
-     "ranked": true
-    },
-    {
-     "name": "roughness_10.5km",
-     "group": "terrain",
-     "units": "m",
-     "earth": 485.3022,
-     "target_median": 773.2851,
-     "earth_position": 0.3085,
-     "target_position": 0.4916,
-     "position_gap": -0.1831,
-     "physical_gap": -287.9829,
-     "verdict": "partial",
-     "modelled": false,
-     "ranked": true
-    },
-    {
-     "name": "roughness_21km",
-     "group": "terrain",
-     "units": "m",
-     "earth": 718.9278,
-     "target_median": 1106.5019,
-     "earth_position": 0.2919,
-     "target_position": 0.4492,
-     "position_gap": -0.1573,
-     "physical_gap": -387.5742,
-     "verdict": "partial",
-     "modelled": false,
-     "ranked": true
-    },
-    {
      "name": "roughness_42km",
      "group": "terrain",
      "units": "m",
-     "earth": 838.3008,
-     "target_median": 1546.756,
-     "earth_position": 0.2772,
+     "earth": 994.114,
+     "target_median": 1546.9261,
+     "earth_position": 0.3288,
      "target_position": 0.5116,
-     "position_gap": -0.2343,
-     "physical_gap": -708.4552,
+     "position_gap": -0.1828,
+     "physical_gap": -552.8121,
      "verdict": "partial",
      "modelled": false,
      "ranked": true
@@ -630,12 +587,12 @@
      "name": "tpi_21km",
      "group": "terrain",
      "units": "m",
-     "earth": 393.3852,
-     "target_median": 808.7716,
-     "earth_position": 0.6306,
-     "target_position": 0.7242,
-     "position_gap": -0.0936,
-     "physical_gap": -415.3865,
+     "earth": 645.5065,
+     "target_median": 805.8164,
+     "earth_position": 0.6874,
+     "target_position": 0.7235,
+     "position_gap": -0.0361,
+     "physical_gap": -160.3099,
      "verdict": "agrees",
      "modelled": false,
      "ranked": true
@@ -644,12 +601,12 @@
      "name": "tpi_7km",
      "group": "terrain",
      "units": "m",
-     "earth": 26.126,
-     "target_median": 110.9697,
-     "earth_position": 0.6182,
-     "target_position": 0.7068,
-     "position_gap": -0.0887,
-     "physical_gap": -84.8437,
+     "earth": 91.0391,
+     "target_median": 107.7287,
+     "earth_position": 0.686,
+     "target_position": 0.7035,
+     "position_gap": -0.0174,
+     "physical_gap": -16.6896,
      "verdict": "agrees",
      "modelled": false,
      "ranked": true
@@ -658,12 +615,12 @@
      "name": "svf_30km",
      "group": "terrain",
      "units": "dimensionless, 0..1",
-     "earth": 0.9368,
+     "earth": 0.9468,
      "target_median": 0.893,
-     "earth_position": 0.8329,
+     "earth_position": 0.8595,
      "target_position": 0.717,
-     "position_gap": 0.116,
-     "physical_gap": 0.0439,
+     "position_gap": 0.1425,
+     "physical_gap": 0.0539,
      "verdict": "partial",
      "modelled": false,
      "ranked": true
@@ -672,12 +629,12 @@
      "name": "temp_level",
      "group": "thermal",
      "units": "K",
-     "earth": 289.1804,
-     "target_median": 180.689,
-     "earth_position": 0.9085,
-     "target_position": 0.5132,
-     "position_gap": 0.3953,
-     "physical_gap": 108.4914,
+     "earth": 279.1835,
+     "target_median": 165.475,
+     "earth_position": 0.8719,
+     "target_position": 0.4569,
+     "position_gap": 0.415,
+     "physical_gap": 113.7085,
      "verdict": "differs",
      "modelled": false,
      "ranked": true
@@ -686,12 +643,12 @@
      "name": "temp_range_diurnal",
      "group": "thermal",
      "units": "K",
-     "earth": 31.9883,
+     "earth": 26.6675,
      "target_median": 210.1735,
-     "earth_position": 0.0909,
+     "earth_position": 0.0755,
      "target_position": 0.6071,
-     "position_gap": -0.5162,
-     "physical_gap": -178.1851,
+     "position_gap": -0.5316,
+     "physical_gap": -183.506,
      "verdict": "differs",
      "modelled": false,
      "ranked": true
@@ -726,17 +683,260 @@
     }
    ],
    "agrees": [
+    "tpi_7km",
+    "tpi_21km",
+    "FeO"
+   ],
+   "partial": [
+    "svf_30km",
+    "SiO2",
+    "roughness_42km"
+   ],
+   "differs": [
+    "temp_level",
+    "temp_range_diurnal"
+   ],
+   "best3": [
+    "tpi_7km",
+    "tpi_21km",
+    "FeO"
+   ],
+   "worst3": [
+    "temp_range_diurnal",
+    "temp_level",
+    "roughness_42km"
+   ],
+   "use": {
+    "succeeds": [
+     {
+      "key": "landform",
+      "group": "terrain",
+      "label": "Landform position (bowl or ridge)",
+      "variables": [
+       "tpi_7km",
+       "tpi_21km"
+      ],
+      "text": "The site sits in the same kind of landform as the target (basin floor, slope or ridge): access routes and what can be seen from the ground behave alike."
+     },
+     {
+      "key": "iron",
+      "group": "composition",
+      "label": "Iron oxide",
+      "variables": [
+       "FeO"
+      ],
+      "text": "The ground is as iron-rich as the target's: practise spectrometer and resource-prospecting work on it. Composition is a weak variable; check the site's rock in the field."
+     }
+    ],
+    "fails": [],
+    "beyond_earth": [
+     {
+      "key": "temperature",
+      "group": "thermal",
+      "label": "Temperature level",
+      "variables": [
+       "temp_level"
+      ],
+      "text": "No ground on Earth is this cold. Tests at the target's temperature need a chamber, not a field site."
+     },
+     {
+      "key": "day_night",
+      "group": "thermal",
+      "label": "Day-night swing",
+      "variables": [
+       "temp_range_diurnal"
+      ],
+      "text": "No ground on Earth swings this far between day and night. Earth's air and oceans damp it."
+     }
+    ],
+    "general": null
+   },
+   "earth_filters": {
+    "permafrost": {
+     "value": null,
+     "support": null,
+     "state": "unknown"
+    },
+    "aridity": {
+     "value": 0.53,
+     "support": 1.0,
+     "state": "fail"
+    },
+    "bare_ground": {
+     "value": 46.4007,
+     "support": 1.0,
+     "state": "fail"
+    },
+    "saline": {
+     "value": 0.0,
+     "support": 1.0,
+     "state": "unknown",
+     "evidence": null
+    },
+    "uv": {
+     "value": 8002.9907,
+     "support": 1.0,
+     "state": "pass"
+    }
+   },
+   "rank": 2,
+   "patch_cells": 105,
+   "patch_area_km2": 4256.3
+  },
+  {
+   "lat": -24.7886,
+   "lon": -70.4443,
+   "healpix_pixel": 12313594,
+   "di_combined": 10.2329,
+   "di_target": 3.4017,
+   "di_group": {
+    "terrain": 4.3992,
+    "thermal": 19.6769,
+    "composition": 0.6213
+   },
+   "worst_group": {
+    "name": "thermal",
+    "di": 19.6769
+   },
+   "dims_used_here": 8,
+   "catalogue": {
+    "status": "new candidate",
+    "name": null,
+    "citation": null,
+    "distance_km": 124.9
+   },
+   "koppen": {
+    "code": 5,
+    "symbol": "BWk",
+    "description": "Arid, desert, cold"
+   },
+   "lithology": {
+    "l1_code": "pi",
+    "description": "intermediate plutonic",
+    "source": "GLiM"
+   },
+   "variables": [
+    {
+     "name": "roughness_42km",
+     "group": "terrain",
+     "units": "m",
+     "earth": 1061.2689,
+     "target_median": 1546.9261,
+     "earth_position": 0.351,
+     "target_position": 0.5116,
+     "position_gap": -0.1606,
+     "physical_gap": -485.6572,
+     "verdict": "partial",
+     "modelled": false,
+     "ranked": true
+    },
+    {
+     "name": "tpi_21km",
+     "group": "terrain",
+     "units": "m",
+     "earth": 416.0068,
+     "target_median": 805.8164,
+     "earth_position": 0.6357,
+     "target_position": 0.7235,
+     "position_gap": -0.0878,
+     "physical_gap": -389.8096,
+     "verdict": "agrees",
+     "modelled": false,
+     "ranked": true
+    },
+    {
+     "name": "tpi_7km",
+     "group": "terrain",
+     "units": "m",
+     "earth": 30.6205,
+     "target_median": 107.7287,
+     "earth_position": 0.6229,
+     "target_position": 0.7035,
+     "position_gap": -0.0806,
+     "physical_gap": -77.1082,
+     "verdict": "agrees",
+     "modelled": false,
+     "ranked": true
+    },
+    {
+     "name": "svf_30km",
+     "group": "terrain",
+     "units": "dimensionless, 0..1",
+     "earth": 0.9532,
+     "target_median": 0.893,
+     "earth_position": 0.8761,
+     "target_position": 0.717,
+     "position_gap": 0.1592,
+     "physical_gap": 0.0602,
+     "verdict": "partial",
+     "modelled": false,
+     "ranked": true
+    },
+    {
+     "name": "temp_level",
+     "group": "thermal",
+     "units": "K",
+     "earth": 294.1271,
+     "target_median": 165.475,
+     "earth_position": 0.9265,
+     "target_position": 0.4569,
+     "position_gap": 0.4695,
+     "physical_gap": 128.652,
+     "verdict": "differs",
+     "modelled": false,
+     "ranked": true
+    },
+    {
+     "name": "temp_range_diurnal",
+     "group": "thermal",
+     "units": "K",
+     "earth": 32.2367,
+     "target_median": 210.1735,
+     "earth_position": 0.0916,
+     "target_position": 0.6071,
+     "position_gap": -0.5155,
+     "physical_gap": -177.9368,
+     "verdict": "differs",
+     "modelled": false,
+     "ranked": true
+    },
+    {
+     "name": "SiO2",
+     "group": "composition",
+     "units": "wt%",
+     "earth": 57.5,
+     "target_median": 44.343,
+     "earth_position": 0.657,
+     "target_position": 0.504,
+     "position_gap": 0.153,
+     "physical_gap": 13.157,
+     "verdict": "partial",
+     "modelled": false,
+     "ranked": true
+    },
+    {
+     "name": "FeO",
+     "group": "composition",
+     "units": "wt%",
+     "earth": 6.6,
+     "target_median": 4.7973,
+     "earth_position": 0.2146,
+     "target_position": 0.156,
+     "position_gap": 0.0586,
+     "physical_gap": 1.8027,
+     "verdict": "agrees",
+     "modelled": false,
+     "ranked": true
+    }
+   ],
+   "agrees": [
     "FeO",
     "tpi_7km",
     "tpi_21km"
    ],
    "partial": [
-    "svf_30km",
-    "roughness_5.25km",
-    "roughness_21km",
     "SiO2",
-    "slope",
-    "roughness_10.5km",
+    "svf_30km",
     "roughness_42km"
    ],
    "differs": [
@@ -798,26 +998,54 @@
     ],
     "general": null
    },
-   "rank": 2,
-   "patch_cells": 20,
-   "patch_area_km2": 810.7
+   "earth_filters": {
+    "permafrost": {
+     "value": null,
+     "support": null,
+     "state": "unknown"
+    },
+    "aridity": {
+     "value": 0.0011,
+     "support": 1.0,
+     "state": "pass"
+    },
+    "bare_ground": {
+     "value": 85.555,
+     "support": 1.0,
+     "state": "pass"
+    },
+    "saline": {
+     "value": 0.0,
+     "support": 1.0,
+     "state": "unknown",
+     "evidence": null
+    },
+    "uv": {
+     "value": 5535.2031,
+     "support": 1.0,
+     "state": "fail"
+    }
+   },
+   "rank": 3,
+   "patch_cells": 7604,
+   "patch_area_km2": 308237.9
   },
   {
    "lat": -16.6071,
    "lon": -70.9277,
    "healpix_pixel": 7435739,
-   "di_combined": 9.6903,
-   "di_target": 2.4564,
+   "di_combined": 10.2577,
+   "di_target": 3.41,
    "di_group": {
-    "terrain": 6.2289,
-    "thermal": 18.7366,
+    "terrain": 5.8014,
+    "thermal": 19.3487,
     "composition": 0.5768
    },
    "worst_group": {
     "name": "thermal",
-    "di": 18.7366
+    "di": 19.3487
    },
-   "dims_used_here": 12,
+   "dims_used_here": 8,
    "catalogue": {
     "status": "new candidate",
     "name": null,
@@ -836,71 +1064,15 @@
    },
    "variables": [
     {
-     "name": "slope",
-     "group": "terrain",
-     "units": "degrees",
-     "earth": 10.2694,
-     "target_median": 14.2059,
-     "earth_position": 0.3581,
-     "target_position": 0.4954,
-     "position_gap": -0.1373,
-     "physical_gap": -3.9365,
-     "verdict": "partial",
-     "modelled": false,
-     "ranked": true
-    },
-    {
-     "name": "roughness_5.25km",
-     "group": "terrain",
-     "units": "m",
-     "earth": 374.1649,
-     "target_median": 421.9385,
-     "earth_position": 0.3996,
-     "target_position": 0.4507,
-     "position_gap": -0.051,
-     "physical_gap": -47.7735,
-     "verdict": "agrees",
-     "modelled": false,
-     "ranked": true
-    },
-    {
-     "name": "roughness_10.5km",
-     "group": "terrain",
-     "units": "m",
-     "earth": 608.5836,
-     "target_median": 773.2851,
-     "earth_position": 0.3869,
-     "target_position": 0.4916,
-     "position_gap": -0.1047,
-     "physical_gap": -164.7015,
-     "verdict": "partial",
-     "modelled": false,
-     "ranked": true
-    },
-    {
-     "name": "roughness_21km",
-     "group": "terrain",
-     "units": "m",
-     "earth": 857.2582,
-     "target_median": 1106.5019,
-     "earth_position": 0.348,
-     "target_position": 0.4492,
-     "position_gap": -0.1012,
-     "physical_gap": -249.2437,
-     "verdict": "partial",
-     "modelled": false,
-     "ranked": true
-    },
-    {
      "name": "roughness_42km",
      "group": "terrain",
      "units": "m",
      "earth": 1066.3344,
-     "target_median": 1546.756,
+     "target_median": 1546.9261,
      "earth_position": 0.3527,
      "target_position": 0.5116,
      "position_gap": -0.1589,
-     "physical_gap": -480.4216,
+     "physical_gap": -480.5917,
      "verdict": "partial",
      "modelled": false,
      "ranked": true
@@ -910,11 +1082,11 @@
      "group": "terrain",
      "units": "m",
      "earth": 523.6103,
-     "target_median": 808.7716,
+     "target_median": 805.8164,
      "earth_position": 0.6599,
-     "target_position": 0.7242,
-     "position_gap": -0.0642,
-     "physical_gap": -285.1614,
+     "target_position": 0.7235,
+     "position_gap": -0.0636,
+     "physical_gap": -282.2061,
      "verdict": "agrees",
      "modelled": false,
      "ranked": true
@@ -924,11 +1096,11 @@
      "group": "terrain",
      "units": "m",
      "earth": 91.0571,
-     "target_median": 110.9697,
+     "target_median": 107.7287,
      "earth_position": 0.686,
-     "target_position": 0.7068,
-     "position_gap": -0.0208,
-     "physical_gap": -19.9126,
+     "target_position": 0.7035,
+     "position_gap": -0.0174,
+     "physical_gap": -16.6716,
      "verdict": "agrees",
      "modelled": false,
      "ranked": true
@@ -952,11 +1124,11 @@
      "group": "thermal",
      "units": "K",
      "earth": 283.2356,
-     "target_median": 180.689,
-     "earth_position": 0.8869,
-     "target_position": 0.5132,
-     "position_gap": 0.3737,
-     "physical_gap": 102.5465,
+     "target_median": 165.475,
+     "earth_position": 0.8867,
+     "target_position": 0.4569,
+     "position_gap": 0.4298,
+     "physical_gap": 117.7605,
      "verdict": "differs",
      "modelled": false,
      "ranked": true
@@ -1008,13 +1180,9 @@
     "tpi_7km",
     "svf_30km",
     "FeO",
-    "roughness_5.25km",
     "tpi_21km"
    ],
    "partial": [
-    "roughness_21km",
-    "roughness_10.5km",
-    "slope",
     "roughness_42km",
     "SiO2"
    ],
@@ -1086,31 +1254,59 @@
     ],
     "general": null
    },
-   "rank": 3,
-   "patch_cells": 7371,
-   "patch_area_km2": 298792.9
+   "earth_filters": {
+    "permafrost": {
+     "value": null,
+     "support": null,
+     "state": "unknown"
+    },
+    "aridity": {
+     "value": 0.3042,
+     "support": 1.0,
+     "state": "fail"
+    },
+    "bare_ground": {
+     "value": 74.7573,
+     "support": 1.0,
+     "state": "pass"
+    },
+    "saline": {
+     "value": 0.0401,
+     "support": 1.0,
+     "state": "unknown",
+     "evidence": null
+    },
+    "uv": {
+     "value": 7714.2563,
+     "support": 1.0,
+     "state": "pass"
+    }
+   },
+   "rank": 4,
+   "patch_cells": 309,
+   "patch_area_km2": 12525.7
   },
   {
-   "lat": -15.3654,
-   "lon": -72.9492,
-   "healpix_pixel": 7438108,
-   "di_combined": 9.7233,
-   "di_target": 2.4648,
+   "lat": 19.8277,
+   "lon": -155.4785,
+   "healpix_pixel": 2271719,
+   "di_combined": 10.282,
+   "di_target": 3.418,
    "di_group": {
-    "terrain": 5.71,
-    "thermal": 19.0627,
+    "terrain": 6.0875,
+    "thermal": 19.3151,
     "composition": 0.5768
    },
    "worst_group": {
     "name": "thermal",
-    "di": 19.0627
+    "di": 19.3151
    },
-   "dims_used_here": 12,
+   "dims_used_here": 8,
    "catalogue": {
     "status": "new candidate",
     "name": null,
     "citation": null,
-    "distance_km": 441.1
+    "distance_km": 4211.6
    },
    "koppen": {
     "code": 29,
@@ -1124,72 +1320,16 @@
    },
    "variables": [
     {
-     "name": "slope",
-     "group": "terrain",
-     "units": "degrees",
-     "earth": 6.8729,
-     "target_median": 14.2059,
-     "earth_position": 0.2397,
-     "target_position": 0.4954,
-     "position_gap": -0.2557,
-     "physical_gap": -7.333,
-     "verdict": "differs",
-     "modelled": false,
-     "ranked": true
-    },
-    {
-     "name": "roughness_5.25km",
-     "group": "terrain",
-     "units": "m",
-     "earth": 203.5984,
-     "target_median": 421.9385,
-     "earth_position": 0.2175,
-     "target_position": 0.4507,
-     "position_gap": -0.2332,
-     "physical_gap": -218.34,
-     "verdict": "partial",
-     "modelled": false,
-     "ranked": true
-    },
-    {
-     "name": "roughness_10.5km",
-     "group": "terrain",
-     "units": "m",
-     "earth": 427.42,
-     "target_median": 773.2851,
-     "earth_position": 0.2717,
-     "target_position": 0.4916,
-     "position_gap": -0.2199,
-     "physical_gap": -345.8651,
-     "verdict": "partial",
-     "modelled": false,
-     "ranked": true
-    },
-    {
-     "name": "roughness_21km",
-     "group": "terrain",
-     "units": "m",
-     "earth": 805.6199,
-     "target_median": 1106.5019,
-     "earth_position": 0.3271,
-     "target_position": 0.4492,
-     "position_gap": -0.1221,
-     "physical_gap": -300.882,
-     "verdict": "partial",
-     "modelled": false,
-     "ranked": true
-    },
-    {
      "name": "roughness_42km",
      "group": "terrain",
      "units": "m",
-     "earth": 994.114,
-     "target_median": 1546.756,
-     "earth_position": 0.3288,
+     "earth": 723.7288,
+     "target_median": 1546.9261,
+     "earth_position": 0.2394,
      "target_position": 0.5116,
-     "position_gap": -0.1828,
-     "physical_gap": -552.642,
-     "verdict": "partial",
+     "position_gap": -0.2723,
+     "physical_gap": -823.1973,
+     "verdict": "differs",
      "modelled": false,
      "ranked": true
     },
@@ -1197,12 +1337,12 @@
      "name": "tpi_21km",
      "group": "terrain",
      "units": "m",
-     "earth": 645.5065,
-     "target_median": 808.7716,
-     "earth_position": 0.6874,
-     "target_position": 0.7242,
-     "position_gap": -0.0368,
-     "physical_gap": -163.2651,
+     "earth": 1117.9575,
+     "target_median": 805.8164,
+     "earth_position": 0.7938,
+     "target_position": 0.7235,
+     "position_gap": 0.0703,
+     "physical_gap": 312.1411,
      "verdict": "agrees",
      "modelled": false,
      "ranked": true
@@ -1211,12 +1351,12 @@
      "name": "tpi_7km",
      "group": "terrain",
      "units": "m",
-     "earth": 91.0391,
-     "target_median": 110.9697,
-     "earth_position": 0.686,
-     "target_position": 0.7068,
-     "position_gap": -0.0208,
-     "physical_gap": -19.9306,
+     "earth": 191.6222,
+     "target_median": 107.7287,
+     "earth_position": 0.7912,
+     "target_position": 0.7035,
+     "position_gap": 0.0877,
+     "physical_gap": 83.8935,
      "verdict": "agrees",
      "modelled": false,
      "ranked": true
@@ -1225,12 +1365,12 @@
      "name": "svf_30km",
      "group": "terrain",
      "units": "dimensionless, 0..1",
-     "earth": 0.9468,
+     "earth": 0.9633,
      "target_median": 0.893,
-     "earth_position": 0.8595,
+     "earth_position": 0.9029,
      "target_position": 0.717,
-     "position_gap": 0.1425,
-     "physical_gap": 0.0539,
+     "position_gap": 0.1859,
+     "physical_gap": 0.0703,
      "verdict": "partial",
      "modelled": false,
      "ranked": true
@@ -1239,12 +1379,12 @@
      "name": "temp_level",
      "group": "thermal",
      "units": "K",
-     "earth": 279.1835,
-     "target_median": 180.689,
-     "earth_position": 0.8721,
-     "target_position": 0.5132,
-     "position_gap": 0.3589,
-     "physical_gap": 98.4945,
+     "earth": 288.7837,
+     "target_median": 165.475,
+     "earth_position": 0.907,
+     "target_position": 0.4569,
+     "position_gap": 0.45,
+     "physical_gap": 123.3087,
      "verdict": "differs",
      "modelled": false,
      "ranked": true
@@ -1253,12 +1393,12 @@
      "name": "temp_range_diurnal",
      "group": "thermal",
      "units": "K",
-     "earth": 26.6675,
+     "earth": 34.3817,
      "target_median": 210.1735,
-     "earth_position": 0.0755,
+     "earth_position": 0.0978,
      "target_position": 0.6071,
-     "position_gap": -0.5316,
-     "physical_gap": -183.506,
+     "position_gap": -0.5093,
+     "physical_gap": -175.7918,
      "verdict": "differs",
      "modelled": false,
      "ranked": true
@@ -1293,32 +1433,28 @@
     }
    ],
    "agrees": [
-    "tpi_7km",
+    "FeO",
     "tpi_21km",
-    "FeO"
+    "tpi_7km"
    ],
    "partial": [
-    "roughness_21km",
-    "svf_30km",
     "SiO2",
-    "roughness_42km",
-    "roughness_10.5km",
-    "roughness_5.25km"
+    "svf_30km"
    ],
    "differs": [
-    "slope",
+    "roughness_42km",
     "temp_level",
     "temp_range_diurnal"
    ],
    "best3": [
-    "tpi_7km",
+    "FeO",
     "tpi_21km",
-    "FeO"
+    "tpi_7km"
    ],
    "worst3": [
     "temp_range_diurnal",
     "temp_level",
-    "slope"
+    "roughness_42km"
    ],
    "use": {
     "succeeds": [
@@ -1344,13 +1480,13 @@
     ],
     "fails": [
      {
-      "key": "slope",
+      "key": "relief_regional",
       "group": "terrain",
-      "label": "Slope",
+      "label": "Relief over 21 to 42 km",
       "variables": [
-       "slope"
+       "roughness_42km"
       ],
-      "text": "Gradients are different: mobility and landing-slope results from this site do not transfer."
+      "text": "Regional relief is different: long-range route and communication planning from this site does not transfer."
      }
     ],
     "beyond_earth": [
@@ -1375,26 +1511,54 @@
     ],
     "general": null
    },
-   "rank": 4,
-   "patch_cells": 109,
-   "patch_area_km2": 4418.5
+   "earth_filters": {
+    "permafrost": {
+     "value": 0.0,
+     "support": 1.0,
+     "state": "fail"
+    },
+    "aridity": {
+     "value": 0.7527,
+     "support": 1.0,
+     "state": "fail"
+    },
+    "bare_ground": {
+     "value": 54.3479,
+     "support": 1.0,
+     "state": "pass"
+    },
+    "saline": {
+     "value": 0.0,
+     "support": 1.0,
+     "state": "unknown",
+     "evidence": null
+    },
+    "uv": {
+     "value": 4497.564,
+     "support": 1.0,
+     "state": "fail"
+    }
+   },
+   "rank": 5,
+   "patch_cells": 17,
+   "patch_area_km2": 689.1
   },
   {
    "lat": -15.0948,
    "lon": -73.2568,
    "healpix_pixel": 7438230,
-   "di_combined": 9.786,
-   "di_target": 2.4807,
+   "di_combined": 10.354,
+   "di_target": 3.442,
    "di_group": {
-    "terrain": 6.2154,
-    "thermal": 18.9735,
+    "terrain": 5.8107,
+    "thermal": 19.5788,
     "composition": 0.5768
    },
    "worst_group": {
     "name": "thermal",
-    "di": 18.9735
+    "di": 19.5788
    },
-   "dims_used_here": 12,
+   "dims_used_here": 8,
    "catalogue": {
     "status": "new candidate",
     "name": null,
@@ -1413,71 +1577,15 @@
    },
    "variables": [
     {
-     "name": "slope",
-     "group": "terrain",
-     "units": "degrees",
-     "earth": 6.2803,
-     "target_median": 14.2059,
-     "earth_position": 0.219,
-     "target_position": 0.4954,
-     "position_gap": -0.2764,
-     "physical_gap": -7.9256,
-     "verdict": "differs",
-     "modelled": false,
-     "ranked": true
-    },
-    {
-     "name": "roughness_5.25km",
-     "group": "terrain",
-     "units": "m",
-     "earth": 164.3794,
-     "target_median": 421.9385,
-     "earth_position": 0.1756,
-     "target_position": 0.4507,
-     "position_gap": -0.2751,
-     "physical_gap": -257.5591,
-     "verdict": "differs",
-     "modelled": false,
-     "ranked": true
-    },
-    {
-     "name": "roughness_10.5km",
-     "group": "terrain",
-     "units": "m",
-     "earth": 386.6028,
-     "target_median": 773.2851,
-     "earth_position": 0.2458,
-     "target_position": 0.4916,
-     "position_gap": -0.2458,
-     "physical_gap": -386.6823,
-     "verdict": "partial",
-     "modelled": false,
-     "ranked": true
-    },
-    {
-     "name": "roughness_21km",
-     "group": "terrain",
-     "units": "m",
-     "earth": 676.6866,
-     "target_median": 1106.5019,
-     "earth_position": 0.2747,
-     "target_position": 0.4492,
-     "position_gap": -0.1745,
-     "physical_gap": -429.8153,
-     "verdict": "partial",
-     "modelled": false,
-     "ranked": true
-    },
-    {
      "name": "roughness_42km",
      "group": "terrain",
      "units": "m",
      "earth": 739.4091,
-     "target_median": 1546.756,
+     "target_median": 1546.9261,
      "earth_position": 0.2445,
      "target_position": 0.5116,
-     "position_gap": -0.267,
-     "physical_gap": -807.3469,
+     "position_gap": -0.2671,
+     "physical_gap": -807.517,
      "verdict": "differs",
      "modelled": false,
      "ranked": true
@@ -1487,11 +1595,11 @@
      "group": "terrain",
      "units": "m",
      "earth": 660.9185,
-     "target_median": 808.7716,
+     "target_median": 805.8164,
      "earth_position": 0.6909,
-     "target_position": 0.7242,
-     "position_gap": -0.0333,
-     "physical_gap": -147.8531,
+     "target_position": 0.7235,
+     "position_gap": -0.0326,
+     "physical_gap": -144.8979,
      "verdict": "agrees",
      "modelled": false,
      "ranked": true
@@ -1501,11 +1609,11 @@
      "group": "terrain",
      "units": "m",
      "earth": 121.7215,
-     "target_median": 110.9697,
+     "target_median": 107.7287,
      "earth_position": 0.7181,
-     "target_position": 0.7068,
-     "position_gap": 0.0112,
-     "physical_gap": 10.7518,
+     "target_position": 0.7035,
+     "position_gap": 0.0146,
+     "physical_gap": 13.9928,
      "verdict": "agrees",
      "modelled": false,
      "ranked": true
@@ -1529,11 +1637,11 @@
      "group": "thermal",
      "units": "K",
      "earth": 280.16,
-     "target_median": 180.689,
-     "earth_position": 0.8757,
-     "target_position": 0.5132,
-     "position_gap": 0.3625,
-     "physical_gap": 99.471,
+     "target_median": 165.475,
+     "earth_position": 0.8755,
+     "target_position": 0.4569,
+     "position_gap": 0.4186,
+     "physical_gap": 114.6849,
      "verdict": "differs",
      "modelled": false,
      "ranked": true
@@ -1588,14 +1696,10 @@
    ],
    "partial": [
     "SiO2",
-    "roughness_21km",
-    "svf_30km",
-    "roughness_10.5km"
+    "svf_30km"
    ],
    "differs": [
     "roughness_42km",
-    "roughness_5.25km",
-    "slope",
     "temp_level",
     "temp_range_diurnal"
    ],
@@ -1607,7 +1711,7 @@
    "worst3": [
     "temp_range_diurnal",
     "temp_level",
-    "slope"
+    "roughness_42km"
    ],
    "use": {
     "succeeds": [
@@ -1633,30 +1737,10 @@
     ],
     "fails": [
      {
-      "key": "slope",
-      "group": "terrain",
-      "label": "Slope",
-      "variables": [
-       "slope"
-      ],
-      "text": "Gradients are different: mobility and landing-slope results from this site do not transfer."
-     },
-     {
-      "key": "relief_local",
-      "group": "terrain",
-      "label": "Relief over 5 to 10 km",
-      "variables": [
-       "roughness_5.25km",
-       "roughness_10.5km"
-      ],
-      "text": "Local relief is different: short-traverse and descent planning from this site does not transfer."
-     },
-     {
       "key": "relief_regional",
       "group": "terrain",
       "label": "Relief over 21 to 42 km",
       "variables": [
-       "roughness_21km",
        "roughness_42km"
       ],
       "text": "Regional relief is different: long-range route and communication planning from this site does not transfer."
@@ -1684,318 +1768,59 @@
     ],
     "general": null
    },
-   "rank": 5,
-   "patch_cells": 36,
-   "patch_area_km2": 1459.3
-  },
-  {
-   "lat": -28.9715,
-   "lon": -67.8955,
-   "healpix_pixel": 12304917,
-   "di_combined": 9.8228,
-   "di_target": 2.49,
-   "di_group": {
-    "terrain": 5.7012,
-    "thermal": 19.2418,
-    "composition": 0.4639
-   },
-   "worst_group": {
-    "name": "thermal",
-    "di": 19.2418
-   },
-   "dims_used_here": 12,
-   "catalogue": {
-    "status": "new candidate",
-    "name": null,
-    "citation": null,
-    "distance_km": 515.1
-   },
-   "koppen": {
-    "code": 29,
-    "symbol": "ET",
-    "description": "Polar, tundra"
-   },
-   "lithology": {
-    "l1_code": "sm",
-    "description": "mixed sedimentary",
-    "source": "GLiM"
-   },
-   "variables": [
-    {
-     "name": "slope",
-     "group": "terrain",
-     "units": "degrees",
-     "earth": 11.0589,
-     "target_median": 14.2059,
-     "earth_position": 0.3857,
-     "target_position": 0.4954,
-     "position_gap": -0.1098,
-     "physical_gap": -3.147,
-     "verdict": "partial",
-     "modelled": false,
-     "ranked": true
+   "earth_filters": {
+    "permafrost": {
+     "value": null,
+     "support": null,
+     "state": "unknown"
     },
-    {
-     "name": "roughness_5.25km",
-     "group": "terrain",
-     "units": "m",
-     "earth": 324.6531,
-     "target_median": 421.9385,
-     "earth_position": 0.3468,
-     "target_position": 0.4507,
-     "position_gap": -0.1039,
-     "physical_gap": -97.2853,
-     "verdict": "partial",
-     "modelled": false,
-     "ranked": true
+    "aridity": {
+     "value": 0.58,
+     "support": 1.0,
+     "state": "fail"
     },
-    {
-     "name": "roughness_10.5km",
-     "group": "terrain",
-     "units": "m",
-     "earth": 612.7267,
-     "target_median": 773.2851,
-     "earth_position": 0.3895,
-     "target_position": 0.4916,
-     "position_gap": -0.1021,
-     "physical_gap": -160.5584,
-     "verdict": "partial",
-     "modelled": false,
-     "ranked": true
+    "bare_ground": {
+     "value": 60.2636,
+     "support": 1.0,
+     "state": "pass"
     },
-    {
-     "name": "roughness_21km",
-     "group": "terrain",
-     "units": "m",
-     "earth": 965.7087,
-     "target_median": 1106.5019,
-     "earth_position": 0.392,
-     "target_position": 0.4492,
-     "position_gap": -0.0572,
-     "physical_gap": -140.7932,
-     "verdict": "agrees",
-     "modelled": false,
-     "ranked": true
+    "saline": {
+     "value": 0.0029,
+     "support": 1.0,
+     "state": "unknown",
+     "evidence": null
     },
-    {
-     "name": "roughness_42km",
-     "group": "terrain",
-     "units": "m",
-     "earth": 1093.5802,
-     "target_median": 1546.756,
-     "earth_position": 0.3617,
-     "target_position": 0.5116,
-     "position_gap": -0.1499,
-     "physical_gap": -453.1758,
-     "verdict": "partial",
-     "modelled": false,
-     "ranked": true
-    },
-    {
-     "name": "tpi_21km",
-     "group": "terrain",
-     "units": "m",
-     "earth": 256.0983,
-     "target_median": 808.7716,
-     "earth_position": 0.5997,
-     "target_position": 0.7242,
-     "position_gap": -0.1245,
-     "physical_gap": -552.6733,
-     "verdict": "partial",
-     "modelled": false,
-     "ranked": true
-    },
-    {
-     "name": "tpi_7km",
-     "group": "terrain",
-     "units": "m",
-     "earth": -7.4106,
-     "target_median": 110.9697,
-     "earth_position": 0.5831,
-     "target_position": 0.7068,
-     "position_gap": -0.1237,
-     "physical_gap": -118.3803,
-     "verdict": "partial",
-     "modelled": false,
-     "ranked": true
-    },
-    {
-     "name": "svf_30km",
-     "group": "terrain",
-     "units": "dimensionless, 0..1",
-     "earth": 0.8914,
-     "target_median": 0.893,
-     "earth_position": 0.7127,
-     "target_position": 0.717,
-     "position_gap": -0.0043,
-     "physical_gap": -0.0016,
-     "verdict": "agrees",
-     "modelled": false,
-     "ranked": true
-    },
-    {
-     "name": "temp_level",
-     "group": "thermal",
-     "units": "K",
-     "earth": 273.6569,
-     "target_median": 180.689,
-     "earth_position": 0.852,
-     "target_position": 0.5132,
-     "position_gap": 0.3388,
-     "physical_gap": 92.9678,
-     "verdict": "differs",
-     "modelled": false,
-     "ranked": true
-    },
-    {
-     "name": "temp_range_diurnal",
-     "group": "thermal",
-     "units": "K",
-     "earth": 22.6758,
-     "target_median": 210.1735,
-     "earth_position": 0.0639,
-     "target_position": 0.6071,
-     "position_gap": -0.5432,
-     "physical_gap": -187.4976,
-     "verdict": "differs",
-     "modelled": false,
-     "ranked": true
-    },
-    {
-     "name": "SiO2",
-     "group": "composition",
-     "units": "wt%",
-     "earth": 45.0,
-     "target_median": 44.343,
-     "earth_position": 0.5116,
-     "target_position": 0.504,
-     "position_gap": 0.0076,
-     "physical_gap": 0.657,
-     "verdict": "agrees",
-     "modelled": false,
-     "ranked": true
-    },
-    {
-     "name": "FeO",
-     "group": "composition",
-     "units": "wt%",
-     "earth": 3.1,
-     "target_median": 4.7973,
-     "earth_position": 0.1008,
-     "target_position": 0.156,
-     "position_gap": -0.0552,
-     "physical_gap": -1.6973,
-     "verdict": "agrees",
-     "modelled": false,
-     "ranked": true
+    "uv": {
+     "value": 7838.7319,
+     "support": 1.0,
+     "state": "pass"
     }
-   ],
-   "agrees": [
-    "svf_30km",
-    "SiO2",
-    "FeO",
-    "roughness_21km"
-   ],
-   "partial": [
-    "roughness_10.5km",
-    "roughness_5.25km",
-    "slope",
-    "tpi_7km",
-    "tpi_21km",
-    "roughness_42km"
-   ],
-   "differs": [
-    "temp_level",
-    "temp_range_diurnal"
-   ],
-   "best3": [
-    "svf_30km",
-    "SiO2",
-    "FeO"
-   ],
-   "worst3": [
-    "temp_range_diurnal",
-    "temp_level",
-    "roughness_42km"
-   ],
-   "use": {
-    "succeeds": [
-     {
-      "key": "open_sky",
-      "group": "terrain",
-      "label": "Open sky",
-      "variables": [
-       "svf_30km"
-      ],
-      "text": "The same share of the sky is open: rehearse solar-power siting and antenna pointing under the same horizon."
-     },
-     {
-      "key": "rock_type",
-      "group": "composition",
-      "label": "Silica (rock type)",
-      "variables": [
-       "SiO2"
-      ],
-      "text": "The rock is of the same bulk type as the target's (basalt-like or silica-rich): practise sampling, drilling and contact instruments on it. Composition is a weak variable; check the site's rock in the field."
-     },
-     {
-      "key": "iron",
-      "group": "composition",
-      "label": "Iron oxide",
-      "variables": [
-       "FeO"
-      ],
-      "text": "The ground is as iron-rich as the target's: practise spectrometer and resource-prospecting work on it. Composition is a weak variable; check the site's rock in the field."
-     }
-    ],
-    "fails": [],
-    "beyond_earth": [
-     {
-      "key": "temperature",
-      "group": "thermal",
-      "label": "Temperature level",
-      "variables": [
-       "temp_level"
-      ],
-      "text": "No ground on Earth is this cold. Tests at the target's temperature need a chamber, not a field site."
-     },
-     {
-      "key": "day_night",
-      "group": "thermal",
-      "label": "Day-night swing",
-      "variables": [
-       "temp_range_diurnal"
-      ],
-      "text": "No ground on Earth swings this far between day and night. Earth's air and oceans damp it."
-     }
-    ],
-    "general": null
    },
    "rank": 6,
    "patch_cells": 42,
    "patch_area_km2": 1702.5
   },
   {
-   "lat": -3.0602,
-   "lon": 37.3975,
-   "healpix_pixel": 4540578,
-   "di_combined": 9.8728,
-   "di_target": 2.5027,
+   "lat": -12.6356,
+   "lon": -76.0693,
+   "healpix_pixel": 7462806,
+   "di_combined": 10.3785,
+   "di_target": 3.4501,
    "di_group": {
-    "terrain": 5.7084,
-    "thermal": 19.4078,
+    "terrain": 4.9064,
+    "thermal": 19.9131,
     "composition": 0.5768
    },
    "worst_group": {
     "name": "thermal",
-    "di": 19.4078
+    "di": 19.9131
    },
-   "dims_used_here": 12,
+   "dims_used_here": 8,
    "catalogue": {
-    "status": "known",
-    "name": "Kilimanjaro",
-    "citation": "Preston & Dartnell 2014, Int. J. Astrobiology 13(1) 81-98",
-    "distance_km": 3.5
+    "status": "new candidate",
+    "name": null,
+    "citation": null,
+    "distance_km": 878.0
    },
    "koppen": {
     "code": 29,
@@ -2009,71 +1834,15 @@
    },
    "variables": [
     {
-     "name": "slope",
-     "group": "terrain",
-     "units": "degrees",
-     "earth": 10.0276,
-     "target_median": 14.2059,
-     "earth_position": 0.3497,
-     "target_position": 0.4954,
-     "position_gap": -0.1457,
-     "physical_gap": -4.1783,
-     "verdict": "partial",
-     "modelled": false,
-     "ranked": true
-    },
-    {
-     "name": "roughness_5.25km",
-     "group": "terrain",
-     "units": "m",
-     "earth": 331.6524,
-     "target_median": 421.9385,
-     "earth_position": 0.3542,
-     "target_position": 0.4507,
-     "position_gap": -0.0964,
-     "physical_gap": -90.286,
-     "verdict": "agrees",
-     "modelled": false,
-     "ranked": true
-    },
-    {
-     "name": "roughness_10.5km",
-     "group": "terrain",
-     "units": "m",
-     "earth": 566.0401,
-     "target_median": 773.2851,
-     "earth_position": 0.3598,
-     "target_position": 0.4916,
-     "position_gap": -0.1317,
-     "physical_gap": -207.245,
-     "verdict": "partial",
-     "modelled": false,
-     "ranked": true
-    },
-    {
-     "name": "roughness_21km",
-     "group": "terrain",
-     "units": "m",
-     "earth": 757.9775,
-     "target_median": 1106.5019,
-     "earth_position": 0.3077,
-     "target_position": 0.4492,
-     "position_gap": -0.1415,
-     "physical_gap": -348.5245,
-     "verdict": "partial",
-     "modelled": false,
-     "ranked": true
-    },
-    {
      "name": "roughness_42km",
      "group": "terrain",
      "units": "m",
-     "earth": 941.0663,
-     "target_median": 1546.756,
-     "earth_position": 0.3112,
+     "earth": 934.3682,
+     "target_median": 1546.9261,
+     "earth_position": 0.309,
      "target_position": 0.5116,
-     "position_gap": -0.2003,
-     "physical_gap": -605.6897,
+     "position_gap": -0.2026,
+     "physical_gap": -612.5579,
      "verdict": "partial",
      "modelled": false,
      "ranked": true
@@ -2082,12 +1851,12 @@
      "name": "tpi_21km",
      "group": "terrain",
      "units": "m",
-     "earth": 741.9383,
-     "target_median": 808.7716,
-     "earth_position": 0.7091,
-     "target_position": 0.7242,
-     "position_gap": -0.0151,
-     "physical_gap": -66.8333,
+     "earth": 651.5713,
+     "target_median": 805.8164,
+     "earth_position": 0.6888,
+     "target_position": 0.7235,
+     "position_gap": -0.0347,
+     "physical_gap": -154.2451,
      "verdict": "agrees",
      "modelled": false,
      "ranked": true
@@ -2096,12 +1865,12 @@
      "name": "tpi_7km",
      "group": "terrain",
      "units": "m",
-     "earth": 83.8429,
-     "target_median": 110.9697,
-     "earth_position": 0.6785,
-     "target_position": 0.7068,
-     "position_gap": -0.0284,
-     "physical_gap": -27.1268,
+     "earth": 106.2608,
+     "target_median": 107.7287,
+     "earth_position": 0.7019,
+     "target_position": 0.7035,
+     "position_gap": -0.0015,
+     "physical_gap": -1.4679,
      "verdict": "agrees",
      "modelled": false,
      "ranked": true
@@ -2110,13 +1879,13 @@
      "name": "svf_30km",
      "group": "terrain",
      "units": "dimensionless, 0..1",
-     "earth": 0.9105,
+     "earth": 0.952,
      "target_median": 0.893,
-     "earth_position": 0.7634,
+     "earth_position": 0.8731,
      "target_position": 0.717,
-     "position_gap": 0.0464,
-     "physical_gap": 0.0175,
-     "verdict": "agrees",
+     "position_gap": 0.1561,
+     "physical_gap": 0.059,
+     "verdict": "partial",
      "modelled": false,
      "ranked": true
     },
@@ -2124,12 +1893,12 @@
      "name": "temp_level",
      "group": "thermal",
      "units": "K",
-     "earth": 276.6313,
-     "target_median": 180.689,
-     "earth_position": 0.8628,
-     "target_position": 0.5132,
-     "position_gap": 0.3496,
-     "physical_gap": 95.9422,
+     "earth": 282.4108,
+     "target_median": 165.475,
+     "earth_position": 0.8837,
+     "target_position": 0.4569,
+     "position_gap": 0.4268,
+     "physical_gap": 116.9358,
      "verdict": "differs",
      "modelled": false,
      "ranked": true
@@ -2138,12 +1907,12 @@
      "name": "temp_range_diurnal",
      "group": "thermal",
      "units": "K",
-     "earth": 21.82,
+     "earth": 25.0133,
      "target_median": 210.1735,
-     "earth_position": 0.0614,
+     "earth_position": 0.0707,
      "target_position": 0.6071,
-     "position_gap": -0.5456,
-     "physical_gap": -188.3535,
+     "position_gap": -0.5364,
+     "physical_gap": -185.1601,
      "verdict": "differs",
      "modelled": false,
      "ranked": true
@@ -2178,16 +1947,12 @@
     }
    ],
    "agrees": [
-    "tpi_21km",
     "tpi_7km",
-    "FeO",
-    "svf_30km",
-    "roughness_5.25km"
+    "tpi_21km",
+    "FeO"
    ],
    "partial": [
-    "roughness_10.5km",
-    "roughness_21km",
-    "slope",
+    "svf_30km",
     "SiO2",
     "roughness_42km"
    ],
@@ -2196,8 +1961,8 @@
     "temp_range_diurnal"
    ],
    "best3": [
-    "tpi_21km",
     "tpi_7km",
+    "tpi_21km",
     "FeO"
    ],
    "worst3": [
@@ -2216,15 +1981,6 @@
        "tpi_21km"
       ],
       "text": "The site sits in the same kind of landform as the target (basin floor, slope or ridge): access routes and what can be seen from the ground behave alike."
-     },
-     {
-      "key": "open_sky",
-      "group": "terrain",
-      "label": "Open sky",
-      "variables": [
-       "svf_30km"
-      ],
-      "text": "The same share of the sky is open: rehearse solar-power siting and antenna pointing under the same horizon."
      },
      {
       "key": "iron",
@@ -2258,628 +2014,60 @@
      }
     ],
     "general": null
+   },
+   "earth_filters": {
+    "permafrost": {
+     "value": null,
+     "support": null,
+     "state": "unknown"
+    },
+    "aridity": {
+     "value": 0.5715,
+     "support": 1.0,
+     "state": "fail"
+    },
+    "bare_ground": {
+     "value": 25.6792,
+     "support": 1.0,
+     "state": "fail"
+    },
+    "saline": {
+     "value": 0.0307,
+     "support": 1.0,
+     "state": "unknown",
+     "evidence": null
+    },
+    "uv": {
+     "value": 7795.0674,
+     "support": 1.0,
+     "state": "pass"
+    }
    },
    "rank": 7,
-   "patch_cells": 22,
-   "patch_area_km2": 891.8
-  },
-  {
-   "lat": -29.656,
-   "lon": -69.4775,
-   "healpix_pixel": 12293849,
-   "di_combined": 9.9311,
-   "di_target": 2.5175,
-   "di_group": {
-    "terrain": 6.6339,
-    "thermal": 19.0919,
-    "composition": 0.5897
-   },
-   "worst_group": {
-    "name": "thermal",
-    "di": 19.0919
-   },
-   "dims_used_here": 12,
-   "catalogue": {
-    "status": "new candidate",
-    "name": null,
-    "citation": null,
-    "distance_km": 573.8
-   },
-   "koppen": {
-    "code": 29,
-    "symbol": "ET",
-    "description": "Polar, tundra"
-   },
-   "lithology": {
-    "l1_code": "sm",
-    "description": "mixed sedimentary",
-    "source": "GLiM"
-   },
-   "variables": [
-    {
-     "name": "slope",
-     "group": "terrain",
-     "units": "degrees",
-     "earth": 6.9367,
-     "target_median": 14.2059,
-     "earth_position": 0.2419,
-     "target_position": 0.4954,
-     "position_gap": -0.2535,
-     "physical_gap": -7.2692,
-     "verdict": "differs",
-     "modelled": false,
-     "ranked": true
-    },
-    {
-     "name": "roughness_5.25km",
-     "group": "terrain",
-     "units": "m",
-     "earth": 256.95,
-     "target_median": 421.9385,
-     "earth_position": 0.2744,
-     "target_position": 0.4507,
-     "position_gap": -0.1762,
-     "physical_gap": -164.9884,
-     "verdict": "partial",
-     "modelled": false,
-     "ranked": true
-    },
-    {
-     "name": "roughness_10.5km",
-     "group": "terrain",
-     "units": "m",
-     "earth": 448.4401,
-     "target_median": 773.2851,
-     "earth_position": 0.2851,
-     "target_position": 0.4916,
-     "position_gap": -0.2065,
-     "physical_gap": -324.845,
-     "verdict": "partial",
-     "modelled": false,
-     "ranked": true
-    },
-    {
-     "name": "roughness_21km",
-     "group": "terrain",
-     "units": "m",
-     "earth": 624.6783,
-     "target_median": 1106.5019,
-     "earth_position": 0.2536,
-     "target_position": 0.4492,
-     "position_gap": -0.1956,
-     "physical_gap": -481.8237,
-     "verdict": "partial",
-     "modelled": false,
-     "ranked": true
-    },
-    {
-     "name": "roughness_42km",
-     "group": "terrain",
-     "units": "m",
-     "earth": 702.8828,
-     "target_median": 1546.756,
-     "earth_position": 0.2325,
-     "target_position": 0.5116,
-     "position_gap": -0.2791,
-     "physical_gap": -843.8732,
-     "verdict": "differs",
-     "modelled": false,
-     "ranked": true
-    },
-    {
-     "name": "tpi_21km",
-     "group": "terrain",
-     "units": "m",
-     "earth": 613.9226,
-     "target_median": 808.7716,
-     "earth_position": 0.6803,
-     "target_position": 0.7242,
-     "position_gap": -0.0439,
-     "physical_gap": -194.8491,
-     "verdict": "agrees",
-     "modelled": false,
-     "ranked": true
-    },
-    {
-     "name": "tpi_7km",
-     "group": "terrain",
-     "units": "m",
-     "earth": 71.406,
-     "target_median": 110.9697,
-     "earth_position": 0.6655,
-     "target_position": 0.7068,
-     "position_gap": -0.0414,
-     "physical_gap": -39.5637,
-     "verdict": "agrees",
-     "modelled": false,
-     "ranked": true
-    },
-    {
-     "name": "svf_30km",
-     "group": "terrain",
-     "units": "dimensionless, 0..1",
-     "earth": 0.922,
-     "target_median": 0.893,
-     "earth_position": 0.7939,
-     "target_position": 0.717,
-     "position_gap": 0.0769,
-     "physical_gap": 0.0291,
-     "verdict": "agrees",
-     "modelled": false,
-     "ranked": true
-    },
-    {
-     "name": "temp_level",
-     "group": "thermal",
-     "units": "K",
-     "earth": 267.8695,
-     "target_median": 180.689,
-     "earth_position": 0.8309,
-     "target_position": 0.5132,
-     "position_gap": 0.3177,
-     "physical_gap": 87.1805,
-     "verdict": "differs",
-     "modelled": false,
-     "ranked": true
-    },
-    {
-     "name": "temp_range_diurnal",
-     "group": "thermal",
-     "units": "K",
-     "earth": 22.3849,
-     "target_median": 210.1735,
-     "earth_position": 0.063,
-     "target_position": 0.6071,
-     "position_gap": -0.544,
-     "physical_gap": -187.7885,
-     "verdict": "differs",
-     "modelled": false,
-     "ranked": true
-    },
-    {
-     "name": "SiO2",
-     "group": "composition",
-     "units": "wt%",
-     "earth": 38.4,
-     "target_median": 44.343,
-     "earth_position": 0.4349,
-     "target_position": 0.504,
-     "position_gap": -0.0691,
-     "physical_gap": -5.943,
-     "verdict": "agrees",
-     "modelled": false,
-     "ranked": true
-    },
-    {
-     "name": "FeO",
-     "group": "composition",
-     "units": "wt%",
-     "earth": 2.66,
-     "target_median": 4.7973,
-     "earth_position": 0.0865,
-     "target_position": 0.156,
-     "position_gap": -0.0695,
-     "physical_gap": -2.1373,
-     "verdict": "agrees",
-     "modelled": false,
-     "ranked": true
-    }
-   ],
-   "agrees": [
-    "tpi_7km",
-    "tpi_21km",
-    "SiO2",
-    "FeO",
-    "svf_30km"
-   ],
-   "partial": [
-    "roughness_5.25km",
-    "roughness_21km",
-    "roughness_10.5km"
-   ],
-   "differs": [
-    "slope",
-    "roughness_42km",
-    "temp_level",
-    "temp_range_diurnal"
-   ],
-   "best3": [
-    "tpi_7km",
-    "tpi_21km",
-    "SiO2"
-   ],
-   "worst3": [
-    "temp_range_diurnal",
-    "temp_level",
-    "roughness_42km"
-   ],
-   "use": {
-    "succeeds": [
-     {
-      "key": "landform",
-      "group": "terrain",
-      "label": "Landform position (bowl or ridge)",
-      "variables": [
-       "tpi_7km",
-       "tpi_21km"
-      ],
-      "text": "The site sits in the same kind of landform as the target (basin floor, slope or ridge): access routes and what can be seen from the ground behave alike."
-     },
-     {
-      "key": "open_sky",
-      "group": "terrain",
-      "label": "Open sky",
-      "variables": [
-       "svf_30km"
-      ],
-      "text": "The same share of the sky is open: rehearse solar-power siting and antenna pointing under the same horizon."
-     },
-     {
-      "key": "rock_type",
-      "group": "composition",
-      "label": "Silica (rock type)",
-      "variables": [
-       "SiO2"
-      ],
-      "text": "The rock is of the same bulk type as the target's (basalt-like or silica-rich): practise sampling, drilling and contact instruments on it. Composition is a weak variable; check the site's rock in the field."
-     },
-     {
-      "key": "iron",
-      "group": "composition",
-      "label": "Iron oxide",
-      "variables": [
-       "FeO"
-      ],
-      "text": "The ground is as iron-rich as the target's: practise spectrometer and resource-prospecting work on it. Composition is a weak variable; check the site's rock in the field."
-     }
-    ],
-    "fails": [
-     {
-      "key": "slope",
-      "group": "terrain",
-      "label": "Slope",
-      "variables": [
-       "slope"
-      ],
-      "text": "Gradients are different: mobility and landing-slope results from this site do not transfer."
-     },
-     {
-      "key": "relief_regional",
-      "group": "terrain",
-      "label": "Relief over 21 to 42 km",
-      "variables": [
-       "roughness_21km",
-       "roughness_42km"
-      ],
-      "text": "Regional relief is different: long-range route and communication planning from this site does not transfer."
-     }
-    ],
-    "beyond_earth": [
-     {
-      "key": "temperature",
-      "group": "thermal",
-      "label": "Temperature level",
-      "variables": [
-       "temp_level"
-      ],
-      "text": "No ground on Earth is this cold. Tests at the target's temperature need a chamber, not a field site."
-     },
-     {
-      "key": "day_night",
-      "group": "thermal",
-      "label": "Day-night swing",
-      "variables": [
-       "temp_range_diurnal"
-      ],
-      "text": "No ground on Earth swings this far between day and night. Earth's air and oceans damp it."
-     }
-    ],
-    "general": null
-   },
-   "rank": 8,
-   "patch_cells": 95,
-   "patch_area_km2": 3850.9
-  },
-  {
-   "lat": -12.6739,
-   "lon": -76.1133,
-   "healpix_pixel": 7462803,
-   "di_combined": 9.9317,
-   "di_target": 2.5176,
-   "di_group": {
-    "terrain": 5.6446,
-    "thermal": 19.5517,
-    "composition": 0.5768
-   },
-   "worst_group": {
-    "name": "thermal",
-    "di": 19.5517
-   },
-   "dims_used_here": 12,
-   "catalogue": {
-    "status": "new candidate",
-    "name": null,
-    "citation": null,
-    "distance_km": 879.8
-   },
-   "koppen": {
-    "code": 29,
-    "symbol": "ET",
-    "description": "Polar, tundra"
-   },
-   "lithology": {
-    "l1_code": "vi",
-    "description": "intermediate volcanic",
-    "source": "GLiM"
-   },
-   "variables": [
-    {
-     "name": "slope",
-     "group": "terrain",
-     "units": "degrees",
-     "earth": 8.5444,
-     "target_median": 14.2059,
-     "earth_position": 0.298,
-     "target_position": 0.4954,
-     "position_gap": -0.1974,
-     "physical_gap": -5.6615,
-     "verdict": "partial",
-     "modelled": false,
-     "ranked": true
-    },
-    {
-     "name": "roughness_5.25km",
-     "group": "terrain",
-     "units": "m",
-     "earth": 240.5976,
-     "target_median": 421.9385,
-     "earth_position": 0.257,
-     "target_position": 0.4507,
-     "position_gap": -0.1937,
-     "physical_gap": -181.3408,
-     "verdict": "partial",
-     "modelled": false,
-     "ranked": true
-    },
-    {
-     "name": "roughness_10.5km",
-     "group": "terrain",
-     "units": "m",
-     "earth": 439.7701,
-     "target_median": 773.2851,
-     "earth_position": 0.2796,
-     "target_position": 0.4916,
-     "position_gap": -0.212,
-     "physical_gap": -333.515,
-     "verdict": "partial",
-     "modelled": false,
-     "ranked": true
-    },
-    {
-     "name": "roughness_21km",
-     "group": "terrain",
-     "units": "m",
-     "earth": 744.457,
-     "target_median": 1106.5019,
-     "earth_position": 0.3022,
-     "target_position": 0.4492,
-     "position_gap": -0.147,
-     "physical_gap": -362.0449,
-     "verdict": "partial",
-     "modelled": false,
-     "ranked": true
-    },
-    {
-     "name": "roughness_42km",
-     "group": "terrain",
-     "units": "m",
-     "earth": 1013.617,
-     "target_median": 1546.756,
-     "earth_position": 0.3352,
-     "target_position": 0.5116,
-     "position_gap": -0.1763,
-     "physical_gap": -533.1389,
-     "verdict": "partial",
-     "modelled": false,
-     "ranked": true
-    },
-    {
-     "name": "tpi_21km",
-     "group": "terrain",
-     "units": "m",
-     "earth": 700.0434,
-     "target_median": 808.7716,
-     "earth_position": 0.6997,
-     "target_position": 0.7242,
-     "position_gap": -0.0245,
-     "physical_gap": -108.7282,
-     "verdict": "agrees",
-     "modelled": false,
-     "ranked": true
-    },
-    {
-     "name": "tpi_7km",
-     "group": "terrain",
-     "units": "m",
-     "earth": 121.8937,
-     "target_median": 110.9697,
-     "earth_position": 0.7183,
-     "target_position": 0.7068,
-     "position_gap": 0.0114,
-     "physical_gap": 10.924,
-     "verdict": "agrees",
-     "modelled": false,
-     "ranked": true
-    },
-    {
-     "name": "svf_30km",
-     "group": "terrain",
-     "units": "dimensionless, 0..1",
-     "earth": 0.9458,
-     "target_median": 0.893,
-     "earth_position": 0.8567,
-     "target_position": 0.717,
-     "position_gap": 0.1397,
-     "physical_gap": 0.0528,
-     "verdict": "partial",
-     "modelled": false,
-     "ranked": true
-    },
-    {
-     "name": "temp_level",
-     "group": "thermal",
-     "units": "K",
-     "earth": 283.7096,
-     "target_median": 180.689,
-     "earth_position": 0.8886,
-     "target_position": 0.5132,
-     "position_gap": 0.3754,
-     "physical_gap": 103.0206,
-     "verdict": "differs",
-     "modelled": false,
-     "ranked": true
-    },
-    {
-     "name": "temp_range_diurnal",
-     "group": "thermal",
-     "units": "K",
-     "earth": 22.6783,
-     "target_median": 210.1735,
-     "earth_position": 0.0639,
-     "target_position": 0.6071,
-     "position_gap": -0.5432,
-     "physical_gap": -187.4951,
-     "verdict": "differs",
-     "modelled": false,
-     "ranked": true
-    },
-    {
-     "name": "SiO2",
-     "group": "composition",
-     "units": "wt%",
-     "earth": 58.5,
-     "target_median": 44.343,
-     "earth_position": 0.6686,
-     "target_position": 0.504,
-     "position_gap": 0.1646,
-     "physical_gap": 14.157,
-     "verdict": "partial",
-     "modelled": false,
-     "ranked": true
-    },
-    {
-     "name": "FeO",
-     "group": "composition",
-     "units": "wt%",
-     "earth": 6.2,
-     "target_median": 4.7973,
-     "earth_position": 0.2016,
-     "target_position": 0.156,
-     "position_gap": 0.0456,
-     "physical_gap": 1.4027,
-     "verdict": "agrees",
-     "modelled": false,
-     "ranked": true
-    }
-   ],
-   "agrees": [
-    "tpi_7km",
-    "tpi_21km",
-    "FeO"
-   ],
-   "partial": [
-    "svf_30km",
-    "roughness_21km",
-    "SiO2",
-    "roughness_42km",
-    "roughness_5.25km",
-    "slope",
-    "roughness_10.5km"
-   ],
-   "differs": [
-    "temp_level",
-    "temp_range_diurnal"
-   ],
-   "best3": [
-    "tpi_7km",
-    "tpi_21km",
-    "FeO"
-   ],
-   "worst3": [
-    "temp_range_diurnal",
-    "temp_level",
-    "roughness_10.5km"
-   ],
-   "use": {
-    "succeeds": [
-     {
-      "key": "landform",
-      "group": "terrain",
-      "label": "Landform position (bowl or ridge)",
-      "variables": [
-       "tpi_7km",
-       "tpi_21km"
-      ],
-      "text": "The site sits in the same kind of landform as the target (basin floor, slope or ridge): access routes and what can be seen from the ground behave alike."
-     },
-     {
-      "key": "iron",
-      "group": "composition",
-      "label": "Iron oxide",
-      "variables": [
-       "FeO"
-      ],
-      "text": "The ground is as iron-rich as the target's: practise spectrometer and resource-prospecting work on it. Composition is a weak variable; check the site's rock in the field."
-     }
-    ],
-    "fails": [],
-    "beyond_earth": [
-     {
-      "key": "temperature",
-      "group": "thermal",
-      "label": "Temperature level",
-      "variables": [
-       "temp_level"
-      ],
-      "text": "No ground on Earth is this cold. Tests at the target's temperature need a chamber, not a field site."
-     },
-     {
-      "key": "day_night",
-      "group": "thermal",
-      "label": "Day-night swing",
-      "variables": [
-       "temp_range_diurnal"
-      ],
-      "text": "No ground on Earth swings this far between day and night. Earth's air and oceans damp it."
-     }
-    ],
-    "general": null
-   },
-   "rank": 9,
    "patch_cells": 26,
    "patch_area_km2": 1053.9
   },
   {
-   "lat": -15.3654,
-   "lon": -73.3887,
-   "healpix_pixel": 7438123,
-   "di_combined": 9.9338,
-   "di_target": 2.5182,
+   "lat": -11.7579,
+   "lon": -76.4648,
+   "healpix_pixel": 7468499,
+   "di_combined": 10.4028,
+   "di_target": 3.4582,
    "di_group": {
-    "terrain": 6.129,
-    "thermal": 19.3619,
+    "terrain": 4.5785,
+    "thermal": 20.028,
     "composition": 0.5768
    },
    "worst_group": {
     "name": "thermal",
-    "di": 19.3619
+    "di": 20.028
    },
-   "dims_used_here": 12,
+   "dims_used_here": 8,
    "catalogue": {
     "status": "new candidate",
     "name": null,
     "citation": null,
-    "distance_km": 485.7
+    "distance_km": 967.6
    },
    "koppen": {
     "code": 29,
@@ -2893,72 +2081,16 @@
    },
    "variables": [
     {
-     "name": "slope",
-     "group": "terrain",
-     "units": "degrees",
-     "earth": 8.1899,
-     "target_median": 14.2059,
-     "earth_position": 0.2856,
-     "target_position": 0.4954,
-     "position_gap": -0.2098,
-     "physical_gap": -6.016,
-     "verdict": "partial",
-     "modelled": false,
-     "ranked": true
-    },
-    {
-     "name": "roughness_5.25km",
-     "group": "terrain",
-     "units": "m",
-     "earth": 234.1633,
-     "target_median": 421.9385,
-     "earth_position": 0.2501,
-     "target_position": 0.4507,
-     "position_gap": -0.2006,
-     "physical_gap": -187.7752,
-     "verdict": "partial",
-     "modelled": false,
-     "ranked": true
-    },
-    {
-     "name": "roughness_10.5km",
-     "group": "terrain",
-     "units": "m",
-     "earth": 469.1506,
-     "target_median": 773.2851,
-     "earth_position": 0.2982,
-     "target_position": 0.4916,
-     "position_gap": -0.1933,
-     "physical_gap": -304.1345,
-     "verdict": "partial",
-     "modelled": false,
-     "ranked": true
-    },
-    {
-     "name": "roughness_21km",
-     "group": "terrain",
-     "units": "m",
-     "earth": 802.5294,
-     "target_median": 1106.5019,
-     "earth_position": 0.3258,
-     "target_position": 0.4492,
-     "position_gap": -0.1234,
-     "physical_gap": -303.9725,
-     "verdict": "partial",
-     "modelled": false,
-     "ranked": true
-    },
-    {
      "name": "roughness_42km",
      "group": "terrain",
      "units": "m",
-     "earth": 737.1846,
-     "target_median": 1546.756,
-     "earth_position": 0.2438,
+     "earth": 972.1139,
+     "target_median": 1546.9261,
+     "earth_position": 0.3215,
      "target_position": 0.5116,
-     "position_gap": -0.2677,
-     "physical_gap": -809.5714,
-     "verdict": "differs",
+     "position_gap": -0.1901,
+     "physical_gap": -574.8122,
+     "verdict": "partial",
      "modelled": false,
      "ranked": true
     },
@@ -2966,12 +2098,12 @@
      "name": "tpi_21km",
      "group": "terrain",
      "units": "m",
-     "earth": 495.2507,
-     "target_median": 808.7716,
-     "earth_position": 0.6535,
-     "target_position": 0.7242,
-     "position_gap": -0.0706,
-     "physical_gap": -313.521,
+     "earth": 495.7531,
+     "target_median": 805.8164,
+     "earth_position": 0.6536,
+     "target_position": 0.7235,
+     "position_gap": -0.0698,
+     "physical_gap": -310.0633,
      "verdict": "agrees",
      "modelled": false,
      "ranked": true
@@ -2980,12 +2112,12 @@
      "name": "tpi_7km",
      "group": "terrain",
      "units": "m",
-     "earth": 57.6904,
-     "target_median": 110.9697,
-     "earth_position": 0.6512,
-     "target_position": 0.7068,
-     "position_gap": -0.0557,
-     "physical_gap": -53.2793,
+     "earth": 23.5134,
+     "target_median": 107.7287,
+     "earth_position": 0.6154,
+     "target_position": 0.7035,
+     "position_gap": -0.088,
+     "physical_gap": -84.2154,
      "verdict": "agrees",
      "modelled": false,
      "ranked": true
@@ -2994,13 +2126,13 @@
      "name": "svf_30km",
      "group": "terrain",
      "units": "dimensionless, 0..1",
-     "earth": 0.9307,
+     "earth": 0.9479,
      "target_median": 0.893,
-     "earth_position": 0.8167,
+     "earth_position": 0.8623,
      "target_position": 0.717,
-     "position_gap": 0.0997,
-     "physical_gap": 0.0377,
-     "verdict": "agrees",
+     "position_gap": 0.1453,
+     "physical_gap": 0.0549,
+     "verdict": "partial",
      "modelled": false,
      "ranked": true
     },
@@ -3008,12 +2140,12 @@
      "name": "temp_level",
      "group": "thermal",
      "units": "K",
-     "earth": 286.4121,
-     "target_median": 180.689,
-     "earth_position": 0.8985,
-     "target_position": 0.5132,
-     "position_gap": 0.3853,
-     "physical_gap": 105.7231,
+     "earth": 279.92,
+     "target_median": 165.475,
+     "earth_position": 0.8746,
+     "target_position": 0.4569,
+     "position_gap": 0.4177,
+     "physical_gap": 114.445,
      "verdict": "differs",
      "modelled": false,
      "ranked": true
@@ -3022,12 +2154,12 @@
      "name": "temp_range_diurnal",
      "group": "thermal",
      "units": "K",
-     "earth": 25.8283,
+     "earth": 22.7567,
      "target_median": 210.1735,
-     "earth_position": 0.073,
+     "earth_position": 0.0641,
      "target_position": 0.6071,
-     "position_gap": -0.534,
-     "physical_gap": -184.3451,
+     "position_gap": -0.5429,
+     "physical_gap": -187.4168,
      "verdict": "differs",
      "modelled": false,
      "ranked": true
@@ -3063,26 +2195,22 @@
    ],
    "agrees": [
     "FeO",
-    "tpi_7km",
     "tpi_21km",
-    "svf_30km"
+    "tpi_7km"
    ],
    "partial": [
-    "roughness_21km",
+    "svf_30km",
     "SiO2",
-    "roughness_10.5km",
-    "roughness_5.25km",
-    "slope"
+    "roughness_42km"
    ],
    "differs": [
-    "roughness_42km",
     "temp_level",
     "temp_range_diurnal"
    ],
    "best3": [
     "FeO",
-    "tpi_7km",
-    "tpi_21km"
+    "tpi_21km",
+    "tpi_7km"
    ],
    "worst3": [
     "temp_range_diurnal",
@@ -3102,15 +2230,6 @@
       "text": "The site sits in the same kind of landform as the target (basin floor, slope or ridge): access routes and what can be seen from the ground behave alike."
      },
      {
-      "key": "open_sky",
-      "group": "terrain",
-      "label": "Open sky",
-      "variables": [
-       "svf_30km"
-      ],
-      "text": "The same share of the sky is open: rehearse solar-power siting and antenna pointing under the same horizon."
-     },
-     {
       "key": "iron",
       "group": "composition",
       "label": "Iron oxide",
@@ -3120,18 +2239,7 @@
       "text": "The ground is as iron-rich as the target's: practise spectrometer and resource-prospecting work on it. Composition is a weak variable; check the site's rock in the field."
      }
     ],
-    "fails": [
-     {
-      "key": "relief_regional",
-      "group": "terrain",
-      "label": "Relief over 21 to 42 km",
-      "variables": [
-       "roughness_21km",
-       "roughness_42km"
-      ],
-      "text": "Regional relief is different: long-range route and communication planning from this site does not transfer."
-     }
-    ],
+    "fails": [],
     "beyond_earth": [
      {
       "key": "temperature",
@@ -3154,26 +2262,54 @@
     ],
     "general": null
    },
-   "rank": 10,
-   "patch_cells": 27,
-   "patch_area_km2": 1094.5
+   "earth_filters": {
+    "permafrost": {
+     "value": null,
+     "support": null,
+     "state": "unknown"
+    },
+    "aridity": {
+     "value": 0.8885,
+     "support": 1.0,
+     "state": "fail"
+    },
+    "bare_ground": {
+     "value": 41.3234,
+     "support": 1.0,
+     "state": "fail"
+    },
+    "saline": {
+     "value": 0.0,
+     "support": 1.0,
+     "state": "unknown",
+     "evidence": null
+    },
+    "uv": {
+     "value": 8291.0508,
+     "support": 1.0,
+     "state": "pass"
+    }
+   },
+   "rank": 8,
+   "patch_cells": 7,
+   "patch_area_km2": 283.8
   },
   {
    "lat": 28.2492,
    "lon": -16.6992,
    "healpix_pixel": 3427539,
-   "di_combined": 9.957,
-   "di_target": 2.524,
+   "di_combined": 10.4303,
+   "di_target": 3.4674,
    "di_group": {
-    "terrain": 5.9653,
-    "thermal": 19.423,
+    "terrain": 4.6324,
+    "thermal": 20.0388,
     "composition": 1.4541
    },
    "worst_group": {
     "name": "thermal",
-    "di": 19.423
+    "di": 20.0388
    },
-   "dims_used_here": 12,
+   "dims_used_here": 8,
    "catalogue": {
     "status": "known",
     "name": "Tenerife",
@@ -3192,71 +2328,15 @@
    },
    "variables": [
     {
-     "name": "slope",
-     "group": "terrain",
-     "units": "degrees",
-     "earth": 7.9174,
-     "target_median": 14.2059,
-     "earth_position": 0.2761,
-     "target_position": 0.4954,
-     "position_gap": -0.2193,
-     "physical_gap": -6.2885,
-     "verdict": "partial",
-     "modelled": false,
-     "ranked": true
-    },
-    {
-     "name": "roughness_5.25km",
-     "group": "terrain",
-     "units": "m",
-     "earth": 261.4315,
-     "target_median": 421.9385,
-     "earth_position": 0.2792,
-     "target_position": 0.4507,
-     "position_gap": -0.1714,
-     "physical_gap": -160.5069,
-     "verdict": "partial",
-     "modelled": false,
-     "ranked": true
-    },
-    {
-     "name": "roughness_10.5km",
-     "group": "terrain",
-     "units": "m",
-     "earth": 453.4543,
-     "target_median": 773.2851,
-     "earth_position": 0.2883,
-     "target_position": 0.4916,
-     "position_gap": -0.2033,
-     "physical_gap": -319.8308,
-     "verdict": "partial",
-     "modelled": false,
-     "ranked": true
-    },
-    {
-     "name": "roughness_21km",
-     "group": "terrain",
-     "units": "m",
-     "earth": 670.4197,
-     "target_median": 1106.5019,
-     "earth_position": 0.2722,
-     "target_position": 0.4492,
-     "position_gap": -0.177,
-     "physical_gap": -436.0822,
-     "verdict": "partial",
-     "modelled": false,
-     "ranked": true
-    },
-    {
      "name": "roughness_42km",
      "group": "terrain",
      "units": "m",
      "earth": 1043.1541,
-     "target_median": 1546.756,
+     "target_median": 1546.9261,
      "earth_position": 0.345,
      "target_position": 0.5116,
      "position_gap": -0.1666,
-     "physical_gap": -503.6018,
+     "physical_gap": -503.772,
      "verdict": "partial",
      "modelled": false,
      "ranked": true
@@ -3266,11 +2346,11 @@
      "group": "terrain",
      "units": "m",
      "earth": 559.0991,
-     "target_median": 808.7716,
+     "target_median": 805.8164,
      "earth_position": 0.6679,
-     "target_position": 0.7242,
-     "position_gap": -0.0562,
-     "physical_gap": -249.6725,
+     "target_position": 0.7235,
+     "position_gap": -0.0556,
+     "physical_gap": -246.7173,
      "verdict": "agrees",
      "modelled": false,
      "ranked": true
@@ -3280,11 +2360,11 @@
      "group": "terrain",
      "units": "m",
      "earth": 77.3642,
-     "target_median": 110.9697,
+     "target_median": 107.7287,
      "earth_position": 0.6717,
-     "target_position": 0.7068,
-     "position_gap": -0.0351,
-     "physical_gap": -33.6055,
+     "target_position": 0.7035,
+     "position_gap": -0.0317,
+     "physical_gap": -30.3645,
      "verdict": "agrees",
      "modelled": false,
      "ranked": true
@@ -3308,11 +2388,11 @@
      "group": "thermal",
      "units": "K",
      "earth": 290.1075,
-     "target_median": 180.689,
-     "earth_position": 0.9119,
-     "target_position": 0.5132,
-     "position_gap": 0.3987,
-     "physical_gap": 109.4185,
+     "target_median": 165.475,
+     "earth_position": 0.9118,
+     "target_position": 0.4569,
+     "position_gap": 0.4549,
+     "physical_gap": 124.6325,
      "verdict": "differs",
      "modelled": false,
      "ranked": true
@@ -3368,11 +2448,7 @@
    "partial": [
     "svf_30km",
     "roughness_42km",
-    "roughness_5.25km",
-    "FeO",
-    "roughness_21km",
-    "roughness_10.5km",
-    "slope"
+    "FeO"
    ],
    "differs": [
     "temp_level",
@@ -3386,7 +2462,7 @@
    "worst3": [
     "temp_range_diurnal",
     "temp_level",
-    "slope"
+    "FeO"
    ],
    "use": {
     "succeeds": [
@@ -3433,621 +2509,54 @@
     ],
     "general": null
    },
-   "rank": 11,
-   "patch_cells": 35,
-   "patch_area_km2": 1418.8
-  },
-  {
-   "lat": -10.6551,
-   "lon": -77.2119,
-   "healpix_pixel": 7645189,
-   "di_combined": 9.9817,
-   "di_target": 2.5303,
-   "di_group": {
-    "terrain": 6.0536,
-    "thermal": 19.5057,
-    "composition": 0.2523
-   },
-   "worst_group": {
-    "name": "thermal",
-    "di": 19.5057
-   },
-   "dims_used_here": 12,
-   "catalogue": {
-    "status": "new candidate",
-    "name": null,
-    "citation": null,
-    "distance_km": 1106.2
-   },
-   "koppen": {
-    "code": 29,
-    "symbol": "ET",
-    "description": "Polar, tundra"
-   },
-   "lithology": {
-    "l1_code": "sm",
-    "description": "mixed sedimentary",
-    "source": "GLiM"
-   },
-   "variables": [
-    {
-     "name": "slope",
-     "group": "terrain",
-     "units": "degrees",
-     "earth": 12.9063,
-     "target_median": 14.2059,
-     "earth_position": 0.4501,
-     "target_position": 0.4954,
-     "position_gap": -0.0453,
-     "physical_gap": -1.2996,
-     "verdict": "agrees",
-     "modelled": false,
-     "ranked": true
+   "earth_filters": {
+    "permafrost": {
+     "value": null,
+     "support": 0.0,
+     "state": "unknown"
     },
-    {
-     "name": "roughness_5.25km",
-     "group": "terrain",
-     "units": "m",
-     "earth": 471.7954,
-     "target_median": 421.9385,
-     "earth_position": 0.5039,
-     "target_position": 0.4507,
-     "position_gap": 0.0533,
-     "physical_gap": 49.8569,
-     "verdict": "agrees",
-     "modelled": false,
-     "ranked": true
+    "aridity": {
+     "value": 0.2483,
+     "support": 1.0,
+     "state": "fail"
     },
-    {
-     "name": "roughness_10.5km",
-     "group": "terrain",
-     "units": "m",
-     "earth": 733.932,
-     "target_median": 773.2851,
-     "earth_position": 0.4666,
-     "target_position": 0.4916,
-     "position_gap": -0.025,
-     "physical_gap": -39.3531,
-     "verdict": "agrees",
-     "modelled": false,
-     "ranked": true
+    "bare_ground": {
+     "value": 28.616,
+     "support": 1.0,
+     "state": "fail"
     },
-    {
-     "name": "roughness_21km",
-     "group": "terrain",
-     "units": "m",
-     "earth": 962.3322,
-     "target_median": 1106.5019,
-     "earth_position": 0.3907,
-     "target_position": 0.4492,
-     "position_gap": -0.0585,
-     "physical_gap": -144.1697,
-     "verdict": "agrees",
-     "modelled": false,
-     "ranked": true
+    "saline": {
+     "value": 0.108,
+     "support": 1.0,
+     "state": "unknown",
+     "evidence": null
     },
-    {
-     "name": "roughness_42km",
-     "group": "terrain",
-     "units": "m",
-     "earth": 1084.5624,
-     "target_median": 1546.756,
-     "earth_position": 0.3587,
-     "target_position": 0.5116,
-     "position_gap": -0.1529,
-     "physical_gap": -462.1936,
-     "verdict": "partial",
-     "modelled": false,
-     "ranked": true
-    },
-    {
-     "name": "tpi_21km",
-     "group": "terrain",
-     "units": "m",
-     "earth": 609.3078,
-     "target_median": 808.7716,
-     "earth_position": 0.6792,
-     "target_position": 0.7242,
-     "position_gap": -0.0449,
-     "physical_gap": -199.4639,
-     "verdict": "agrees",
-     "modelled": false,
-     "ranked": true
-    },
-    {
-     "name": "tpi_7km",
-     "group": "terrain",
-     "units": "m",
-     "earth": 43.297,
-     "target_median": 110.9697,
-     "earth_position": 0.6361,
-     "target_position": 0.7068,
-     "position_gap": -0.0707,
-     "physical_gap": -67.6727,
-     "verdict": "agrees",
-     "modelled": false,
-     "ranked": true
-    },
-    {
-     "name": "svf_30km",
-     "group": "terrain",
-     "units": "dimensionless, 0..1",
-     "earth": 0.8438,
-     "target_median": 0.893,
-     "earth_position": 0.587,
-     "target_position": 0.717,
-     "position_gap": -0.13,
-     "physical_gap": -0.0492,
-     "verdict": "partial",
-     "modelled": false,
-     "ranked": true
-    },
-    {
-     "name": "temp_level",
-     "group": "thermal",
-     "units": "K",
-     "earth": 282.5763,
-     "target_median": 180.689,
-     "earth_position": 0.8845,
-     "target_position": 0.5132,
-     "position_gap": 0.3713,
-     "physical_gap": 101.8873,
-     "verdict": "differs",
-     "modelled": false,
-     "ranked": true
-    },
-    {
-     "name": "temp_range_diurnal",
-     "group": "thermal",
-     "units": "K",
-     "earth": 22.8017,
-     "target_median": 210.1735,
-     "earth_position": 0.0643,
-     "target_position": 0.6071,
-     "position_gap": -0.5428,
-     "physical_gap": -187.3718,
-     "verdict": "differs",
-     "modelled": false,
-     "ranked": true
-    },
-    {
-     "name": "SiO2",
-     "group": "composition",
-     "units": "wt%",
-     "earth": 51.0,
-     "target_median": 44.343,
-     "earth_position": 0.5814,
-     "target_position": 0.504,
-     "position_gap": 0.0774,
-     "physical_gap": 6.657,
-     "verdict": "agrees",
-     "modelled": false,
-     "ranked": true
-    },
-    {
-     "name": "FeO",
-     "group": "composition",
-     "units": "wt%",
-     "earth": 4.49,
-     "target_median": 4.7973,
-     "earth_position": 0.146,
-     "target_position": 0.156,
-     "position_gap": -0.01,
-     "physical_gap": -0.3073,
-     "verdict": "agrees",
-     "modelled": false,
-     "ranked": true
+    "uv": {
+     "value": 4234.0532,
+     "support": 1.0,
+     "state": "fail"
     }
-   ],
-   "agrees": [
-    "FeO",
-    "roughness_10.5km",
-    "tpi_21km",
-    "slope",
-    "roughness_5.25km",
-    "roughness_21km",
-    "tpi_7km",
-    "SiO2"
-   ],
-   "partial": [
-    "svf_30km",
-    "roughness_42km"
-   ],
-   "differs": [
-    "temp_level",
-    "temp_range_diurnal"
-   ],
-   "best3": [
-    "FeO",
-    "roughness_10.5km",
-    "tpi_21km"
-   ],
-   "worst3": [
-    "temp_range_diurnal",
-    "temp_level",
-    "roughness_42km"
-   ],
-   "use": {
-    "succeeds": [
-     {
-      "key": "slope",
-      "group": "terrain",
-      "label": "Slope",
-      "variables": [
-       "slope"
-      ],
-      "text": "Gradients are like the target's: use the site for rover and crew mobility, traverse energy budgets and landing-slope checks."
-     },
-     {
-      "key": "relief_local",
-      "group": "terrain",
-      "label": "Relief over 5 to 10 km",
-      "variables": [
-       "roughness_5.25km",
-       "roughness_10.5km"
-      ],
-      "text": "Local relief is like the target's: plan and rehearse short traverses and descent paths over the same ups and downs."
-     },
-     {
-      "key": "landform",
-      "group": "terrain",
-      "label": "Landform position (bowl or ridge)",
-      "variables": [
-       "tpi_7km",
-       "tpi_21km"
-      ],
-      "text": "The site sits in the same kind of landform as the target (basin floor, slope or ridge): access routes and what can be seen from the ground behave alike."
-     },
-     {
-      "key": "rock_type",
-      "group": "composition",
-      "label": "Silica (rock type)",
-      "variables": [
-       "SiO2"
-      ],
-      "text": "The rock is of the same bulk type as the target's (basalt-like or silica-rich): practise sampling, drilling and contact instruments on it. Composition is a weak variable; check the site's rock in the field."
-     },
-     {
-      "key": "iron",
-      "group": "composition",
-      "label": "Iron oxide",
-      "variables": [
-       "FeO"
-      ],
-      "text": "The ground is as iron-rich as the target's: practise spectrometer and resource-prospecting work on it. Composition is a weak variable; check the site's rock in the field."
-     }
-    ],
-    "fails": [],
-    "beyond_earth": [
-     {
-      "key": "temperature",
-      "group": "thermal",
-      "label": "Temperature level",
-      "variables": [
-       "temp_level"
-      ],
-      "text": "No ground on Earth is this cold. Tests at the target's temperature need a chamber, not a field site."
-     },
-     {
-      "key": "day_night",
-      "group": "thermal",
-      "label": "Day-night swing",
-      "variables": [
-       "temp_range_diurnal"
-      ],
-      "text": "No ground on Earth swings this far between day and night. Earth's air and oceans damp it."
-     }
-    ],
-    "general": null
    },
-   "rank": 12,
+   "rank": 9,
    "patch_cells": 37,
    "patch_area_km2": 1499.8
-  },
-  {
-   "lat": -11.796,
-   "lon": -76.5088,
-   "healpix_pixel": 7468498,
-   "di_combined": 9.9986,
-   "di_target": 2.5346,
-   "di_group": {
-    "terrain": 6.144,
-    "thermal": 19.4783,
-    "composition": 0.5768
-   },
-   "worst_group": {
-    "name": "thermal",
-    "di": 19.4783
-   },
-   "dims_used_here": 12,
-   "catalogue": {
-    "status": "new candidate",
-    "name": null,
-    "citation": null,
-    "distance_km": 969.1
-   },
-   "koppen": {
-    "code": 29,
-    "symbol": "ET",
-    "description": "Polar, tundra"
-   },
-   "lithology": {
-    "l1_code": "vi",
-    "description": "intermediate volcanic",
-    "source": "GLiM"
-   },
-   "variables": [
-    {
-     "name": "slope",
-     "group": "terrain",
-     "units": "degrees",
-     "earth": 8.1891,
-     "target_median": 14.2059,
-     "earth_position": 0.2856,
-     "target_position": 0.4954,
-     "position_gap": -0.2098,
-     "physical_gap": -6.0168,
-     "verdict": "partial",
-     "modelled": false,
-     "ranked": true
-    },
-    {
-     "name": "roughness_5.25km",
-     "group": "terrain",
-     "units": "m",
-     "earth": 291.8507,
-     "target_median": 421.9385,
-     "earth_position": 0.3117,
-     "target_position": 0.4507,
-     "position_gap": -0.1389,
-     "physical_gap": -130.0878,
-     "verdict": "partial",
-     "modelled": false,
-     "ranked": true
-    },
-    {
-     "name": "roughness_10.5km",
-     "group": "terrain",
-     "units": "m",
-     "earth": 483.7659,
-     "target_median": 773.2851,
-     "earth_position": 0.3075,
-     "target_position": 0.4916,
-     "position_gap": -0.1841,
-     "physical_gap": -289.5192,
-     "verdict": "partial",
-     "modelled": false,
-     "ranked": true
-    },
-    {
-     "name": "roughness_21km",
-     "group": "terrain",
-     "units": "m",
-     "earth": 873.045,
-     "target_median": 1106.5019,
-     "earth_position": 0.3544,
-     "target_position": 0.4492,
-     "position_gap": -0.0948,
-     "physical_gap": -233.4569,
-     "verdict": "agrees",
-     "modelled": false,
-     "ranked": true
-    },
-    {
-     "name": "roughness_42km",
-     "group": "terrain",
-     "units": "m",
-     "earth": 1045.9983,
-     "target_median": 1546.756,
-     "earth_position": 0.3459,
-     "target_position": 0.5116,
-     "position_gap": -0.1656,
-     "physical_gap": -500.7576,
-     "verdict": "partial",
-     "modelled": false,
-     "ranked": true
-    },
-    {
-     "name": "tpi_21km",
-     "group": "terrain",
-     "units": "m",
-     "earth": 661.8065,
-     "target_median": 808.7716,
-     "earth_position": 0.6911,
-     "target_position": 0.7242,
-     "position_gap": -0.0331,
-     "physical_gap": -146.9651,
-     "verdict": "agrees",
-     "modelled": false,
-     "ranked": true
-    },
-    {
-     "name": "tpi_7km",
-     "group": "terrain",
-     "units": "m",
-     "earth": 104.5842,
-     "target_median": 110.9697,
-     "earth_position": 0.7002,
-     "target_position": 0.7068,
-     "position_gap": -0.0067,
-     "physical_gap": -6.3855,
-     "verdict": "agrees",
-     "modelled": false,
-     "ranked": true
-    },
-    {
-     "name": "svf_30km",
-     "group": "terrain",
-     "units": "dimensionless, 0..1",
-     "earth": 0.9065,
-     "target_median": 0.893,
-     "earth_position": 0.7529,
-     "target_position": 0.717,
-     "position_gap": 0.0359,
-     "physical_gap": 0.0136,
-     "verdict": "agrees",
-     "modelled": false,
-     "ranked": true
-    },
-    {
-     "name": "temp_level",
-     "group": "thermal",
-     "units": "K",
-     "earth": 280.2158,
-     "target_median": 180.689,
-     "earth_position": 0.8759,
-     "target_position": 0.5132,
-     "position_gap": 0.3627,
-     "physical_gap": 99.5268,
-     "verdict": "differs",
-     "modelled": false,
-     "ranked": true
-    },
-    {
-     "name": "temp_range_diurnal",
-     "group": "thermal",
-     "units": "K",
-     "earth": 22.2767,
-     "target_median": 210.1735,
-     "earth_position": 0.0627,
-     "target_position": 0.6071,
-     "position_gap": -0.5443,
-     "physical_gap": -187.8968,
-     "verdict": "differs",
-     "modelled": false,
-     "ranked": true
-    },
-    {
-     "name": "SiO2",
-     "group": "composition",
-     "units": "wt%",
-     "earth": 58.5,
-     "target_median": 44.343,
-     "earth_position": 0.6686,
-     "target_position": 0.504,
-     "position_gap": 0.1646,
-     "physical_gap": 14.157,
-     "verdict": "partial",
-     "modelled": false,
-     "ranked": true
-    },
-    {
-     "name": "FeO",
-     "group": "composition",
-     "units": "wt%",
-     "earth": 6.2,
-     "target_median": 4.7973,
-     "earth_position": 0.2016,
-     "target_position": 0.156,
-     "position_gap": 0.0456,
-     "physical_gap": 1.4027,
-     "verdict": "agrees",
-     "modelled": false,
-     "ranked": true
-    }
-   ],
-   "agrees": [
-    "tpi_7km",
-    "tpi_21km",
-    "svf_30km",
-    "FeO",
-    "roughness_21km"
-   ],
-   "partial": [
-    "roughness_5.25km",
-    "SiO2",
-    "roughness_42km",
-    "roughness_10.5km",
-    "slope"
-   ],
-   "differs": [
-    "temp_level",
-    "temp_range_diurnal"
-   ],
-   "best3": [
-    "tpi_7km",
-    "tpi_21km",
-    "svf_30km"
-   ],
-   "worst3": [
-    "temp_range_diurnal",
-    "temp_level",
-    "slope"
-   ],
-   "use": {
-    "succeeds": [
-     {
-      "key": "landform",
-      "group": "terrain",
-      "label": "Landform position (bowl or ridge)",
-      "variables": [
-       "tpi_7km",
-       "tpi_21km"
-      ],
-      "text": "The site sits in the same kind of landform as the target (basin floor, slope or ridge): access routes and what can be seen from the ground behave alike."
-     },
-     {
-      "key": "open_sky",
-      "group": "terrain",
-      "label": "Open sky",
-      "variables": [
-       "svf_30km"
-      ],
-      "text": "The same share of the sky is open: rehearse solar-power siting and antenna pointing under the same horizon."
-     },
-     {
-      "key": "iron",
-      "group": "composition",
-      "label": "Iron oxide",
-      "variables": [
-       "FeO"
-      ],
-      "text": "The ground is as iron-rich as the target's: practise spectrometer and resource-prospecting work on it. Composition is a weak variable; check the site's rock in the field."
-     }
-    ],
-    "fails": [],
-    "beyond_earth": [
-     {
-      "key": "temperature",
-      "group": "thermal",
-      "label": "Temperature level",
-      "variables": [
-       "temp_level"
-      ],
-      "text": "No ground on Earth is this cold. Tests at the target's temperature need a chamber, not a field site."
-     },
-     {
-      "key": "day_night",
-      "group": "thermal",
-      "label": "Day-night swing",
-      "variables": [
-       "temp_range_diurnal"
-      ],
-      "text": "No ground on Earth swings this far between day and night. Earth's air and oceans damp it."
-     }
-    ],
-    "general": null
-   },
-   "rank": 13,
-   "patch_cells": 8,
-   "patch_area_km2": 324.3
   },
   {
    "lat": -30.4317,
    "lon": -69.7412,
    "healpix_pixel": 12293665,
-   "di_combined": 10.004,
-   "di_target": 2.536,
+   "di_combined": 10.4398,
+   "di_target": 3.4705,
    "di_group": {
-    "terrain": 6.9634,
-    "thermal": 19.0635,
+    "terrain": 6.1189,
+    "thermal": 19.6552,
     "composition": 0.846
    },
    "worst_group": {
     "name": "thermal",
-    "di": 19.0635
+    "di": 19.6552
    },
-   "dims_used_here": 12,
+   "dims_used_here": 8,
    "catalogue": {
     "status": "new candidate",
     "name": null,
@@ -4066,71 +2575,15 @@
    },
    "variables": [
     {
-     "name": "slope",
-     "group": "terrain",
-     "units": "degrees",
-     "earth": 5.5513,
-     "target_median": 14.2059,
-     "earth_position": 0.1936,
-     "target_position": 0.4954,
-     "position_gap": -0.3018,
-     "physical_gap": -8.6546,
-     "verdict": "differs",
-     "modelled": false,
-     "ranked": true
-    },
-    {
-     "name": "roughness_5.25km",
-     "group": "terrain",
-     "units": "m",
-     "earth": 206.1606,
-     "target_median": 421.9385,
-     "earth_position": 0.2202,
-     "target_position": 0.4507,
-     "position_gap": -0.2305,
-     "physical_gap": -215.7779,
-     "verdict": "partial",
-     "modelled": false,
-     "ranked": true
-    },
-    {
-     "name": "roughness_10.5km",
-     "group": "terrain",
-     "units": "m",
-     "earth": 410.0188,
-     "target_median": 773.2851,
-     "earth_position": 0.2607,
-     "target_position": 0.4916,
-     "position_gap": -0.2309,
-     "physical_gap": -363.2663,
-     "verdict": "partial",
-     "modelled": false,
-     "ranked": true
-    },
-    {
-     "name": "roughness_21km",
-     "group": "terrain",
-     "units": "m",
-     "earth": 587.1946,
-     "target_median": 1106.5019,
-     "earth_position": 0.2384,
-     "target_position": 0.4492,
-     "position_gap": -0.2108,
-     "physical_gap": -519.3074,
-     "verdict": "partial",
-     "modelled": false,
-     "ranked": true
-    },
-    {
      "name": "roughness_42km",
      "group": "terrain",
      "units": "m",
      "earth": 711.3372,
-     "target_median": 1546.756,
+     "target_median": 1546.9261,
      "earth_position": 0.2353,
      "target_position": 0.5116,
-     "position_gap": -0.2763,
-     "physical_gap": -835.4188,
+     "position_gap": -0.2764,
+     "physical_gap": -835.5889,
      "verdict": "differs",
      "modelled": false,
      "ranked": true
@@ -4140,11 +2593,11 @@
      "group": "terrain",
      "units": "m",
      "earth": 641.9107,
-     "target_median": 808.7716,
+     "target_median": 805.8164,
      "earth_position": 0.6866,
-     "target_position": 0.7242,
-     "position_gap": -0.0376,
-     "physical_gap": -166.8609,
+     "target_position": 0.7235,
+     "position_gap": -0.0369,
+     "physical_gap": -163.9057,
      "verdict": "agrees",
      "modelled": false,
      "ranked": true
@@ -4154,11 +2607,11 @@
      "group": "terrain",
      "units": "m",
      "earth": 55.9304,
-     "target_median": 110.9697,
+     "target_median": 107.7287,
      "earth_position": 0.6493,
-     "target_position": 0.7068,
-     "position_gap": -0.0575,
-     "physical_gap": -55.0393,
+     "target_position": 0.7035,
+     "position_gap": -0.0541,
+     "physical_gap": -51.7983,
      "verdict": "agrees",
      "modelled": false,
      "ranked": true
@@ -4182,11 +2635,11 @@
      "group": "thermal",
      "units": "K",
      "earth": 271.6798,
-     "target_median": 180.689,
-     "earth_position": 0.8448,
-     "target_position": 0.5132,
-     "position_gap": 0.3316,
-     "physical_gap": 90.9908,
+     "target_median": 165.475,
+     "earth_position": 0.8445,
+     "target_position": 0.4569,
+     "position_gap": 0.3876,
+     "physical_gap": 106.2048,
      "verdict": "differs",
      "modelled": false,
      "ranked": true
@@ -4241,14 +2694,10 @@
     "svf_30km"
    ],
    "partial": [
-    "roughness_21km",
-    "roughness_5.25km",
-    "roughness_10.5km",
     "SiO2"
    ],
    "differs": [
     "roughness_42km",
-    "slope",
     "temp_level",
     "temp_range_diurnal"
    ],
@@ -4260,7 +2709,7 @@
    "worst3": [
     "temp_range_diurnal",
     "temp_level",
-    "slope"
+    "roughness_42km"
    ],
    "use": {
     "succeeds": [
@@ -4295,20 +2744,10 @@
     ],
     "fails": [
      {
-      "key": "slope",
-      "group": "terrain",
-      "label": "Slope",
-      "variables": [
-       "slope"
-      ],
-      "text": "Gradients are different: mobility and landing-slope results from this site do not transfer."
-     },
-     {
       "key": "relief_regional",
       "group": "terrain",
       "label": "Relief over 21 to 42 km",
       "variables": [
-       "roughness_21km",
        "roughness_42km"
       ],
       "text": "Regional relief is different: long-range route and communication planning from this site does not transfer."
@@ -4336,110 +2775,82 @@
     ],
     "general": null
    },
-   "rank": 14,
-   "patch_cells": 38,
-   "patch_area_km2": 1540.4
+   "earth_filters": {
+    "permafrost": {
+     "value": null,
+     "support": null,
+     "state": "unknown"
+    },
+    "aridity": {
+     "value": 0.2674,
+     "support": 1.0,
+     "state": "fail"
+    },
+    "bare_ground": {
+     "value": 59.2128,
+     "support": 1.0,
+     "state": "pass"
+    },
+    "saline": {
+     "value": 0.0,
+     "support": 1.0,
+     "state": "unknown",
+     "evidence": null
+    },
+    "uv": {
+     "value": 5597.5859,
+     "support": 1.0,
+     "state": "fail"
+    }
+   },
+   "rank": 10,
+   "patch_cells": 170,
+   "patch_area_km2": 6891.2
   },
   {
-   "lat": -19.788,
-   "lon": -70.0928,
-   "healpix_pixel": 7427030,
-   "di_combined": 10.0076,
-   "di_target": 2.5369,
+   "lat": -3.0976,
+   "lon": 37.4414,
+   "healpix_pixel": 4540576,
+   "di_combined": 10.4452,
+   "di_target": 3.4723,
    "di_group": {
-    "terrain": 7.0646,
-    "thermal": 18.9907,
-    "composition": 1.4541
+    "terrain": 5.195,
+    "thermal": 19.9778,
+    "composition": 0.5768
    },
    "worst_group": {
     "name": "thermal",
-    "di": 18.9907
+    "di": 19.9778
    },
-   "dims_used_here": 12,
+   "dims_used_here": 8,
    "catalogue": {
-    "status": "new candidate",
-    "name": null,
-    "citation": null,
-    "distance_km": 364.1
+    "status": "known",
+    "name": "Kilimanjaro",
+    "citation": "Preston & Dartnell 2014, Int. J. Astrobiology 13(1) 81-98",
+    "distance_km": 9.0
    },
    "koppen": {
-    "code": 5,
-    "symbol": "BWk",
-    "description": "Arid, desert, cold"
+    "code": 29,
+    "symbol": "ET",
+    "description": "Polar, tundra"
    },
    "lithology": {
-    "l1_code": "vb",
-    "description": "basic volcanic",
+    "l1_code": "vi",
+    "description": "intermediate volcanic",
     "source": "GLiM"
    },
    "variables": [
     {
-     "name": "slope",
-     "group": "terrain",
-     "units": "degrees",
-     "earth": 4.0023,
-     "target_median": 14.2059,
-     "earth_position": 0.1396,
-     "target_position": 0.4954,
-     "position_gap": -0.3558,
-     "physical_gap": -10.2036,
-     "verdict": "differs",
-     "modelled": false,
-     "ranked": true
-    },
-    {
-     "name": "roughness_5.25km",
-     "group": "terrain",
-     "units": "m",
-     "earth": 109.86,
-     "target_median": 421.9385,
-     "earth_position": 0.1173,
-     "target_position": 0.4507,
-     "position_gap": -0.3333,
-     "physical_gap": -312.0784,
-     "verdict": "differs",
-     "modelled": false,
-     "ranked": true
-    },
-    {
-     "name": "roughness_10.5km",
-     "group": "terrain",
-     "units": "m",
-     "earth": 258.164,
-     "target_median": 773.2851,
-     "earth_position": 0.1641,
-     "target_position": 0.4916,
-     "position_gap": -0.3275,
-     "physical_gap": -515.1211,
-     "verdict": "differs",
-     "modelled": false,
-     "ranked": true
-    },
-    {
-     "name": "roughness_21km",
-     "group": "terrain",
-     "units": "m",
-     "earth": 531.1098,
-     "target_median": 1106.5019,
-     "earth_position": 0.2156,
-     "target_position": 0.4492,
-     "position_gap": -0.2336,
-     "physical_gap": -575.3921,
-     "verdict": "partial",
-     "modelled": false,
-     "ranked": true
-    },
-    {
      "name": "roughness_42km",
      "group": "terrain",
      "units": "m",
-     "earth": 684.2638,
-     "target_median": 1546.756,
-     "earth_position": 0.2263,
+     "earth": 1004.452,
+     "target_median": 1546.9261,
+     "earth_position": 0.3322,
      "target_position": 0.5116,
-     "position_gap": -0.2852,
-     "physical_gap": -862.4921,
-     "verdict": "differs",
+     "position_gap": -0.1794,
+     "physical_gap": -542.4741,
+     "verdict": "partial",
      "modelled": false,
      "ranked": true
     },
@@ -4447,13 +2858,13 @@
      "name": "tpi_21km",
      "group": "terrain",
      "units": "m",
-     "earth": 320.5136,
-     "target_median": 808.7716,
-     "earth_position": 0.6142,
-     "target_position": 0.7242,
-     "position_gap": -0.11,
-     "physical_gap": -488.2581,
-     "verdict": "partial",
+     "earth": 810.1115,
+     "target_median": 805.8164,
+     "earth_position": 0.7245,
+     "target_position": 0.7235,
+     "position_gap": 0.001,
+     "physical_gap": 4.2951,
+     "verdict": "agrees",
      "modelled": false,
      "ranked": true
     },
@@ -4461,12 +2872,12 @@
      "name": "tpi_7km",
      "group": "terrain",
      "units": "m",
-     "earth": 45.4059,
-     "target_median": 110.9697,
-     "earth_position": 0.6383,
-     "target_position": 0.7068,
-     "position_gap": -0.0685,
-     "physical_gap": -65.5638,
+     "earth": 152.9815,
+     "target_median": 107.7287,
+     "earth_position": 0.7508,
+     "target_position": 0.7035,
+     "position_gap": 0.0473,
+     "physical_gap": 45.2527,
      "verdict": "agrees",
      "modelled": false,
      "ranked": true
@@ -4475,12 +2886,12 @@
      "name": "svf_30km",
      "group": "terrain",
      "units": "dimensionless, 0..1",
-     "earth": 0.9749,
+     "earth": 0.9321,
      "target_median": 0.893,
-     "earth_position": 0.9335,
+     "earth_position": 0.8206,
      "target_position": 0.717,
-     "position_gap": 0.2166,
-     "physical_gap": 0.0819,
+     "position_gap": 0.1036,
+     "physical_gap": 0.0392,
      "verdict": "partial",
      "modelled": false,
      "ranked": true
@@ -4489,12 +2900,12 @@
      "name": "temp_level",
      "group": "thermal",
      "units": "K",
-     "earth": 298.1058,
-     "target_median": 180.689,
-     "earth_position": 0.9411,
-     "target_position": 0.5132,
-     "position_gap": 0.4279,
-     "physical_gap": 117.4168,
+     "earth": 280.87,
+     "target_median": 165.475,
+     "earth_position": 0.8781,
+     "target_position": 0.4569,
+     "position_gap": 0.4212,
+     "physical_gap": 115.3949,
      "verdict": "differs",
      "modelled": false,
      "ranked": true
@@ -4503,12 +2914,12 @@
      "name": "temp_range_diurnal",
      "group": "thermal",
      "units": "K",
-     "earth": 34.4367,
+     "earth": 23.69,
      "target_median": 210.1735,
-     "earth_position": 0.098,
+     "earth_position": 0.0668,
      "target_position": 0.6071,
-     "position_gap": -0.5091,
-     "physical_gap": -175.7368,
+     "position_gap": -0.5402,
+     "physical_gap": -186.4835,
      "verdict": "differs",
      "modelled": false,
      "ranked": true
@@ -4517,12 +2928,259 @@
      "name": "SiO2",
      "group": "composition",
      "units": "wt%",
-     "earth": 49.5,
+     "earth": 58.5,
      "target_median": 44.343,
-     "earth_position": 0.564,
+     "earth_position": 0.6686,
      "target_position": 0.504,
-     "position_gap": 0.06,
-     "physical_gap": 5.157,
+     "position_gap": 0.1646,
+     "physical_gap": 14.157,
+     "verdict": "partial",
+     "modelled": false,
+     "ranked": true
+    },
+    {
+     "name": "FeO",
+     "group": "composition",
+     "units": "wt%",
+     "earth": 6.2,
+     "target_median": 4.7973,
+     "earth_position": 0.2016,
+     "target_position": 0.156,
+     "position_gap": 0.0456,
+     "physical_gap": 1.4027,
+     "verdict": "agrees",
+     "modelled": false,
+     "ranked": true
+    }
+   ],
+   "agrees": [
+    "tpi_21km",
+    "FeO",
+    "tpi_7km"
+   ],
+   "partial": [
+    "svf_30km",
+    "SiO2",
+    "roughness_42km"
+   ],
+   "differs": [
+    "temp_level",
+    "temp_range_diurnal"
+   ],
+   "best3": [
+    "tpi_21km",
+    "FeO",
+    "tpi_7km"
+   ],
+   "worst3": [
+    "temp_range_diurnal",
+    "temp_level",
+    "roughness_42km"
+   ],
+   "use": {
+    "succeeds": [
+     {
+      "key": "landform",
+      "group": "terrain",
+      "label": "Landform position (bowl or ridge)",
+      "variables": [
+       "tpi_7km",
+       "tpi_21km"
+      ],
+      "text": "The site sits in the same kind of landform as the target (basin floor, slope or ridge): access routes and what can be seen from the ground behave alike."
+     },
+     {
+      "key": "iron",
+      "group": "composition",
+      "label": "Iron oxide",
+      "variables": [
+       "FeO"
+      ],
+      "text": "The ground is as iron-rich as the target's: practise spectrometer and resource-prospecting work on it. Composition is a weak variable; check the site's rock in the field."
+     }
+    ],
+    "fails": [],
+    "beyond_earth": [
+     {
+      "key": "temperature",
+      "group": "thermal",
+      "label": "Temperature level",
+      "variables": [
+       "temp_level"
+      ],
+      "text": "No ground on Earth is this cold. Tests at the target's temperature need a chamber, not a field site."
+     },
+     {
+      "key": "day_night",
+      "group": "thermal",
+      "label": "Day-night swing",
+      "variables": [
+       "temp_range_diurnal"
+      ],
+      "text": "No ground on Earth swings this far between day and night. Earth's air and oceans damp it."
+     }
+    ],
+    "general": null
+   },
+   "earth_filters": {
+    "permafrost": {
+     "value": null,
+     "support": 0.0,
+     "state": "unknown"
+    },
+    "aridity": {
+     "value": 1.8815,
+     "support": 1.0,
+     "state": "fail"
+    },
+    "bare_ground": {
+     "value": 25.3135,
+     "support": 1.0,
+     "state": "fail"
+    },
+    "saline": {
+     "value": 0.0,
+     "support": 1.0,
+     "state": "unknown",
+     "evidence": null
+    },
+    "uv": {
+     "value": 5960.2485,
+     "support": 1.0,
+     "state": "pass"
+    }
+   },
+   "rank": 11,
+   "patch_cells": 13,
+   "patch_area_km2": 527.0
+  },
+  {
+   "lat": -24.2556,
+   "lon": -65.6543,
+   "healpix_pixel": 12311019,
+   "di_combined": 10.4573,
+   "di_target": 3.4763,
+   "di_group": {
+    "terrain": 5.6302,
+    "thermal": 19.8306,
+    "composition": 0.4639
+   },
+   "worst_group": {
+    "name": "thermal",
+    "di": 19.8306
+   },
+   "dims_used_here": 8,
+   "catalogue": {
+    "status": "new candidate",
+    "name": null,
+    "citation": null,
+    "distance_km": 269.3
+   },
+   "koppen": {
+    "code": 29,
+    "symbol": "ET",
+    "description": "Polar, tundra"
+   },
+   "lithology": {
+    "l1_code": "sm",
+    "description": "mixed sedimentary",
+    "source": "GLiM"
+   },
+   "variables": [
+    {
+     "name": "roughness_42km",
+     "group": "terrain",
+     "units": "m",
+     "earth": 845.9697,
+     "target_median": 1546.9261,
+     "earth_position": 0.2798,
+     "target_position": 0.5116,
+     "position_gap": -0.2318,
+     "physical_gap": -700.9564,
+     "verdict": "partial",
+     "modelled": false,
+     "ranked": true
+    },
+    {
+     "name": "tpi_21km",
+     "group": "terrain",
+     "units": "m",
+     "earth": 466.7002,
+     "target_median": 805.8164,
+     "earth_position": 0.6471,
+     "target_position": 0.7235,
+     "position_gap": -0.0764,
+     "physical_gap": -339.1162,
+     "verdict": "agrees",
+     "modelled": false,
+     "ranked": true
+    },
+    {
+     "name": "tpi_7km",
+     "group": "terrain",
+     "units": "m",
+     "earth": 26.7396,
+     "target_median": 107.7287,
+     "earth_position": 0.6188,
+     "target_position": 0.7035,
+     "position_gap": -0.0847,
+     "physical_gap": -80.9892,
+     "verdict": "agrees",
+     "modelled": false,
+     "ranked": true
+    },
+    {
+     "name": "svf_30km",
+     "group": "terrain",
+     "units": "dimensionless, 0..1",
+     "earth": 0.9157,
+     "target_median": 0.893,
+     "earth_position": 0.7771,
+     "target_position": 0.717,
+     "position_gap": 0.0601,
+     "physical_gap": 0.0227,
+     "verdict": "agrees",
+     "modelled": false,
+     "ranked": true
+    },
+    {
+     "name": "temp_level",
+     "group": "thermal",
+     "units": "K",
+     "earth": 276.2238,
+     "target_median": 165.475,
+     "earth_position": 0.8611,
+     "target_position": 0.4569,
+     "position_gap": 0.4042,
+     "physical_gap": 110.7487,
+     "verdict": "differs",
+     "modelled": false,
+     "ranked": true
+    },
+    {
+     "name": "temp_range_diurnal",
+     "group": "thermal",
+     "units": "K",
+     "earth": 23.6683,
+     "target_median": 210.1735,
+     "earth_position": 0.0668,
+     "target_position": 0.6071,
+     "position_gap": -0.5403,
+     "physical_gap": -186.5051,
+     "verdict": "differs",
+     "modelled": false,
+     "ranked": true
+    },
+    {
+     "name": "SiO2",
+     "group": "composition",
+     "units": "wt%",
+     "earth": 45.0,
+     "target_median": 44.343,
+     "earth_position": 0.5116,
+     "target_position": 0.504,
+     "position_gap": 0.0076,
+     "physical_gap": 0.657,
      "verdict": "agrees",
      "modelled": false,
      "ranked": true
@@ -4531,47 +3189,62 @@
      "name": "FeO",
      "group": "composition",
      "units": "wt%",
-     "earth": 10.2,
+     "earth": 3.1,
      "target_median": 4.7973,
-     "earth_position": 0.3317,
+     "earth_position": 0.1008,
      "target_position": 0.156,
-     "position_gap": 0.1757,
-     "physical_gap": 5.4027,
-     "verdict": "partial",
+     "position_gap": -0.0552,
+     "physical_gap": -1.6973,
+     "verdict": "agrees",
      "modelled": false,
      "ranked": true
     }
    ],
    "agrees": [
     "SiO2",
+    "FeO",
+    "svf_30km",
+    "tpi_21km",
     "tpi_7km"
    ],
    "partial": [
-    "tpi_21km",
-    "FeO",
-    "svf_30km",
-    "roughness_21km"
+    "roughness_42km"
    ],
    "differs": [
-    "roughness_42km",
-    "roughness_10.5km",
-    "roughness_5.25km",
-    "slope",
     "temp_level",
     "temp_range_diurnal"
    ],
    "best3": [
     "SiO2",
-    "tpi_7km",
-    "tpi_21km"
+    "FeO",
+    "svf_30km"
    ],
    "worst3": [
     "temp_range_diurnal",
     "temp_level",
-    "slope"
+    "roughness_42km"
    ],
    "use": {
     "succeeds": [
+     {
+      "key": "landform",
+      "group": "terrain",
+      "label": "Landform position (bowl or ridge)",
+      "variables": [
+       "tpi_7km",
+       "tpi_21km"
+      ],
+      "text": "The site sits in the same kind of landform as the target (basin floor, slope or ridge): access routes and what can be seen from the ground behave alike."
+     },
+     {
+      "key": "open_sky",
+      "group": "terrain",
+      "label": "Open sky",
+      "variables": [
+       "svf_30km"
+      ],
+      "text": "The same share of the sky is open: rehearse solar-power siting and antenna pointing under the same horizon."
+     },
      {
       "key": "rock_type",
       "group": "composition",
@@ -4580,37 +3253,282 @@
        "SiO2"
       ],
       "text": "The rock is of the same bulk type as the target's (basalt-like or silica-rich): practise sampling, drilling and contact instruments on it. Composition is a weak variable; check the site's rock in the field."
+     },
+     {
+      "key": "iron",
+      "group": "composition",
+      "label": "Iron oxide",
+      "variables": [
+       "FeO"
+      ],
+      "text": "The ground is as iron-rich as the target's: practise spectrometer and resource-prospecting work on it. Composition is a weak variable; check the site's rock in the field."
+     }
+    ],
+    "fails": [],
+    "beyond_earth": [
+     {
+      "key": "temperature",
+      "group": "thermal",
+      "label": "Temperature level",
+      "variables": [
+       "temp_level"
+      ],
+      "text": "No ground on Earth is this cold. Tests at the target's temperature need a chamber, not a field site."
+     },
+     {
+      "key": "day_night",
+      "group": "thermal",
+      "label": "Day-night swing",
+      "variables": [
+       "temp_range_diurnal"
+      ],
+      "text": "No ground on Earth swings this far between day and night. Earth's air and oceans damp it."
+     }
+    ],
+    "general": null
+   },
+   "earth_filters": {
+    "permafrost": {
+     "value": null,
+     "support": null,
+     "state": "unknown"
+    },
+    "aridity": {
+     "value": 0.1428,
+     "support": 1.0,
+     "state": "fail"
+    },
+    "bare_ground": {
+     "value": 72.5731,
+     "support": 1.0,
+     "state": "pass"
+    },
+    "saline": {
+     "value": 0.0,
+     "support": 1.0,
+     "state": "unknown",
+     "evidence": null
+    },
+    "uv": {
+     "value": 6307.0068,
+     "support": 1.0,
+     "state": "pass"
+    }
+   },
+   "rank": 12,
+   "patch_cells": 14,
+   "patch_area_km2": 567.5
+  },
+  {
+   "lat": -12.6739,
+   "lon": -75.8496,
+   "healpix_pixel": 7462760,
+   "di_combined": 10.4591,
+   "di_target": 3.4769,
+   "di_group": {
+    "terrain": 4.7448,
+    "thermal": 20.0943,
+    "composition": 1.1494
+   },
+   "worst_group": {
+    "name": "thermal",
+    "di": 20.0943
+   },
+   "dims_used_here": 8,
+   "catalogue": {
+    "status": "new candidate",
+    "name": null,
+    "citation": null,
+    "distance_km": 855.5
+   },
+   "koppen": {
+    "code": 29,
+    "symbol": "ET",
+    "description": "Polar, tundra"
+   },
+   "lithology": {
+    "l1_code": "pa",
+    "description": "acid plutonic",
+    "source": "GLiM"
+   },
+   "variables": [
+    {
+     "name": "roughness_42km",
+     "group": "terrain",
+     "units": "m",
+     "earth": 1081.1184,
+     "target_median": 1546.9261,
+     "earth_position": 0.3576,
+     "target_position": 0.5116,
+     "position_gap": -0.1541,
+     "physical_gap": -465.8077,
+     "verdict": "partial",
+     "modelled": false,
+     "ranked": true
+    },
+    {
+     "name": "tpi_21km",
+     "group": "terrain",
+     "units": "m",
+     "earth": 593.7516,
+     "target_median": 805.8164,
+     "earth_position": 0.6757,
+     "target_position": 0.7235,
+     "position_gap": -0.0478,
+     "physical_gap": -212.0648,
+     "verdict": "agrees",
+     "modelled": false,
+     "ranked": true
+    },
+    {
+     "name": "tpi_7km",
+     "group": "terrain",
+     "units": "m",
+     "earth": 77.2169,
+     "target_median": 107.7287,
+     "earth_position": 0.6716,
+     "target_position": 0.7035,
+     "position_gap": -0.0319,
+     "physical_gap": -30.5118,
+     "verdict": "agrees",
+     "modelled": false,
+     "ranked": true
+    },
+    {
+     "name": "svf_30km",
+     "group": "terrain",
+     "units": "dimensionless, 0..1",
+     "earth": 0.9072,
+     "target_median": 0.893,
+     "earth_position": 0.7545,
+     "target_position": 0.717,
+     "position_gap": 0.0376,
+     "physical_gap": 0.0142,
+     "verdict": "agrees",
+     "modelled": false,
+     "ranked": true
+    },
+    {
+     "name": "temp_level",
+     "group": "thermal",
+     "units": "K",
+     "earth": 280.5958,
+     "target_median": 165.475,
+     "earth_position": 0.8771,
+     "target_position": 0.4569,
+     "position_gap": 0.4202,
+     "physical_gap": 115.1208,
+     "verdict": "differs",
+     "modelled": false,
+     "ranked": true
+    },
+    {
+     "name": "temp_range_diurnal",
+     "group": "thermal",
+     "units": "K",
+     "earth": 22.2425,
+     "target_median": 210.1735,
+     "earth_position": 0.0626,
+     "target_position": 0.6071,
+     "position_gap": -0.5444,
+     "physical_gap": -187.931,
+     "verdict": "differs",
+     "modelled": false,
+     "ranked": true
+    },
+    {
+     "name": "SiO2",
+     "group": "composition",
+     "units": "wt%",
+     "earth": 71.5,
+     "target_median": 44.343,
+     "earth_position": 0.8198,
+     "target_position": 0.504,
+     "position_gap": 0.3158,
+     "physical_gap": 27.157,
+     "verdict": "differs",
+     "modelled": false,
+     "ranked": true
+    },
+    {
+     "name": "FeO",
+     "group": "composition",
+     "units": "wt%",
+     "earth": 2.7,
+     "target_median": 4.7973,
+     "earth_position": 0.0878,
+     "target_position": 0.156,
+     "position_gap": -0.0682,
+     "physical_gap": -2.0973,
+     "verdict": "agrees",
+     "modelled": false,
+     "ranked": true
+    }
+   ],
+   "agrees": [
+    "tpi_7km",
+    "svf_30km",
+    "tpi_21km",
+    "FeO"
+   ],
+   "partial": [
+    "roughness_42km"
+   ],
+   "differs": [
+    "SiO2",
+    "temp_level",
+    "temp_range_diurnal"
+   ],
+   "best3": [
+    "tpi_7km",
+    "svf_30km",
+    "tpi_21km"
+   ],
+   "worst3": [
+    "temp_range_diurnal",
+    "temp_level",
+    "SiO2"
+   ],
+   "use": {
+    "succeeds": [
+     {
+      "key": "landform",
+      "group": "terrain",
+      "label": "Landform position (bowl or ridge)",
+      "variables": [
+       "tpi_7km",
+       "tpi_21km"
+      ],
+      "text": "The site sits in the same kind of landform as the target (basin floor, slope or ridge): access routes and what can be seen from the ground behave alike."
+     },
+     {
+      "key": "open_sky",
+      "group": "terrain",
+      "label": "Open sky",
+      "variables": [
+       "svf_30km"
+      ],
+      "text": "The same share of the sky is open: rehearse solar-power siting and antenna pointing under the same horizon."
+     },
+     {
+      "key": "iron",
+      "group": "composition",
+      "label": "Iron oxide",
+      "variables": [
+       "FeO"
+      ],
+      "text": "The ground is as iron-rich as the target's: practise spectrometer and resource-prospecting work on it. Composition is a weak variable; check the site's rock in the field."
      }
     ],
     "fails": [
      {
-      "key": "slope",
-      "group": "terrain",
-      "label": "Slope",
+      "key": "rock_type",
+      "group": "composition",
+      "label": "Silica (rock type)",
       "variables": [
-       "slope"
+       "SiO2"
       ],
-      "text": "Gradients are different: mobility and landing-slope results from this site do not transfer."
-     },
-     {
-      "key": "relief_local",
-      "group": "terrain",
-      "label": "Relief over 5 to 10 km",
-      "variables": [
-       "roughness_5.25km",
-       "roughness_10.5km"
-      ],
-      "text": "Local relief is different: short-traverse and descent planning from this site does not transfer."
-     },
-     {
-      "key": "relief_regional",
-      "group": "terrain",
-      "label": "Relief over 21 to 42 km",
-      "variables": [
-       "roughness_21km",
-       "roughness_42km"
-      ],
-      "text": "Regional relief is different: long-range route and communication planning from this site does not transfer."
+      "text": "The rock is of a different bulk type: sampling and drilling results from this site do not transfer."
      }
     ],
     "beyond_earth": [
@@ -4635,26 +3553,54 @@
     ],
     "general": null
    },
-   "rank": 15,
-   "patch_cells": 56,
-   "patch_area_km2": 2270.0
+   "earth_filters": {
+    "permafrost": {
+     "value": null,
+     "support": null,
+     "state": "unknown"
+    },
+    "aridity": {
+     "value": 0.6215,
+     "support": 1.0,
+     "state": "fail"
+    },
+    "bare_ground": {
+     "value": 33.5624,
+     "support": 1.0,
+     "state": "fail"
+    },
+    "saline": {
+     "value": 0.0,
+     "support": 1.0,
+     "state": "unknown",
+     "evidence": null
+    },
+    "uv": {
+     "value": 8107.8369,
+     "support": 1.0,
+     "state": "pass"
+    }
+   },
+   "rank": 13,
+   "patch_cells": 10,
+   "patch_area_km2": 405.4
   },
   {
    "lat": -29.9569,
    "lon": -70.4004,
    "healpix_pixel": 12294487,
-   "di_combined": 10.0103,
-   "di_target": 2.5376,
+   "di_combined": 10.4622,
+   "di_target": 3.4779,
    "di_group": {
-    "terrain": 6.2596,
-    "thermal": 19.3946,
+    "terrain": 5.2278,
+    "thermal": 19.9992,
     "composition": 1.1494
    },
    "worst_group": {
     "name": "thermal",
-    "di": 19.3946
+    "di": 19.9992
    },
-   "dims_used_here": 12,
+   "dims_used_here": 8,
    "catalogue": {
     "status": "new candidate",
     "name": null,
@@ -4673,71 +3619,15 @@
    },
    "variables": [
     {
-     "name": "slope",
-     "group": "terrain",
-     "units": "degrees",
-     "earth": 6.9216,
-     "target_median": 14.2059,
-     "earth_position": 0.2414,
-     "target_position": 0.4954,
-     "position_gap": -0.254,
-     "physical_gap": -7.2843,
-     "verdict": "differs",
-     "modelled": false,
-     "ranked": true
-    },
-    {
-     "name": "roughness_5.25km",
-     "group": "terrain",
-     "units": "m",
-     "earth": 246.4762,
-     "target_median": 421.9385,
-     "earth_position": 0.2633,
-     "target_position": 0.4507,
-     "position_gap": -0.1874,
-     "physical_gap": -175.4623,
-     "verdict": "partial",
-     "modelled": false,
-     "ranked": true
-    },
-    {
-     "name": "roughness_10.5km",
-     "group": "terrain",
-     "units": "m",
-     "earth": 482.555,
-     "target_median": 773.2851,
-     "earth_position": 0.3068,
-     "target_position": 0.4916,
-     "position_gap": -0.1848,
-     "physical_gap": -290.7301,
-     "verdict": "partial",
-     "modelled": false,
-     "ranked": true
-    },
-    {
-     "name": "roughness_21km",
-     "group": "terrain",
-     "units": "m",
-     "earth": 837.8659,
-     "target_median": 1106.5019,
-     "earth_position": 0.3401,
-     "target_position": 0.4492,
-     "position_gap": -0.1091,
-     "physical_gap": -268.6361,
-     "verdict": "partial",
-     "modelled": false,
-     "ranked": true
-    },
-    {
      "name": "roughness_42km",
      "group": "terrain",
      "units": "m",
      "earth": 933.5095,
-     "target_median": 1546.756,
+     "target_median": 1546.9261,
      "earth_position": 0.3087,
      "target_position": 0.5116,
-     "position_gap": -0.2028,
-     "physical_gap": -613.2465,
+     "position_gap": -0.2029,
+     "physical_gap": -613.4166,
      "verdict": "partial",
      "modelled": false,
      "ranked": true
@@ -4747,11 +3637,11 @@
      "group": "terrain",
      "units": "m",
      "earth": 833.0875,
-     "target_median": 808.7716,
+     "target_median": 805.8164,
      "earth_position": 0.7296,
-     "target_position": 0.7242,
-     "position_gap": 0.0055,
-     "physical_gap": 24.3159,
+     "target_position": 0.7235,
+     "position_gap": 0.0061,
+     "physical_gap": 27.2711,
      "verdict": "agrees",
      "modelled": false,
      "ranked": true
@@ -4761,11 +3651,11 @@
      "group": "terrain",
      "units": "m",
      "earth": 94.0253,
-     "target_median": 110.9697,
+     "target_median": 107.7287,
      "earth_position": 0.6891,
-     "target_position": 0.7068,
-     "position_gap": -0.0177,
-     "physical_gap": -16.9444,
+     "target_position": 0.7035,
+     "position_gap": -0.0143,
+     "physical_gap": -13.7034,
      "verdict": "agrees",
      "modelled": false,
      "ranked": true
@@ -4789,11 +3679,11 @@
      "group": "thermal",
      "units": "K",
      "earth": 282.2379,
-     "target_median": 180.689,
-     "earth_position": 0.8833,
-     "target_position": 0.5132,
-     "position_gap": 0.3701,
-     "physical_gap": 101.5489,
+     "target_median": 165.475,
+     "earth_position": 0.8831,
+     "target_position": 0.4569,
+     "position_gap": 0.4262,
+     "physical_gap": 116.7629,
      "verdict": "differs",
      "modelled": false,
      "ranked": true
@@ -4848,13 +3738,9 @@
     "svf_30km"
    ],
    "partial": [
-    "roughness_21km",
-    "roughness_10.5km",
-    "roughness_5.25km",
     "roughness_42km"
    ],
    "differs": [
-    "slope",
     "SiO2",
     "temp_level",
     "temp_range_diurnal"
@@ -4902,15 +3788,6 @@
     ],
     "fails": [
      {
-      "key": "slope",
-      "group": "terrain",
-      "label": "Slope",
-      "variables": [
-       "slope"
-      ],
-      "text": "Gradients are different: mobility and landing-slope results from this site do not transfer."
-     },
-     {
       "key": "rock_type",
       "group": "composition",
       "label": "Silica (rock type)",
@@ -4942,110 +3819,82 @@
     ],
     "general": null
    },
-   "rank": 16,
-   "patch_cells": 17,
-   "patch_area_km2": 689.1
+   "earth_filters": {
+    "permafrost": {
+     "value": null,
+     "support": null,
+     "state": "unknown"
+    },
+    "aridity": {
+     "value": 0.1191,
+     "support": 1.0,
+     "state": "fail"
+    },
+    "bare_ground": {
+     "value": 62.8597,
+     "support": 1.0,
+     "state": "pass"
+    },
+    "saline": {
+     "value": 0.0,
+     "support": 1.0,
+     "state": "unknown",
+     "evidence": null
+    },
+    "uv": {
+     "value": 5813.3799,
+     "support": 1.0,
+     "state": "pass"
+    }
+   },
+   "rank": 14,
+   "patch_cells": 14,
+   "patch_area_km2": 567.5
   },
   {
-   "lat": 14.9789,
-   "lon": -24.4336,
-   "healpix_pixel": 4974496,
-   "di_combined": 10.0115,
-   "di_target": 2.5379,
+   "lat": -28.9715,
+   "lon": -67.8955,
+   "healpix_pixel": 12304917,
+   "di_combined": 10.4679,
+   "di_target": 3.4798,
    "di_group": {
-    "terrain": 4.4045,
-    "thermal": 20.1781,
-    "composition": 1.4541
+    "terrain": 5.3735,
+    "thermal": 19.835,
+    "composition": 0.4639
    },
    "worst_group": {
     "name": "thermal",
-    "di": 20.1781
+    "di": 19.835
    },
-   "dims_used_here": 12,
+   "dims_used_here": 8,
    "catalogue": {
     "status": "new candidate",
     "name": null,
     "citation": null,
-    "distance_km": 1375.7
+    "distance_km": 515.1
    },
    "koppen": {
-    "code": 6,
-    "symbol": "BSh",
-    "description": "Arid, steppe, hot"
+    "code": 29,
+    "symbol": "ET",
+    "description": "Polar, tundra"
    },
    "lithology": {
-    "l1_code": "vb",
-    "description": "basic volcanic",
+    "l1_code": "sm",
+    "description": "mixed sedimentary",
     "source": "GLiM"
    },
    "variables": [
     {
-     "name": "slope",
-     "group": "terrain",
-     "units": "degrees",
-     "earth": 14.1507,
-     "target_median": 14.2059,
-     "earth_position": 0.4935,
-     "target_position": 0.4954,
-     "position_gap": -0.0019,
-     "physical_gap": -0.0552,
-     "verdict": "agrees",
-     "modelled": false,
-     "ranked": true
-    },
-    {
-     "name": "roughness_5.25km",
-     "group": "terrain",
-     "units": "m",
-     "earth": 393.0086,
-     "target_median": 421.9385,
-     "earth_position": 0.4198,
-     "target_position": 0.4507,
-     "position_gap": -0.0309,
-     "physical_gap": -28.9299,
-     "verdict": "agrees",
-     "modelled": false,
-     "ranked": true
-    },
-    {
-     "name": "roughness_10.5km",
-     "group": "terrain",
-     "units": "m",
-     "earth": 758.015,
-     "target_median": 773.2851,
-     "earth_position": 0.4819,
-     "target_position": 0.4916,
-     "position_gap": -0.0097,
-     "physical_gap": -15.2701,
-     "verdict": "agrees",
-     "modelled": false,
-     "ranked": true
-    },
-    {
-     "name": "roughness_21km",
-     "group": "terrain",
-     "units": "m",
-     "earth": 1204.1912,
-     "target_median": 1106.5019,
-     "earth_position": 0.4889,
-     "target_position": 0.4492,
-     "position_gap": 0.0397,
-     "physical_gap": 97.6892,
-     "verdict": "agrees",
-     "modelled": false,
-     "ranked": true
-    },
-    {
      "name": "roughness_42km",
      "group": "terrain",
      "units": "m",
-     "earth": 1418.0089,
-     "target_median": 1546.756,
-     "earth_position": 0.469,
+     "earth": 1093.5802,
+     "target_median": 1546.9261,
+     "earth_position": 0.3617,
      "target_position": 0.5116,
-     "position_gap": -0.0426,
-     "physical_gap": -128.747,
-     "verdict": "agrees",
+     "position_gap": -0.1499,
+     "physical_gap": -453.3459,
+     "verdict": "partial",
      "modelled": false,
      "ranked": true
     },
@@ -5053,13 +3902,13 @@
      "name": "tpi_21km",
      "group": "terrain",
      "units": "m",
-     "earth": 728.416,
-     "target_median": 808.7716,
-     "earth_position": 0.7061,
-     "target_position": 0.7242,
-     "position_gap": -0.0181,
-     "physical_gap": -80.3556,
-     "verdict": "agrees",
+     "earth": 256.0983,
+     "target_median": 805.8164,
+     "earth_position": 0.5997,
+     "target_position": 0.7235,
+     "position_gap": -0.1238,
+     "physical_gap": -549.7181,
+     "verdict": "partial",
      "modelled": false,
      "ranked": true
     },
@@ -5067,13 +3916,13 @@
      "name": "tpi_7km",
      "group": "terrain",
      "units": "m",
-     "earth": 93.58,
-     "target_median": 110.9697,
-     "earth_position": 0.6887,
-     "target_position": 0.7068,
-     "position_gap": -0.0182,
-     "physical_gap": -17.3897,
-     "verdict": "agrees",
+     "earth": -7.4106,
+     "target_median": 107.7287,
+     "earth_position": 0.5831,
+     "target_position": 0.7035,
+     "position_gap": -0.1204,
+     "physical_gap": -115.1393,
+     "verdict": "partial",
      "modelled": false,
      "ranked": true
     },
@@ -5081,12 +3930,12 @@
      "name": "svf_30km",
      "group": "terrain",
      "units": "dimensionless, 0..1",
-     "earth": 0.9025,
+     "earth": 0.8914,
      "target_median": 0.893,
-     "earth_position": 0.7423,
+     "earth_position": 0.7127,
      "target_position": 0.717,
-     "position_gap": 0.0253,
-     "physical_gap": 0.0096,
+     "position_gap": -0.0043,
+     "physical_gap": -0.0016,
      "verdict": "agrees",
      "modelled": false,
      "ranked": true
@@ -5095,12 +3944,12 @@
      "name": "temp_level",
      "group": "thermal",
      "units": "K",
-     "earth": 295.1171,
-     "target_median": 180.689,
-     "earth_position": 0.9302,
-     "target_position": 0.5132,
-     "position_gap": 0.417,
-     "physical_gap": 114.4281,
+     "earth": 273.6569,
+     "target_median": 165.475,
+     "earth_position": 0.8517,
+     "target_position": 0.4569,
+     "position_gap": 0.3948,
+     "physical_gap": 108.1818,
      "verdict": "differs",
      "modelled": false,
      "ranked": true
@@ -5109,12 +3958,267 @@
      "name": "temp_range_diurnal",
      "group": "thermal",
      "units": "K",
-     "earth": 19.61,
+     "earth": 22.6758,
      "target_median": 210.1735,
-     "earth_position": 0.055,
+     "earth_position": 0.0639,
      "target_position": 0.6071,
-     "position_gap": -0.552,
-     "physical_gap": -190.5635,
+     "position_gap": -0.5432,
+     "physical_gap": -187.4976,
+     "verdict": "differs",
+     "modelled": false,
+     "ranked": true
+    },
+    {
+     "name": "SiO2",
+     "group": "composition",
+     "units": "wt%",
+     "earth": 45.0,
+     "target_median": 44.343,
+     "earth_position": 0.5116,
+     "target_position": 0.504,
+     "position_gap": 0.0076,
+     "physical_gap": 0.657,
+     "verdict": "agrees",
+     "modelled": false,
+     "ranked": true
+    },
+    {
+     "name": "FeO",
+     "group": "composition",
+     "units": "wt%",
+     "earth": 3.1,
+     "target_median": 4.7973,
+     "earth_position": 0.1008,
+     "target_position": 0.156,
+     "position_gap": -0.0552,
+     "physical_gap": -1.6973,
+     "verdict": "agrees",
+     "modelled": false,
+     "ranked": true
+    }
+   ],
+   "agrees": [
+    "svf_30km",
+    "SiO2",
+    "FeO"
+   ],
+   "partial": [
+    "tpi_7km",
+    "tpi_21km",
+    "roughness_42km"
+   ],
+   "differs": [
+    "temp_level",
+    "temp_range_diurnal"
+   ],
+   "best3": [
+    "svf_30km",
+    "SiO2",
+    "FeO"
+   ],
+   "worst3": [
+    "temp_range_diurnal",
+    "temp_level",
+    "roughness_42km"
+   ],
+   "use": {
+    "succeeds": [
+     {
+      "key": "open_sky",
+      "group": "terrain",
+      "label": "Open sky",
+      "variables": [
+       "svf_30km"
+      ],
+      "text": "The same share of the sky is open: rehearse solar-power siting and antenna pointing under the same horizon."
+     },
+     {
+      "key": "rock_type",
+      "group": "composition",
+      "label": "Silica (rock type)",
+      "variables": [
+       "SiO2"
+      ],
+      "text": "The rock is of the same bulk type as the target's (basalt-like or silica-rich): practise sampling, drilling and contact instruments on it. Composition is a weak variable; check the site's rock in the field."
+     },
+     {
+      "key": "iron",
+      "group": "composition",
+      "label": "Iron oxide",
+      "variables": [
+       "FeO"
+      ],
+      "text": "The ground is as iron-rich as the target's: practise spectrometer and resource-prospecting work on it. Composition is a weak variable; check the site's rock in the field."
+     }
+    ],
+    "fails": [],
+    "beyond_earth": [
+     {
+      "key": "temperature",
+      "group": "thermal",
+      "label": "Temperature level",
+      "variables": [
+       "temp_level"
+      ],
+      "text": "No ground on Earth is this cold. Tests at the target's temperature need a chamber, not a field site."
+     },
+     {
+      "key": "day_night",
+      "group": "thermal",
+      "label": "Day-night swing",
+      "variables": [
+       "temp_range_diurnal"
+      ],
+      "text": "No ground on Earth swings this far between day and night. Earth's air and oceans damp it."
+     }
+    ],
+    "general": null
+   },
+   "earth_filters": {
+    "permafrost": {
+     "value": null,
+     "support": null,
+     "state": "unknown"
+    },
+    "aridity": {
+     "value": 0.1283,
+     "support": 1.0,
+     "state": "fail"
+    },
+    "bare_ground": {
+     "value": 58.4655,
+     "support": 1.0,
+     "state": "pass"
+    },
+    "saline": {
+     "value": 0.0066,
+     "support": 1.0,
+     "state": "unknown",
+     "evidence": null
+    },
+    "uv": {
+     "value": 5584.0718,
+     "support": 1.0,
+     "state": "fail"
+    }
+   },
+   "rank": 15,
+   "patch_cells": 43,
+   "patch_area_km2": 1743.1
+  },
+  {
+   "lat": 14.9403,
+   "lon": -24.3896,
+   "healpix_pixel": 4974474,
+   "di_combined": 10.5081,
+   "di_target": 3.4932,
+   "di_group": {
+    "terrain": 4.5332,
+    "thermal": 20.2295,
+    "composition": 1.4541
+   },
+   "worst_group": {
+    "name": "thermal",
+    "di": 20.2295
+   },
+   "dims_used_here": 8,
+   "catalogue": {
+    "status": "new candidate",
+    "name": null,
+    "citation": null,
+    "distance_km": 1373.4
+   },
+   "koppen": {
+    "code": 7,
+    "symbol": "BSk",
+    "description": "Arid, steppe, cold"
+   },
+   "lithology": {
+    "l1_code": "vb",
+    "description": "basic volcanic",
+    "source": "GLiM"
+   },
+   "variables": [
+    {
+     "name": "roughness_42km",
+     "group": "terrain",
+     "units": "m",
+     "earth": 1375.8108,
+     "target_median": 1546.9261,
+     "earth_position": 0.455,
+     "target_position": 0.5116,
+     "position_gap": -0.0566,
+     "physical_gap": -171.1153,
+     "verdict": "agrees",
+     "modelled": false,
+     "ranked": true
+    },
+    {
+     "name": "tpi_21km",
+     "group": "terrain",
+     "units": "m",
+     "earth": 1074.6497,
+     "target_median": 805.8164,
+     "earth_position": 0.7841,
+     "target_position": 0.7235,
+     "position_gap": 0.0606,
+     "physical_gap": 268.8333,
+     "verdict": "agrees",
+     "modelled": false,
+     "ranked": true
+    },
+    {
+     "name": "tpi_7km",
+     "group": "terrain",
+     "units": "m",
+     "earth": 136.4673,
+     "target_median": 107.7287,
+     "earth_position": 0.7335,
+     "target_position": 0.7035,
+     "position_gap": 0.03,
+     "physical_gap": 28.7386,
+     "verdict": "agrees",
+     "modelled": false,
+     "ranked": true
+    },
+    {
+     "name": "svf_30km",
+     "group": "terrain",
+     "units": "dimensionless, 0..1",
+     "earth": 0.8888,
+     "target_median": 0.893,
+     "earth_position": 0.706,
+     "target_position": 0.717,
+     "position_gap": -0.011,
+     "physical_gap": -0.0042,
+     "verdict": "agrees",
+     "modelled": false,
+     "ranked": true
+    },
+    {
+     "name": "temp_level",
+     "group": "thermal",
+     "units": "K",
+     "earth": 299.4537,
+     "target_median": 165.475,
+     "earth_position": 0.9459,
+     "target_position": 0.4569,
+     "position_gap": 0.489,
+     "physical_gap": 133.9787,
+     "verdict": "differs",
+     "modelled": false,
+     "ranked": true
+    },
+    {
+     "name": "temp_range_diurnal",
+     "group": "thermal",
+     "units": "K",
+     "earth": 27.8633,
+     "target_median": 210.1735,
+     "earth_position": 0.0789,
+     "target_position": 0.6071,
+     "position_gap": -0.5281,
+     "physical_gap": -182.3101,
      "verdict": "differs",
      "modelled": false,
      "ranked": true
@@ -5149,15 +4253,11 @@
     }
    ],
    "agrees": [
-    "slope",
-    "roughness_10.5km",
-    "tpi_21km",
-    "tpi_7km",
     "svf_30km",
-    "roughness_5.25km",
-    "roughness_21km",
+    "tpi_7km",
     "roughness_42km",
-    "SiO2"
+    "SiO2",
+    "tpi_21km"
    ],
    "partial": [
     "FeO"
@@ -5167,9 +4267,9 @@
     "temp_range_diurnal"
    ],
    "best3": [
-    "slope",
-    "roughness_10.5km",
-    "tpi_21km"
+    "svf_30km",
+    "tpi_7km",
+    "roughness_42km"
    ],
    "worst3": [
     "temp_range_diurnal",
@@ -5179,30 +4279,10 @@
    "use": {
     "succeeds": [
      {
-      "key": "slope",
-      "group": "terrain",
-      "label": "Slope",
-      "variables": [
-       "slope"
-      ],
-      "text": "Gradients are like the target's: use the site for rover and crew mobility, traverse energy budgets and landing-slope checks."
-     },
-     {
-      "key": "relief_local",
-      "group": "terrain",
-      "label": "Relief over 5 to 10 km",
-      "variables": [
-       "roughness_5.25km",
-       "roughness_10.5km"
-      ],
-      "text": "Local relief is like the target's: plan and rehearse short traverses and descent paths over the same ups and downs."
-     },
-     {
       "key": "relief_regional",
       "group": "terrain",
       "label": "Relief over 21 to 42 km",
       "variables": [
-       "roughness_21km",
        "roughness_42km"
       ],
       "text": "Regional relief is like the target's: rehearse long traverses and line-of-sight communication across the same scale of hills and basins."
@@ -5259,612 +4339,64 @@
     ],
     "general": null
    },
-   "rank": 17,
+   "earth_filters": {
+    "permafrost": {
+     "value": null,
+     "support": 0.0,
+     "state": "unknown"
+    },
+    "aridity": {
+     "value": 0.2957,
+     "support": 1.0,
+     "state": "fail"
+    },
+    "bare_ground": {
+     "value": 25.771,
+     "support": 1.0,
+     "state": "fail"
+    },
+    "saline": {
+     "value": 0.7053,
+     "support": 1.0,
+     "state": "pass",
+     "evidence": "salinity_map"
+    },
+    "uv": {
+     "value": 5714.6846,
+     "support": 1.0,
+     "state": "pass"
+    }
+   },
+   "rank": 16,
    "patch_cells": 11,
    "patch_area_km2": 445.9
   },
   {
-   "lat": 31.914,
-   "lon": 78.7061,
-   "healpix_pixel": 328505,
-   "di_combined": 10.02,
-   "di_target": 2.54,
+   "lat": -13.4781,
+   "lon": -75.3662,
+   "healpix_pixel": 7462189,
+   "di_combined": 10.5168,
+   "di_target": 3.4961,
    "di_group": {
-    "terrain": 6.2143,
-    "thermal": 19.4941,
-    "composition": 0.6716
-   },
-   "worst_group": {
-    "name": "thermal",
-    "di": 19.4941
-   },
-   "dims_used_here": 12,
-   "catalogue": {
-    "status": "new candidate",
-    "name": null,
-    "citation": null,
-    "distance_km": 737.6
-   },
-   "koppen": {
-    "code": 29,
-    "symbol": "ET",
-    "description": "Polar, tundra"
-   },
-   "lithology": {
-    "l1_code": "mt",
-    "description": "metamorphic rocks",
-    "source": "GLiM"
-   },
-   "variables": [
-    {
-     "name": "slope",
-     "group": "terrain",
-     "units": "degrees",
-     "earth": 8.9107,
-     "target_median": 14.2059,
-     "earth_position": 0.3108,
-     "target_position": 0.4954,
-     "position_gap": -0.1847,
-     "physical_gap": -5.2952,
-     "verdict": "partial",
-     "modelled": false,
-     "ranked": true
-    },
-    {
-     "name": "roughness_5.25km",
-     "group": "terrain",
-     "units": "m",
-     "earth": 297.8644,
-     "target_median": 421.9385,
-     "earth_position": 0.3181,
-     "target_position": 0.4507,
-     "position_gap": -0.1325,
-     "physical_gap": -124.0741,
-     "verdict": "partial",
-     "modelled": false,
-     "ranked": true
-    },
-    {
-     "name": "roughness_10.5km",
-     "group": "terrain",
-     "units": "m",
-     "earth": 549.8923,
-     "target_median": 773.2851,
-     "earth_position": 0.3496,
-     "target_position": 0.4916,
-     "position_gap": -0.142,
-     "physical_gap": -223.3927,
-     "verdict": "partial",
-     "modelled": false,
-     "ranked": true
-    },
-    {
-     "name": "roughness_21km",
-     "group": "terrain",
-     "units": "m",
-     "earth": 961.4625,
-     "target_median": 1106.5019,
-     "earth_position": 0.3903,
-     "target_position": 0.4492,
-     "position_gap": -0.0589,
-     "physical_gap": -145.0394,
-     "verdict": "agrees",
-     "modelled": false,
-     "ranked": true
-    },
-    {
-     "name": "roughness_42km",
-     "group": "terrain",
-     "units": "m",
-     "earth": 928.8807,
-     "target_median": 1546.756,
-     "earth_position": 0.3072,
-     "target_position": 0.5116,
-     "position_gap": -0.2043,
-     "physical_gap": -617.8753,
-     "verdict": "partial",
-     "modelled": false,
-     "ranked": true
-    },
-    {
-     "name": "tpi_21km",
-     "group": "terrain",
-     "units": "m",
-     "earth": 797.2052,
-     "target_median": 808.7716,
-     "earth_position": 0.7216,
-     "target_position": 0.7242,
-     "position_gap": -0.0026,
-     "physical_gap": -11.5664,
-     "verdict": "agrees",
-     "modelled": false,
-     "ranked": true
-    },
-    {
-     "name": "tpi_7km",
-     "group": "terrain",
-     "units": "m",
-     "earth": 118.1235,
-     "target_median": 110.9697,
-     "earth_position": 0.7143,
-     "target_position": 0.7068,
-     "position_gap": 0.0075,
-     "physical_gap": 7.1538,
-     "verdict": "agrees",
-     "modelled": false,
-     "ranked": true
-    },
-    {
-     "name": "svf_30km",
-     "group": "terrain",
-     "units": "dimensionless, 0..1",
-     "earth": 0.8961,
-     "target_median": 0.893,
-     "earth_position": 0.7253,
-     "target_position": 0.717,
-     "position_gap": 0.0083,
-     "physical_gap": 0.0031,
-     "verdict": "agrees",
-     "modelled": false,
-     "ranked": true
-    },
-    {
-     "name": "temp_level",
-     "group": "thermal",
-     "units": "K",
-     "earth": 264.744,
-     "target_median": 180.689,
-     "earth_position": 0.8195,
-     "target_position": 0.5132,
-     "position_gap": 0.3063,
-     "physical_gap": 84.0549,
-     "verdict": "differs",
-     "modelled": false,
-     "ranked": true
-    },
-    {
-     "name": "temp_range_diurnal",
-     "group": "thermal",
-     "units": "K",
-     "earth": 16.7492,
-     "target_median": 210.1735,
-     "earth_position": 0.0467,
-     "target_position": 0.6071,
-     "position_gap": -0.5603,
-     "physical_gap": -193.4243,
-     "verdict": "differs",
-     "modelled": false,
-     "ranked": true
-    },
-    {
-     "name": "SiO2",
-     "group": "composition",
-     "units": "wt%",
-     "earth": 64.0,
-     "target_median": 44.343,
-     "earth_position": 0.7326,
-     "target_position": 0.504,
-     "position_gap": 0.2286,
-     "physical_gap": 19.657,
-     "verdict": "partial",
-     "modelled": false,
-     "ranked": true
-    },
-    {
-     "name": "FeO",
-     "group": "composition",
-     "units": "wt%",
-     "earth": 5.4,
-     "target_median": 4.7973,
-     "earth_position": 0.1756,
-     "target_position": 0.156,
-     "position_gap": 0.0196,
-     "physical_gap": 0.6027,
-     "verdict": "agrees",
-     "modelled": false,
-     "ranked": true
-    }
-   ],
-   "agrees": [
-    "tpi_21km",
-    "tpi_7km",
-    "svf_30km",
-    "FeO",
-    "roughness_21km"
-   ],
-   "partial": [
-    "roughness_5.25km",
-    "roughness_10.5km",
-    "slope",
-    "roughness_42km",
-    "SiO2"
-   ],
-   "differs": [
-    "temp_level",
-    "temp_range_diurnal"
-   ],
-   "best3": [
-    "tpi_21km",
-    "tpi_7km",
-    "svf_30km"
-   ],
-   "worst3": [
-    "temp_range_diurnal",
-    "temp_level",
-    "SiO2"
-   ],
-   "use": {
-    "succeeds": [
-     {
-      "key": "landform",
-      "group": "terrain",
-      "label": "Landform position (bowl or ridge)",
-      "variables": [
-       "tpi_7km",
-       "tpi_21km"
-      ],
-      "text": "The site sits in the same kind of landform as the target (basin floor, slope or ridge): access routes and what can be seen from the ground behave alike."
-     },
-     {
-      "key": "open_sky",
-      "group": "terrain",
-      "label": "Open sky",
-      "variables": [
-       "svf_30km"
-      ],
-      "text": "The same share of the sky is open: rehearse solar-power siting and antenna pointing under the same horizon."
-     },
-     {
-      "key": "iron",
-      "group": "composition",
-      "label": "Iron oxide",
-      "variables": [
-       "FeO"
-      ],
-      "text": "The ground is as iron-rich as the target's: practise spectrometer and resource-prospecting work on it. Composition is a weak variable; check the site's rock in the field."
-     }
-    ],
-    "fails": [],
-    "beyond_earth": [
-     {
-      "key": "temperature",
-      "group": "thermal",
-      "label": "Temperature level",
-      "variables": [
-       "temp_level"
-      ],
-      "text": "No ground on Earth is this cold. Tests at the target's temperature need a chamber, not a field site."
-     },
-     {
-      "key": "day_night",
-      "group": "thermal",
-      "label": "Day-night swing",
-      "variables": [
-       "temp_range_diurnal"
-      ],
-      "text": "No ground on Earth swings this far between day and night. Earth's air and oceans damp it."
-     }
-    ],
-    "general": null
-   },
-   "rank": 18,
-   "patch_cells": 34,
-   "patch_area_km2": 1378.2
-  },
-  {
-   "lat": -27.1119,
-   "lon": -66.0498,
-   "healpix_pixel": 12306182,
-   "di_combined": 10.0262,
-   "di_target": 2.5416,
-   "di_group": {
-    "terrain": 6.0219,
-    "thermal": 19.5928,
-    "composition": 0.6716
-   },
-   "worst_group": {
-    "name": "thermal",
-    "di": 19.5928
-   },
-   "dims_used_here": 12,
-   "catalogue": {
-    "status": "new candidate",
-    "name": null,
-    "citation": null,
-    "distance_km": 418.5
-   },
-   "koppen": {
-    "code": 29,
-    "symbol": "ET",
-    "description": "Polar, tundra"
-   },
-   "lithology": {
-    "l1_code": "mt",
-    "description": "metamorphic rocks",
-    "source": "GLiM"
-   },
-   "variables": [
-    {
-     "name": "slope",
-     "group": "terrain",
-     "units": "degrees",
-     "earth": 9.2018,
-     "target_median": 14.2059,
-     "earth_position": 0.3209,
-     "target_position": 0.4954,
-     "position_gap": -0.1745,
-     "physical_gap": -5.0041,
-     "verdict": "partial",
-     "modelled": false,
-     "ranked": true
-    },
-    {
-     "name": "roughness_5.25km",
-     "group": "terrain",
-     "units": "m",
-     "earth": 305.9985,
-     "target_median": 421.9385,
-     "earth_position": 0.3268,
-     "target_position": 0.4507,
-     "position_gap": -0.1238,
-     "physical_gap": -115.94,
-     "verdict": "partial",
-     "modelled": false,
-     "ranked": true
-    },
-    {
-     "name": "roughness_10.5km",
-     "group": "terrain",
-     "units": "m",
-     "earth": 490.7062,
-     "target_median": 773.2851,
-     "earth_position": 0.312,
-     "target_position": 0.4916,
-     "position_gap": -0.1796,
-     "physical_gap": -282.5789,
-     "verdict": "partial",
-     "modelled": false,
-     "ranked": true
-    },
-    {
-     "name": "roughness_21km",
-     "group": "terrain",
-     "units": "m",
-     "earth": 767.9334,
-     "target_median": 1106.5019,
-     "earth_position": 0.3118,
-     "target_position": 0.4492,
-     "position_gap": -0.1374,
-     "physical_gap": -338.5685,
-     "verdict": "partial",
-     "modelled": false,
-     "ranked": true
-    },
-    {
-     "name": "roughness_42km",
-     "group": "terrain",
-     "units": "m",
-     "earth": 1025.3117,
-     "target_median": 1546.756,
-     "earth_position": 0.3391,
-     "target_position": 0.5116,
-     "position_gap": -0.1725,
-     "physical_gap": -521.4443,
-     "verdict": "partial",
-     "modelled": false,
-     "ranked": true
-    },
-    {
-     "name": "tpi_21km",
-     "group": "terrain",
-     "units": "m",
-     "earth": 559.5831,
-     "target_median": 808.7716,
-     "earth_position": 0.668,
-     "target_position": 0.7242,
-     "position_gap": -0.0561,
-     "physical_gap": -249.1886,
-     "verdict": "agrees",
-     "modelled": false,
-     "ranked": true
-    },
-    {
-     "name": "tpi_7km",
-     "group": "terrain",
-     "units": "m",
-     "earth": 90.9169,
-     "target_median": 110.9697,
-     "earth_position": 0.6859,
-     "target_position": 0.7068,
-     "position_gap": -0.021,
-     "physical_gap": -20.0528,
-     "verdict": "agrees",
-     "modelled": false,
-     "ranked": true
-    },
-    {
-     "name": "svf_30km",
-     "group": "terrain",
-     "units": "dimensionless, 0..1",
-     "earth": 0.9146,
-     "target_median": 0.893,
-     "earth_position": 0.7743,
-     "target_position": 0.717,
-     "position_gap": 0.0573,
-     "physical_gap": 0.0217,
-     "verdict": "agrees",
-     "modelled": false,
-     "ranked": true
-    },
-    {
-     "name": "temp_level",
-     "group": "thermal",
-     "units": "K",
-     "earth": 276.5236,
-     "target_median": 180.689,
-     "earth_position": 0.8624,
-     "target_position": 0.5132,
-     "position_gap": 0.3492,
-     "physical_gap": 95.8345,
-     "verdict": "differs",
-     "modelled": false,
-     "ranked": true
-    },
-    {
-     "name": "temp_range_diurnal",
-     "group": "thermal",
-     "units": "K",
-     "earth": 19.6692,
-     "target_median": 210.1735,
-     "earth_position": 0.0552,
-     "target_position": 0.6071,
-     "position_gap": -0.5519,
-     "physical_gap": -190.5043,
-     "verdict": "differs",
-     "modelled": false,
-     "ranked": true
-    },
-    {
-     "name": "SiO2",
-     "group": "composition",
-     "units": "wt%",
-     "earth": 64.0,
-     "target_median": 44.343,
-     "earth_position": 0.7326,
-     "target_position": 0.504,
-     "position_gap": 0.2286,
-     "physical_gap": 19.657,
-     "verdict": "partial",
-     "modelled": false,
-     "ranked": true
-    },
-    {
-     "name": "FeO",
-     "group": "composition",
-     "units": "wt%",
-     "earth": 5.4,
-     "target_median": 4.7973,
-     "earth_position": 0.1756,
-     "target_position": 0.156,
-     "position_gap": 0.0196,
-     "physical_gap": 0.6027,
-     "verdict": "agrees",
-     "modelled": false,
-     "ranked": true
-    }
-   ],
-   "agrees": [
-    "FeO",
-    "tpi_7km",
-    "tpi_21km",
-    "svf_30km"
-   ],
-   "partial": [
-    "roughness_5.25km",
-    "roughness_21km",
-    "roughness_42km",
-    "slope",
-    "roughness_10.5km",
-    "SiO2"
-   ],
-   "differs": [
-    "temp_level",
-    "temp_range_diurnal"
-   ],
-   "best3": [
-    "FeO",
-    "tpi_7km",
-    "tpi_21km"
-   ],
-   "worst3": [
-    "temp_range_diurnal",
-    "temp_level",
-    "SiO2"
-   ],
-   "use": {
-    "succeeds": [
-     {
-      "key": "landform",
-      "group": "terrain",
-      "label": "Landform position (bowl or ridge)",
-      "variables": [
-       "tpi_7km",
-       "tpi_21km"
-      ],
-      "text": "The site sits in the same kind of landform as the target (basin floor, slope or ridge): access routes and what can be seen from the ground behave alike."
-     },
-     {
-      "key": "open_sky",
-      "group": "terrain",
-      "label": "Open sky",
-      "variables": [
-       "svf_30km"
-      ],
-      "text": "The same share of the sky is open: rehearse solar-power siting and antenna pointing under the same horizon."
-     },
-     {
-      "key": "iron",
-      "group": "composition",
-      "label": "Iron oxide",
-      "variables": [
-       "FeO"
-      ],
-      "text": "The ground is as iron-rich as the target's: practise spectrometer and resource-prospecting work on it. Composition is a weak variable; check the site's rock in the field."
-     }
-    ],
-    "fails": [],
-    "beyond_earth": [
-     {
-      "key": "temperature",
-      "group": "thermal",
-      "label": "Temperature level",
-      "variables": [
-       "temp_level"
-      ],
-      "text": "No ground on Earth is this cold. Tests at the target's temperature need a chamber, not a field site."
-     },
-     {
-      "key": "day_night",
-      "group": "thermal",
-      "label": "Day-night swing",
-      "variables": [
-       "temp_range_diurnal"
-      ],
-      "text": "No ground on Earth swings this far between day and night. Earth's air and oceans damp it."
-     }
-    ],
-    "general": null
-   },
-   "rank": 19,
-   "patch_cells": 65,
-   "patch_area_km2": 2634.9
-  },
-  {
-   "lat": -8.1217,
-   "lon": -78.6621,
-   "healpix_pixel": 7734040,
-   "di_combined": 10.029,
-   "di_target": 2.5423,
-   "di_group": {
-    "terrain": 5.5646,
-    "thermal": 19.8123,
+    "terrain": 5.9987,
+    "thermal": 19.8461,
     "composition": 0.5768
    },
    "worst_group": {
     "name": "thermal",
-    "di": 19.8123
+    "di": 19.8461
    },
-   "dims_used_here": 12,
+   "dims_used_here": 8,
    "catalogue": {
     "status": "new candidate",
     "name": null,
     "citation": null,
-    "distance_km": 1410.7
+    "distance_km": 765.1
    },
    "koppen": {
-    "code": 7,
-    "symbol": "BSk",
-    "description": "Arid, steppe, cold"
+    "code": 29,
+    "symbol": "ET",
+    "description": "Polar, tundra"
    },
    "lithology": {
     "l1_code": "vi",
@@ -5873,72 +4405,16 @@
    },
    "variables": [
     {
-     "name": "slope",
-     "group": "terrain",
-     "units": "degrees",
-     "earth": 8.7543,
-     "target_median": 14.2059,
-     "earth_position": 0.3053,
-     "target_position": 0.4954,
-     "position_gap": -0.1901,
-     "physical_gap": -5.4516,
-     "verdict": "partial",
-     "modelled": false,
-     "ranked": true
-    },
-    {
-     "name": "roughness_5.25km",
-     "group": "terrain",
-     "units": "m",
-     "earth": 278.7778,
-     "target_median": 421.9385,
-     "earth_position": 0.2978,
-     "target_position": 0.4507,
-     "position_gap": -0.1529,
-     "physical_gap": -143.1607,
-     "verdict": "partial",
-     "modelled": false,
-     "ranked": true
-    },
-    {
-     "name": "roughness_10.5km",
-     "group": "terrain",
-     "units": "m",
-     "earth": 532.5759,
-     "target_median": 773.2851,
-     "earth_position": 0.3386,
-     "target_position": 0.4916,
-     "position_gap": -0.153,
-     "physical_gap": -240.7092,
-     "verdict": "partial",
-     "modelled": false,
-     "ranked": true
-    },
-    {
-     "name": "roughness_21km",
-     "group": "terrain",
-     "units": "m",
-     "earth": 886.1231,
-     "target_median": 1106.5019,
-     "earth_position": 0.3597,
-     "target_position": 0.4492,
-     "position_gap": -0.0895,
-     "physical_gap": -220.3788,
-     "verdict": "agrees",
-     "modelled": false,
-     "ranked": true
-    },
-    {
      "name": "roughness_42km",
      "group": "terrain",
      "units": "m",
-     "earth": 1090.8999,
-     "target_median": 1546.756,
-     "earth_position": 0.3608,
+     "earth": 783.4,
+     "target_median": 1546.9261,
+     "earth_position": 0.2591,
      "target_position": 0.5116,
-     "position_gap": -0.1508,
-     "physical_gap": -455.8561,
-     "verdict": "partial",
+     "position_gap": -0.2525,
+     "physical_gap": -763.5261,
+     "verdict": "differs",
      "modelled": false,
      "ranked": true
     },
@@ -5946,12 +4422,12 @@
      "name": "tpi_21km",
      "group": "terrain",
      "units": "m",
-     "earth": 663.4885,
-     "target_median": 808.7716,
-     "earth_position": 0.6914,
-     "target_position": 0.7242,
-     "position_gap": -0.0327,
-     "physical_gap": -145.2831,
+     "earth": 614.7005,
+     "target_median": 805.8164,
+     "earth_position": 0.6804,
+     "target_position": 0.7235,
+     "position_gap": -0.0431,
+     "physical_gap": -191.1159,
      "verdict": "agrees",
      "modelled": false,
      "ranked": true
@@ -5960,12 +4436,12 @@
      "name": "tpi_7km",
      "group": "terrain",
      "units": "m",
-     "earth": 115.7836,
-     "target_median": 110.9697,
-     "earth_position": 0.7119,
-     "target_position": 0.7068,
-     "position_gap": 0.005,
-     "physical_gap": 4.8139,
+     "earth": 114.2585,
+     "target_median": 107.7287,
+     "earth_position": 0.7103,
+     "target_position": 0.7035,
+     "position_gap": 0.0068,
+     "physical_gap": 6.5298,
      "verdict": "agrees",
      "modelled": false,
      "ranked": true
@@ -5974,13 +4450,13 @@
      "name": "svf_30km",
      "group": "terrain",
      "units": "dimensionless, 0..1",
-     "earth": 0.9255,
+     "earth": 0.9444,
      "target_median": 0.893,
-     "earth_position": 0.803,
+     "earth_position": 0.8529,
      "target_position": 0.717,
-     "position_gap": 0.086,
-     "physical_gap": 0.0325,
-     "verdict": "agrees",
+     "position_gap": 0.1359,
+     "physical_gap": 0.0514,
+     "verdict": "partial",
      "modelled": false,
      "ranked": true
     },
@@ -5988,12 +4464,12 @@
      "name": "temp_level",
      "group": "thermal",
      "units": "K",
-     "earth": 286.3402,
-     "target_median": 180.689,
-     "earth_position": 0.8982,
-     "target_position": 0.5132,
-     "position_gap": 0.385,
-     "physical_gap": 105.6512,
+     "earth": 283.4929,
+     "target_median": 165.475,
+     "earth_position": 0.8876,
+     "target_position": 0.4569,
+     "position_gap": 0.4307,
+     "physical_gap": 118.0179,
      "verdict": "differs",
      "modelled": false,
      "ranked": true
@@ -6002,12 +4478,12 @@
      "name": "temp_range_diurnal",
      "group": "thermal",
      "units": "K",
-     "earth": 20.6333,
+     "earth": 26.195,
      "target_median": 210.1735,
-     "earth_position": 0.058,
+     "earth_position": 0.0741,
      "target_position": 0.6071,
-     "position_gap": -0.5491,
-     "physical_gap": -189.5401,
+     "position_gap": -0.533,
+     "physical_gap": -183.9785,
      "verdict": "differs",
      "modelled": false,
      "ranked": true
@@ -6044,18 +4520,14 @@
    "agrees": [
     "tpi_7km",
     "tpi_21km",
-    "FeO",
-    "svf_30km",
-    "roughness_21km"
+    "FeO"
    ],
    "partial": [
-    "roughness_42km",
-    "roughness_5.25km",
-    "roughness_10.5km",
-    "SiO2",
-    "slope"
+    "svf_30km",
+    "SiO2"
    ],
    "differs": [
+    "roughness_42km",
     "temp_level",
     "temp_range_diurnal"
    ],
@@ -6067,7 +4539,7 @@
    "worst3": [
     "temp_range_diurnal",
     "temp_level",
-    "slope"
+    "roughness_42km"
    ],
    "use": {
     "succeeds": [
@@ -6082,13 +4554,498 @@
       "text": "The site sits in the same kind of landform as the target (basin floor, slope or ridge): access routes and what can be seen from the ground behave alike."
      },
      {
-      "key": "open_sky",
-      "group": "terrain",
-      "label": "Open sky",
+      "key": "iron",
+      "group": "composition",
+      "label": "Iron oxide",
       "variables": [
-       "svf_30km"
+       "FeO"
       ],
-      "text": "The same share of the sky is open: rehearse solar-power siting and antenna pointing under the same horizon."
+      "text": "The ground is as iron-rich as the target's: practise spectrometer and resource-prospecting work on it. Composition is a weak variable; check the site's rock in the field."
+     }
+    ],
+    "fails": [
+     {
+      "key": "relief_regional",
+      "group": "terrain",
+      "label": "Relief over 21 to 42 km",
+      "variables": [
+       "roughness_42km"
+      ],
+      "text": "Regional relief is different: long-range route and communication planning from this site does not transfer."
+     }
+    ],
+    "beyond_earth": [
+     {
+      "key": "temperature",
+      "group": "thermal",
+      "label": "Temperature level",
+      "variables": [
+       "temp_level"
+      ],
+      "text": "No ground on Earth is this cold. Tests at the target's temperature need a chamber, not a field site."
+     },
+     {
+      "key": "day_night",
+      "group": "thermal",
+      "label": "Day-night swing",
+      "variables": [
+       "temp_range_diurnal"
+      ],
+      "text": "No ground on Earth swings this far between day and night. Earth's air and oceans damp it."
+     }
+    ],
+    "general": null
+   },
+   "earth_filters": {
+    "permafrost": {
+     "value": null,
+     "support": null,
+     "state": "unknown"
+    },
+    "aridity": {
+     "value": 0.5519,
+     "support": 1.0,
+     "state": "fail"
+    },
+    "bare_ground": {
+     "value": 20.6997,
+     "support": 1.0,
+     "state": "fail"
+    },
+    "saline": {
+     "value": 0.0046,
+     "support": 1.0,
+     "state": "unknown",
+     "evidence": null
+    },
+    "uv": {
+     "value": 8087.4751,
+     "support": 1.0,
+     "state": "pass"
+    }
+   },
+   "rank": 17,
+   "patch_cells": 11,
+   "patch_area_km2": 445.9
+  },
+  {
+   "lat": -16.0241,
+   "lon": -73.8721,
+   "healpix_pixel": 7437861,
+   "di_combined": 10.5244,
+   "di_target": 3.4986,
+   "di_group": {
+    "terrain": 5.4615,
+    "thermal": 19.9143,
+    "composition": 1.5926
+   },
+   "worst_group": {
+    "name": "thermal",
+    "di": 19.9143
+   },
+   "dims_used_here": 8,
+   "catalogue": {
+    "status": "new candidate",
+    "name": null,
+    "citation": null,
+    "distance_km": 519.4
+   },
+   "koppen": {
+    "code": 5,
+    "symbol": "BWk",
+    "description": "Arid, desert, cold"
+   },
+   "lithology": {
+    "l1_code": "sc",
+    "description": "carbonate sedimentary",
+    "source": "GLiM"
+   },
+   "variables": [
+    {
+     "name": "roughness_42km",
+     "group": "terrain",
+     "units": "m",
+     "earth": 859.0703,
+     "target_median": 1546.9261,
+     "earth_position": 0.2841,
+     "target_position": 0.5116,
+     "position_gap": -0.2275,
+     "physical_gap": -687.8558,
+     "verdict": "partial",
+     "modelled": false,
+     "ranked": true
+    },
+    {
+     "name": "tpi_21km",
+     "group": "terrain",
+     "units": "m",
+     "earth": 316.401,
+     "target_median": 805.8164,
+     "earth_position": 0.6132,
+     "target_position": 0.7235,
+     "position_gap": -0.1103,
+     "physical_gap": -489.4154,
+     "verdict": "partial",
+     "modelled": false,
+     "ranked": true
+    },
+    {
+     "name": "tpi_7km",
+     "group": "terrain",
+     "units": "m",
+     "earth": 37.5245,
+     "target_median": 107.7287,
+     "earth_position": 0.6301,
+     "target_position": 0.7035,
+     "position_gap": -0.0734,
+     "physical_gap": -70.2042,
+     "verdict": "agrees",
+     "modelled": false,
+     "ranked": true
+    },
+    {
+     "name": "svf_30km",
+     "group": "terrain",
+     "units": "dimensionless, 0..1",
+     "earth": 0.9813,
+     "target_median": 0.893,
+     "earth_position": 0.9506,
+     "target_position": 0.717,
+     "position_gap": 0.2337,
+     "physical_gap": 0.0884,
+     "verdict": "partial",
+     "modelled": false,
+     "ranked": true
+    },
+    {
+     "name": "temp_level",
+     "group": "thermal",
+     "units": "K",
+     "earth": 298.9696,
+     "target_median": 165.475,
+     "earth_position": 0.9441,
+     "target_position": 0.4569,
+     "position_gap": 0.4872,
+     "physical_gap": 133.4945,
+     "verdict": "differs",
+     "modelled": false,
+     "ranked": true
+    },
+    {
+     "name": "temp_range_diurnal",
+     "group": "thermal",
+     "units": "K",
+     "earth": 31.3583,
+     "target_median": 210.1735,
+     "earth_position": 0.089,
+     "target_position": 0.6071,
+     "position_gap": -0.518,
+     "physical_gap": -178.8151,
+     "verdict": "differs",
+     "modelled": false,
+     "ranked": true
+    },
+    {
+     "name": "SiO2",
+     "group": "composition",
+     "units": "wt%",
+     "earth": 6.0,
+     "target_median": 44.343,
+     "earth_position": 0.0581,
+     "target_position": 0.504,
+     "position_gap": -0.4458,
+     "physical_gap": -38.343,
+     "verdict": "differs",
+     "modelled": false,
+     "ranked": true
+    },
+    {
+     "name": "FeO",
+     "group": "composition",
+     "units": "wt%",
+     "earth": 0.8,
+     "target_median": 4.7973,
+     "earth_position": 0.026,
+     "target_position": 0.156,
+     "position_gap": -0.13,
+     "physical_gap": -3.9973,
+     "verdict": "partial",
+     "modelled": false,
+     "ranked": true
+    }
+   ],
+   "agrees": [
+    "tpi_7km"
+   ],
+   "partial": [
+    "tpi_21km",
+    "FeO",
+    "roughness_42km",
+    "svf_30km"
+   ],
+   "differs": [
+    "SiO2",
+    "temp_level",
+    "temp_range_diurnal"
+   ],
+   "best3": [
+    "tpi_7km",
+    "tpi_21km",
+    "FeO"
+   ],
+   "worst3": [
+    "temp_range_diurnal",
+    "temp_level",
+    "SiO2"
+   ],
+   "use": {
+    "succeeds": [],
+    "fails": [
+     {
+      "key": "rock_type",
+      "group": "composition",
+      "label": "Silica (rock type)",
+      "variables": [
+       "SiO2"
+      ],
+      "text": "The rock is of a different bulk type: sampling and drilling results from this site do not transfer."
+     }
+    ],
+    "beyond_earth": [
+     {
+      "key": "temperature",
+      "group": "thermal",
+      "label": "Temperature level",
+      "variables": [
+       "temp_level"
+      ],
+      "text": "No ground on Earth is this cold. Tests at the target's temperature need a chamber, not a field site."
+     },
+     {
+      "key": "day_night",
+      "group": "thermal",
+      "label": "Day-night swing",
+      "variables": [
+       "temp_range_diurnal"
+      ],
+      "text": "No ground on Earth swings this far between day and night. Earth's air and oceans damp it."
+     }
+    ],
+    "general": "No variable agrees closely enough to name a use. The site is the nearest Earth has, not a stand-in for the target."
+   },
+   "earth_filters": {
+    "permafrost": {
+     "value": null,
+     "support": null,
+     "state": "unknown"
+    },
+    "aridity": {
+     "value": 0.008,
+     "support": 1.0,
+     "state": "pass"
+    },
+    "bare_ground": {
+     "value": 81.3531,
+     "support": 1.0,
+     "state": "pass"
+    },
+    "saline": {
+     "value": 0.0,
+     "support": 1.0,
+     "state": "unknown",
+     "evidence": null
+    },
+    "uv": {
+     "value": 5861.8911,
+     "support": 1.0,
+     "state": "pass"
+    }
+   },
+   "rank": 18,
+   "patch_cells": 34,
+   "patch_area_km2": 1378.2
+  },
+  {
+   "lat": -11.3391,
+   "lon": -76.6846,
+   "healpix_pixel": 7643650,
+   "di_combined": 10.5296,
+   "di_target": 3.5004,
+   "di_group": {
+    "terrain": 4.9241,
+    "thermal": 20.1958,
+    "composition": 0.5768
+   },
+   "worst_group": {
+    "name": "thermal",
+    "di": 20.1958
+   },
+   "dims_used_here": 8,
+   "catalogue": {
+    "status": "new candidate",
+    "name": null,
+    "citation": null,
+    "distance_km": 1014.3
+   },
+   "koppen": {
+    "code": 29,
+    "symbol": "ET",
+    "description": "Polar, tundra"
+   },
+   "lithology": {
+    "l1_code": "vi",
+    "description": "intermediate volcanic",
+    "source": "GLiM"
+   },
+   "variables": [
+    {
+     "name": "roughness_42km",
+     "group": "terrain",
+     "units": "m",
+     "earth": 897.7838,
+     "target_median": 1546.9261,
+     "earth_position": 0.2969,
+     "target_position": 0.5116,
+     "position_gap": -0.2147,
+     "physical_gap": -649.1423,
+     "verdict": "partial",
+     "modelled": false,
+     "ranked": true
+    },
+    {
+     "name": "tpi_21km",
+     "group": "terrain",
+     "units": "m",
+     "earth": 491.2458,
+     "target_median": 805.8164,
+     "earth_position": 0.6526,
+     "target_position": 0.7235,
+     "position_gap": -0.0709,
+     "physical_gap": -314.5706,
+     "verdict": "agrees",
+     "modelled": false,
+     "ranked": true
+    },
+    {
+     "name": "tpi_7km",
+     "group": "terrain",
+     "units": "m",
+     "earth": 29.712,
+     "target_median": 107.7287,
+     "earth_position": 0.6219,
+     "target_position": 0.7035,
+     "position_gap": -0.0816,
+     "physical_gap": -78.0167,
+     "verdict": "agrees",
+     "modelled": false,
+     "ranked": true
+    },
+    {
+     "name": "svf_30km",
+     "group": "terrain",
+     "units": "dimensionless, 0..1",
+     "earth": 0.9423,
+     "target_median": 0.893,
+     "earth_position": 0.8474,
+     "target_position": 0.717,
+     "position_gap": 0.1305,
+     "physical_gap": 0.0493,
+     "verdict": "partial",
+     "modelled": false,
+     "ranked": true
+    },
+    {
+     "name": "temp_level",
+     "group": "thermal",
+     "units": "K",
+     "earth": 279.2058,
+     "target_median": 165.475,
+     "earth_position": 0.872,
+     "target_position": 0.4569,
+     "position_gap": 0.4151,
+     "physical_gap": 113.7308,
+     "verdict": "differs",
+     "modelled": false,
+     "ranked": true
+    },
+    {
+     "name": "temp_range_diurnal",
+     "group": "thermal",
+     "units": "K",
+     "earth": 20.5567,
+     "target_median": 210.1735,
+     "earth_position": 0.0577,
+     "target_position": 0.6071,
+     "position_gap": -0.5493,
+     "physical_gap": -189.6168,
+     "verdict": "differs",
+     "modelled": false,
+     "ranked": true
+    },
+    {
+     "name": "SiO2",
+     "group": "composition",
+     "units": "wt%",
+     "earth": 58.5,
+     "target_median": 44.343,
+     "earth_position": 0.6686,
+     "target_position": 0.504,
+     "position_gap": 0.1646,
+     "physical_gap": 14.157,
+     "verdict": "partial",
+     "modelled": false,
+     "ranked": true
+    },
+    {
+     "name": "FeO",
+     "group": "composition",
+     "units": "wt%",
+     "earth": 6.2,
+     "target_median": 4.7973,
+     "earth_position": 0.2016,
+     "target_position": 0.156,
+     "position_gap": 0.0456,
+     "physical_gap": 1.4027,
+     "verdict": "agrees",
+     "modelled": false,
+     "ranked": true
+    }
+   ],
+   "agrees": [
+    "FeO",
+    "tpi_21km",
+    "tpi_7km"
+   ],
+   "partial": [
+    "svf_30km",
+    "SiO2",
+    "roughness_42km"
+   ],
+   "differs": [
+    "temp_level",
+    "temp_range_diurnal"
+   ],
+   "best3": [
+    "FeO",
+    "tpi_21km",
+    "tpi_7km"
+   ],
+   "worst3": [
+    "temp_range_diurnal",
+    "temp_level",
+    "roughness_42km"
+   ],
+   "use": {
+    "succeeds": [
+     {
+      "key": "landform",
+      "group": "terrain",
+      "label": "Landform position (bowl or ridge)",
+      "variables": [
+       "tpi_7km",
+       "tpi_21km"
+      ],
+      "text": "The site sits in the same kind of landform as the target (basin floor, slope or ridge): access routes and what can be seen from the ground behave alike."
      },
      {
       "key": "iron",
@@ -6123,9 +5080,284 @@
     ],
     "general": null
    },
+   "earth_filters": {
+    "permafrost": {
+     "value": null,
+     "support": null,
+     "state": "unknown"
+    },
+    "aridity": {
+     "value": 0.9456,
+     "support": 1.0,
+     "state": "fail"
+    },
+    "bare_ground": {
+     "value": 28.3011,
+     "support": 1.0,
+     "state": "fail"
+    },
+    "saline": {
+     "value": 0.0,
+     "support": 1.0,
+     "state": "unknown",
+     "evidence": null
+    },
+    "uv": {
+     "value": 8478.9756,
+     "support": 1.0,
+     "state": "pass"
+    }
+   },
+   "rank": 19,
+   "patch_cells": 10,
+   "patch_area_km2": 405.4
+  },
+  {
+   "lat": -12.2155,
+   "lon": -76.377,
+   "healpix_pixel": 7468360,
+   "di_combined": 10.5375,
+   "di_target": 3.503,
+   "di_group": {
+    "terrain": 5.0286,
+    "thermal": 20.1303,
+    "composition": 0.6781
+   },
+   "worst_group": {
+    "name": "thermal",
+    "di": 20.1303
+   },
+   "dims_used_here": 8,
+   "catalogue": {
+    "status": "new candidate",
+    "name": null,
+    "citation": null,
+    "distance_km": 931.1
+   },
+   "koppen": {
+    "code": 29,
+    "symbol": "ET",
+    "description": "Polar, tundra"
+   },
+   "lithology": {
+    "l1_code": "py",
+    "description": "pyroclastics",
+    "source": "GLiM"
+   },
+   "variables": [
+    {
+     "name": "roughness_42km",
+     "group": "terrain",
+     "units": "m",
+     "earth": 930.4062,
+     "target_median": 1546.9261,
+     "earth_position": 0.3077,
+     "target_position": 0.5116,
+     "position_gap": -0.2039,
+     "physical_gap": -616.5199,
+     "verdict": "partial",
+     "modelled": false,
+     "ranked": true
+    },
+    {
+     "name": "tpi_21km",
+     "group": "terrain",
+     "units": "m",
+     "earth": 383.4309,
+     "target_median": 805.8164,
+     "earth_position": 0.6283,
+     "target_position": 0.7235,
+     "position_gap": -0.0952,
+     "physical_gap": -422.3855,
+     "verdict": "agrees",
+     "modelled": false,
+     "ranked": true
+    },
+    {
+     "name": "tpi_7km",
+     "group": "terrain",
+     "units": "m",
+     "earth": 39.8638,
+     "target_median": 107.7287,
+     "earth_position": 0.6325,
+     "target_position": 0.7035,
+     "position_gap": -0.0709,
+     "physical_gap": -67.8649,
+     "verdict": "agrees",
+     "modelled": false,
+     "ranked": true
+    },
+    {
+     "name": "svf_30km",
+     "group": "terrain",
+     "units": "dimensionless, 0..1",
+     "earth": 0.9589,
+     "target_median": 0.893,
+     "earth_position": 0.8913,
+     "target_position": 0.717,
+     "position_gap": 0.1743,
+     "physical_gap": 0.0659,
+     "verdict": "partial",
+     "modelled": false,
+     "ranked": true
+    },
+    {
+     "name": "temp_level",
+     "group": "thermal",
+     "units": "K",
+     "earth": 285.965,
+     "target_median": 165.475,
+     "earth_position": 0.8967,
+     "target_position": 0.4569,
+     "position_gap": 0.4398,
+     "physical_gap": 120.49,
+     "verdict": "differs",
+     "modelled": false,
+     "ranked": true
+    },
+    {
+     "name": "temp_range_diurnal",
+     "group": "thermal",
+     "units": "K",
+     "earth": 23.835,
+     "target_median": 210.1735,
+     "earth_position": 0.0672,
+     "target_position": 0.6071,
+     "position_gap": -0.5398,
+     "physical_gap": -186.3385,
+     "verdict": "differs",
+     "modelled": false,
+     "ranked": true
+    },
+    {
+     "name": "SiO2",
+     "group": "composition",
+     "units": "wt%",
+     "earth": 63.0,
+     "target_median": 44.343,
+     "earth_position": 0.7209,
+     "target_position": 0.504,
+     "position_gap": 0.2169,
+     "physical_gap": 18.657,
+     "verdict": "partial",
+     "modelled": false,
+     "ranked": true
+    },
+    {
+     "name": "FeO",
+     "group": "composition",
+     "units": "wt%",
+     "earth": 4.2,
+     "target_median": 4.7973,
+     "earth_position": 0.1366,
+     "target_position": 0.156,
+     "position_gap": -0.0194,
+     "physical_gap": -0.5973,
+     "verdict": "agrees",
+     "modelled": false,
+     "ranked": true
+    }
+   ],
+   "agrees": [
+    "FeO",
+    "tpi_7km",
+    "tpi_21km"
+   ],
+   "partial": [
+    "svf_30km",
+    "roughness_42km",
+    "SiO2"
+   ],
+   "differs": [
+    "temp_level",
+    "temp_range_diurnal"
+   ],
+   "best3": [
+    "FeO",
+    "tpi_7km",
+    "tpi_21km"
+   ],
+   "worst3": [
+    "temp_range_diurnal",
+    "temp_level",
+    "SiO2"
+   ],
+   "use": {
+    "succeeds": [
+     {
+      "key": "landform",
+      "group": "terrain",
+      "label": "Landform position (bowl or ridge)",
+      "variables": [
+       "tpi_7km",
+       "tpi_21km"
+      ],
+      "text": "The site sits in the same kind of landform as the target (basin floor, slope or ridge): access routes and what can be seen from the ground behave alike."
+     },
+     {
+      "key": "iron",
+      "group": "composition",
+      "label": "Iron oxide",
+      "variables": [
+       "FeO"
+      ],
+      "text": "The ground is as iron-rich as the target's: practise spectrometer and resource-prospecting work on it. Composition is a weak variable; check the site's rock in the field."
+     }
+    ],
+    "fails": [],
+    "beyond_earth": [
+     {
+      "key": "temperature",
+      "group": "thermal",
+      "label": "Temperature level",
+      "variables": [
+       "temp_level"
+      ],
+      "text": "No ground on Earth is this cold. Tests at the target's temperature need a chamber, not a field site."
+     },
+     {
+      "key": "day_night",
+      "group": "thermal",
+      "label": "Day-night swing",
+      "variables": [
+       "temp_range_diurnal"
+      ],
+      "text": "No ground on Earth swings this far between day and night. Earth's air and oceans damp it."
+     }
+    ],
+    "general": null
+   },
+   "earth_filters": {
+    "permafrost": {
+     "value": null,
+     "support": null,
+     "state": "unknown"
+    },
+    "aridity": {
+     "value": 0.4474,
+     "support": 1.0,
+     "state": "fail"
+    },
+    "bare_ground": {
+     "value": 14.173,
+     "support": 1.0,
+     "state": "fail"
+    },
+    "saline": {
+     "value": 0.2097,
+     "support": 1.0,
+     "state": "unknown",
+     "evidence": null
+    },
+    "uv": {
+     "value": 8016.0366,
+     "support": 1.0,
+     "state": "pass"
+    }
+   },
    "rank": 20,
-   "patch_cells": 12,
-   "patch_area_km2": 486.4
+   "patch_cells": 23,
+   "patch_area_km2": 932.3
   }
  ],
  "rasters": [
@@ -6134,8 +5366,8 @@
    "file": "runs/moon_malapert_massif__all_variables/di_combined_nside1024.npy",
    "format": "healpix_npy",
    "units": "dimensionless (DI)",
-   "vmin": 9.6268,
-   "vmax": 11.9864,
+   "vmin": 10.1643,
+   "vmax": 12.5298,
    "colormap": "viridis_r",
    "views": {
     "global": "runs/moon_malapert_massif__all_variables/di_combined_global.png",
@@ -6149,8 +5381,8 @@
    "file": "runs/moon_malapert_massif__all_variables/di_terrain_nside1024.npy",
    "format": "healpix_npy",
    "units": "dimensionless (DI)",
-   "vmin": 4.4045,
-   "vmax": 11.2286,
+   "vmin": 3.524,
+   "vmax": 11.3879,
    "colormap": "viridis_r",
    "views": {
     "global": "runs/moon_malapert_massif__all_variables/di_terrain_global.png",
@@ -6164,8 +5396,8 @@
    "file": "runs/moon_malapert_massif__all_variables/di_thermal_nside1024.npy",
    "format": "healpix_npy",
    "units": "dimensionless (DI)",
-   "vmin": 17.7902,
-   "vmax": 21.5547,
+   "vmin": 18.4124,
+   "vmax": 22.1627,
    "colormap": "viridis_r",
    "views": {
     "global": "runs/moon_malapert_massif__all_variables/di_thermal_global.png",
@@ -6232,7 +5464,7 @@
    "invalidates": "Grain shape, soil chemistry, mineral alteration products"
   }
  ],
- "limits": "Chance test: not significant, p = 0.991. Control (Atacama patch): passed, p = 0.000999. Ranking system: all_variables. The team named all_variables the main result on 14 November 2026; this file is the main result. The second view, earth_reachable_only, is in its own file. The index is a cell's mean distance to EVERY cell of the target, so it measures likeness to the region as a whole; the target's own spread is 3.9449 and an index above 1 is expected for a varied target. Read ranks, not index values. A best 1% exists for every target: it is an order, not a quality. Variables no Earth cell reaches are listed in run.ranking.out_of_range and DO rank in this file; they may carry most of the distance. Composition is a weak variable at both ends (a rock-class lookup on Earth, 60 km blocks on the Moon). One cell is 6 to 7 km across; nothing here describes boulders or soil. Every site is a partial analog: see earths_limits.",
+ "limits": "Ranking system: all_variables. The team named all_variables the main result on 14 November 2026; this file is the main result. The second view, earth_reachable_only, is in its own file. The index is a cell's mean distance to EVERY cell of the target, so it measures likeness to the region as a whole; the target's own spread is 3.0082 and an index above 1 is expected for a varied target. Read ranks, not index values. A best 1% exists for every target: it is an order, not a quality. Variables no Earth cell reaches are listed in run.ranking.out_of_range and DO rank in this file; they may carry most of the distance. Composition is a weak variable at both ends (a rock-class lookup on Earth, 60 km blocks on the Moon). One cell is 6 to 7 km across; nothing here describes boulders or soil. Every site is a partial analog: see earths_limits.",
  "ai_disclosure": "The data pipeline and this engine were written with Claude (Anthropic) under the team's direction. Every method decision was made by the team and is recorded in VARIABLES.md.",
  "sources": [
   {
